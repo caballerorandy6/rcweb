@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import type { NextAuthConfig } from "next-auth";
+import { isSessionCurrent } from "@/lib/sessionVersion";
 
 // Surfaces as `code: "locked"` on the client so the form can explain it
 class AccountLockedError extends CredentialsSignin {
@@ -71,6 +72,7 @@ export const authConfig: NextAuthConfig = {
             email: admin.email,
             name: admin.name,
             role: "ADMIN",
+            sessionVersion: admin.sessionVersion,
           };
         } catch (error) {
           if (error instanceof AccountLockedError) throw error;
@@ -86,12 +88,22 @@ export const authConfig: NextAuthConfig = {
   },
   callbacks: {
     async jwt({ token, user }) {
+      // Login: the cookie remembers the admin's session version
       if (user) {
         token.id = user.id;
         token.role = user.role;
         token.email = user.email;
+        token.sessionVersion = user.sessionVersion ?? 0;
+        return token;
       }
-      return token;
+      // Every later use: the cookie must still match the database, so signing
+      // out (or deactivating the admin) ends it. Returning null clears it.
+      if (typeof token.id !== "string") return null;
+      const admin = await prisma.admin.findUnique({
+        where: { id: token.id },
+        select: { isActive: true, sessionVersion: true },
+      });
+      return isSessionCurrent(token.sessionVersion, admin) ? token : null;
     },
     async session({ session, token }) {
       if (session?.user) {
@@ -100,6 +112,18 @@ export const authConfig: NextAuthConfig = {
         session.user.email = token.email as string;
       }
       return session;
+    },
+  },
+  events: {
+    // Runs for the sign-out button and for POST /api/auth/signout alike:
+    // every cookie issued so far, on any device, stops being accepted
+    async signOut(message) {
+      const id = "token" in message ? message.token?.id : undefined;
+      if (typeof id !== "string") return;
+      await prisma.admin.updateMany({
+        where: { id },
+        data: { sessionVersion: { increment: 1 } },
+      });
     },
   },
   session: {
