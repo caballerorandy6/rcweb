@@ -106,7 +106,7 @@ const MINUTE = 60 * 1000;
 
 // Rate limiters for different endpoints
 export const rateLimiters = {
-  // Chat API: 10 requests per minute (protect OpenAI costs)
+  // Chat API: 10 requests per minute (protect the model costs)
   chat: createLimiter({ prefix: "chat", limit: 10, windowMs: MINUTE }),
 
   // Contact form and similar public forms: 5 requests per minute
