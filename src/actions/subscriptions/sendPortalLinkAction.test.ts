@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { findMany, update, send } = vi.hoisted(() => {
+const { findMany, update, send, mailboxLimit } = vi.hoisted(() => {
   process.env.NEXT_PUBLIC_BASE_URL = "https://www.rcweb.dev";
-  return { findMany: vi.fn(), update: vi.fn(), send: vi.fn() };
+  return { findMany: vi.fn(), update: vi.fn(), send: vi.fn(), mailboxLimit: vi.fn() };
 });
 
 vi.mock("next-intl/server", () => ({
@@ -12,7 +12,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("resend", () => ({ Resend: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: { subscription: { findMany, update } } }));
 vi.mock("@/lib/rateLimit", () => ({
-  rateLimiters: { contact: {} },
+  rateLimiters: { contact: {}, portalLink: { limit: mailboxLimit } },
   checkActionRateLimit: async () => ({ success: true }),
 }));
 vi.mock("@/lib/email/senders", () => ({ sendSubscriptionPortalLink: send }));
@@ -27,6 +27,10 @@ const row = (id: string, status: string, createdAt: string) => ({
   status,
   stripeCustomerId: `cus_${id}`,
   createdAt: new Date(createdAt),
+});
+
+beforeEach(() => {
+  mailboxLimit.mockResolvedValue({ success: true });
 });
 
 afterEach(() => {
@@ -80,6 +84,16 @@ describe("sendPortalLinkAction", () => {
         portalUrl: `https://www.rcweb.dev/manage-subscription/${tokens[1]}`,
       },
     ]);
+  });
+
+  it("stops emailing a subscriber who already got several links, answering the same", async () => {
+    findMany.mockResolvedValueOnce([row("new", "active", "2026-11-20T12:00:00Z")]);
+    mailboxLimit.mockResolvedValueOnce({ success: false });
+
+    expect(await sendPortalLinkAction("ana@example.com")).toEqual({ success: true });
+    expect(mailboxLimit).toHaveBeenCalledExactlyOnceWith("ana@example.com");
+    expect(update).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("reports an email that could not be sent", async () => {

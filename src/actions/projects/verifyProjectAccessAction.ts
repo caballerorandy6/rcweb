@@ -1,13 +1,16 @@
 "use server";
 
 import { getTranslations } from "next-intl/server";
-import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
 import type { VerifiedProjectAccess } from "@/types/project";
 import { checkActionRateLimit, rateLimiters } from "@/lib/rateLimit";
-import { getProjectCharges, isPaid } from "@/lib/project/charges";
+import { findPayableProject } from "@/lib/project/payableProject";
 
-// Verificar acceso a proyecto mediante email y código de proyecto
+/**
+ * Manual final-payment form: email + project code identify the project.
+ * Answers only what the form shows; the project's id and access token stay
+ * on the server.
+ */
 export async function verifyProjectAccessAction(
   email: string,
   projectCode: string
@@ -19,47 +22,13 @@ export async function verifyProjectAccessAction(
       return { success: false, error: t("tooManyRequests") };
     }
 
-    // Project.email is stored lowercased (CheckoutRequestSchema)
-    const project = await prisma.project.findFirst({
-      where: {
-        email: email.trim().toLowerCase(),
-        projectCode: projectCode.trim().toUpperCase(),
-      },
-      include: { payments: true },
-    });
-
-    if (!project) {
-      return { success: false, error: t("project.invalidCredentials") };
+    const found = await findPayableProject(email, projectCode);
+    if (!found.ok) {
+      return { success: false, error: t(`project.${found.reason}`) };
     }
 
-    const { deposit, final } = getProjectCharges(project.payments);
-
-    if (!isPaid(deposit)) {
-      return { success: false, error: t("project.depositPending") };
-    }
-
-    // Checked before the status: a completed project is not "not ready yet"
-    if (final.status !== "pending") {
-      return { success: false, error: t("project.alreadyPaid") };
-    }
-
-    if (project.status !== "ready_for_payment") {
-      return { success: false, error: t("project.notReady") };
-    }
-
-    return {
-      success: true,
-      data: {
-        project: {
-          id: project.id,
-          projectCode: project.projectCode,
-          planName: project.planName,
-          email: project.email,
-          finalAmount: final.amount,
-          accessToken: project.accessToken,
-        },
-      },
-    };
+    const { projectCode: code, planName, finalAmount } = found.project;
+    return { success: true, data: { project: { projectCode: code, planName, finalAmount } } };
   } catch (error) {
     console.error("Error verifying project:", error);
     return { success: false, error: t("project.verificationFailed") };

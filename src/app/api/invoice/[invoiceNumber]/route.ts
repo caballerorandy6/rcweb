@@ -19,6 +19,9 @@ export const revalidate = 0;
  * Security: Requires one of:
  * - Admin session
  * - token query param matching the project's accessToken (customer links)
+ *
+ * Invoice numbers are sequential, so anyone else gets the same 401 whether
+ * the number exists or not: the answer must not tell how many were issued.
  */
 export async function GET(
   request: NextRequest,
@@ -35,40 +38,24 @@ export async function GET(
       );
     }
 
-    // Buscar el invoice en la base de datos
-    const invoice = await getInvoiceByNumber(invoiceNumber);
-
-    if (!invoice) {
-      return NextResponse.json(
-        { error: "Invoice not found" },
-        { status: 404 }
-      );
-    }
-
-    // Authorization check
-    let authorized = false;
+    const [invoice, session] = await Promise.all([getInvoiceByNumber(invoiceNumber), auth()]);
 
     // Option 1: Admin session
-    const session = await auth();
-    if (session?.user?.role === "ADMIN") {
-      authorized = true;
-    }
+    const isAdmin = session?.user?.role === "ADMIN";
 
     // Option 2: accessToken del project (UUID no adivinable, para links de cliente).
     // El email plano no sirve como credencial: los números de invoice son
     // secuenciales y el email de un cliente no es secreto.
-    if (!authorized) {
-      const token = request.nextUrl.searchParams.get("token");
-      if (token && invoice.project?.accessToken === token) {
-        authorized = true;
-      }
+    const token = request.nextUrl.searchParams.get("token");
+    const hasProjectToken = Boolean(token && invoice && invoice.project?.accessToken === token);
+
+    if (!isAdmin && !hasProjectToken) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (!authorized) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+    // Only the admin gets this far without a matching invoice
+    if (!invoice) {
+      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     }
 
     const notAvailable = () =>

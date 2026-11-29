@@ -103,14 +103,11 @@ export type UpdateableProjectStatus = Exclude<ProjectStatus, "pending">;
  * Verified project access information
  * Used for final payment verification
  */
+/** What the manual final-payment form shows once email + code match */
 export type VerifiedProjectAccess = {
-  id: string;
   projectCode: string;
   planName: string;
-  /** As stored in the database (lowercased) */
-  email: string;
   finalAmount: number;
-  accessToken: string;
 };
 
 /**
