@@ -14,17 +14,17 @@ function reportChatError(error: unknown) {
   Sentry.captureException(error, { tags: { feature: "chat" } });
 }
 
+function tooManyRequests() {
+  return new Response(JSON.stringify({ error: "Too many requests. Please try again later." }), {
+    status: 429,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 export async function POST(req: Request) {
   try {
-    // Rate limiting
-    const { success } = await rateLimiters.chat.limit(getClientIp(req));
-
-    if (!success) {
-      return new Response(
-        JSON.stringify({ error: "Too many requests. Please try again later." }),
-        { status: 429, headers: { "Content-Type": "application/json" } }
-      );
-    }
+    const ip = getClientIp(req);
+    if (!(await rateLimiters.chat.limit(ip)).success) return tooManyRequests();
 
     const chatRequest = parseChatRequest(await req.text());
     if (!chatRequest) {
@@ -33,6 +33,11 @@ export async function POST(req: Request) {
         headers: { "Content-Type": "application/json" },
       });
     }
+
+    // Only valid requests count against the daily budgets, and the visitor's
+    // own budget goes first so one visitor cannot spend everyone's
+    if (!(await rateLimiters.chatDaily.limit(ip)).success) return tooManyRequests();
+    if (!(await rateLimiters.chatGlobal.limit("all")).success) return tooManyRequests();
 
     const { messages, locale } = chatRequest;
     const language = locale === "es" ? "Spanish" : "English";

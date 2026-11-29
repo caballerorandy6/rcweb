@@ -103,11 +103,19 @@ export function createLimiter({ prefix, limit, windowMs }: LimiterOptions) {
 export type RateLimiter = ReturnType<typeof createLimiter>;
 
 const MINUTE = 60 * 1000;
+const DAY = 24 * 60 * MINUTE;
 
 // Rate limiters for different endpoints
 export const rateLimiters = {
   // Chat API: 10 requests per minute (protect the model costs)
   chat: createLimiter({ prefix: "chat", limit: 10, windowMs: MINUTE }),
+
+  // Chat API per visitor over a day: nobody real needs more
+  chatDaily: createLimiter({ prefix: "chat-day", limit: 30, windowMs: DAY }),
+
+  // Chat API for everyone together: a ceiling on the model bill that holds
+  // even when many IPs attack at once
+  chatGlobal: createLimiter({ prefix: "chat-all", limit: 300, windowMs: DAY }),
 
   // Contact form and similar public forms: 5 requests per minute
   contact: createLimiter({ prefix: "contact", limit: 5, windowMs: MINUTE }),
