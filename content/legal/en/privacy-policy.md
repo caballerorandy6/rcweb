@@ -155,7 +155,7 @@ RC Web Solutions LLC may use artificial intelligence tools to enhance our develo
 
 - **Code Development:** AI assistants may be used to help write, review, and optimize code
 - **Content Generation:** AI may assist in drafting documentation, emails, or initial content
-- **Customer Support:** the chat assistant on this website generates its replies with OpenAI (see Service Providers below)
+- **Customer Support:** the chat assistant on this website generates its replies with Google Gemini (see Service Providers below)
 
 > [!note] Important: We do NOT share your personal data, proprietary business information, or confidential project details with AI training datasets.
 
@@ -246,7 +246,7 @@ We use third-party service providers based in the United States, including:
 - Twilio (SMS services) - USA
 - Resend (email services) - USA
 - Google (analytics, reCAPTCHA) - USA/Global
-- OpenAI (AI chat assistant) - USA
+- Google Gemini API (AI chat assistant) - USA
 - Sentry (error monitoring) - USA
 - Calendly (appointment scheduling) - USA
 - Vercel (hosting) - USA/Global
@@ -297,11 +297,11 @@ We are not running paid advertising at the moment, so no ad pixel is loaded. If 
 
 ### AI Chat Assistant
 
-#### OpenAI
+#### Google Gemini API
 
-The messages You type into the chat widget on this website are sent to OpenAI to generate the reply. We do not store chat transcripts, and under OpenAI’s API terms Your messages are not used to train their models. Please do not share passwords, payment details or other sensitive information in the chat.
+The messages You type into the chat widget on this website are sent to Google’s Gemini API to generate the reply. We do not store chat transcripts, and we use the paid tier of the Gemini API, under whose terms Google does not use Your messages to improve its products. Please do not share passwords, payment details or other sensitive information in the chat.
 
-OpenAI Privacy Policy: [https://openai.com/policies/privacy-policy](https://openai.com/policies/privacy-policy)
+Google Privacy Policy: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 
 ### Error Monitoring
 
