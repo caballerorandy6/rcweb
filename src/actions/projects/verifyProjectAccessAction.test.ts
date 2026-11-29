@@ -43,17 +43,11 @@ describe("verifyProjectAccessAction", () => {
       where: { email: "ana@example.com", projectCode: "AB3K9Z" },
       include: { payments: true },
     });
+    // Only what the form shows: the id and the access token stay on the server
     expect(result).toEqual({
       success: true,
       data: {
-        project: {
-          id: "proj-1",
-          projectCode: "AB3K9Z",
-          planName: "Business Website",
-          email: "ana@example.com",
-          finalAmount: 100_050,
-          accessToken: "tok",
-        },
+        project: { projectCode: "AB3K9Z", planName: "Business Website", finalAmount: 100_050 },
       },
     });
   });

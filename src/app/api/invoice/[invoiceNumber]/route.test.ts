@@ -91,10 +91,20 @@ describe("GET /api/invoice/[invoiceNumber]", () => {
     expect(mocks.getInvoiceByNumber).not.toHaveBeenCalled();
   });
 
-  it("answers 404 for an invoice that does not exist", async () => {
+  it("tells only the admin that an invoice does not exist", async () => {
     mocks.getInvoiceByNumber.mockResolvedValue(null);
+    mocks.auth.mockResolvedValue({ user: { role: "ADMIN" } });
 
-    expect((await call("INV-2026-999", `?token=${TOKEN}`)).status).toBe(404);
+    expect((await call("INV-2026-999")).status).toBe(404);
+  });
+
+  it("answers a missing invoice like a forbidden one, so numbers cannot be counted", async () => {
+    const forbidden = await call("INV-2026-041");
+    mocks.getInvoiceByNumber.mockResolvedValue(null);
+    const missing = await call("INV-2026-999", `?token=${TOKEN}`);
+
+    expect(missing.status).toBe(401);
+    expect(await missing.json()).toEqual(await forbidden.json());
   });
 
   it("answers 404 when the invoice has no PDF in the store", async () => {

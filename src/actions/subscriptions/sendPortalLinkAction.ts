@@ -65,6 +65,14 @@ export async function sendPortalLinkAction(
       return { success: true };
     }
 
+    // The limit above is per caller; this one is per mailbox, so nobody can
+    // fill a customer's inbox from many addresses. Silent, like an unknown
+    // email. Each new link also replaces the previous one.
+    const mailbox = await rateLimiters.portalLink.limit(latest.email);
+    if (!mailbox.success) {
+      return { success: true };
+    }
+
     const expiresAt = new Date(Date.now() + PORTAL_LINK_TTL_MS);
     const links = await Promise.all(
       subscriptions.map(async (subscription) => {
