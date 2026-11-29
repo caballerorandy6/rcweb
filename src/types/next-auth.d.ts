@@ -6,6 +6,8 @@ declare module "next-auth" {
     id: string;
     role?: string;
     email: string;
+    /** Admin.sessionVersion at login (see lib/sessionVersion) */
+    sessionVersion?: number;
   }
 
   interface Session {
@@ -22,5 +24,7 @@ declare module "next-auth/jwt" {
     id: string;
     role?: string;
     email?: string;
+    /** Admin.sessionVersion when this cookie was issued */
+    sessionVersion?: number;
   }
 }

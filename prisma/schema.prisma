@@ -68,6 +68,8 @@ model Admin {
   password  String
   name      String
   isActive  Boolean   @default(true)
+  // Signing out adds one: session cookies issued before stop being accepted
+  sessionVersion Int  @default(0)
   lastLogin DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
