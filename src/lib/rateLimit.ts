@@ -115,6 +115,9 @@ export const rateLimiters = {
   // General API: 60 requests per minute
   api: createLimiter({ prefix: "api", limit: 60, windowMs: MINUTE }),
 
+  // Portal link emails: 3 per subscriber every 15 minutes, whoever asks
+  portalLink: createLimiter({ prefix: "portal-link", limit: 3, windowMs: 15 * MINUTE }),
+
   // Login: 5 failed attempts per account lock it for 15 minutes
   login: createLimiter({ prefix: "login", limit: 5, windowMs: 15 * MINUTE }),
 };
