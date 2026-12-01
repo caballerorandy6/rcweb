@@ -41,7 +41,8 @@
     "cta": "Get Started",
     "letsTalk": "Let's Talk",
     "getInTouch": "Get In Touch",
-    "tagline": "Your Digital Partner"
+    "tagline": "Your Digital Partner",
+    "whatsappLabel": "Message Randy on WhatsApp"
   },
   "Footer": {
     "description": "Websites and web apps for small businesses, built and maintained by me. Based in Houston, working with clients anywhere.",
@@ -377,7 +378,8 @@
     "whatsapp": "WhatsApp",
     "connectOn": "Connect on {network}",
     "openMenu": "Open contact menu",
-    "closeMenu": "Close contact menu"
+    "closeMenu": "Close contact menu",
+    "contactBar": "Call or WhatsApp"
   },
   "Chat": {
     "dialogLabel": "Chat with Maria",

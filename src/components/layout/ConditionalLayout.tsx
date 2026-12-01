@@ -9,6 +9,8 @@ type ConditionalLayoutProps = {
   /** Rendered by the server layout (Footer reads translations on the server) */
   header: ReactNode;
   footer: ReactNode;
+  /** Call/WhatsApp bar for phones and tablets (server-rendered) */
+  contactBar?: ReactNode;
 };
 
 // The admin area has its own layout (sidebar) and no public header or footer.
@@ -16,6 +18,7 @@ export default function ConditionalLayout({
   children,
   header,
   footer,
+  contactBar,
 }: ConditionalLayoutProps) {
   const pathname = usePathname();
   const hideSiteChrome = isAdminPath(pathname);
@@ -27,6 +30,7 @@ export default function ConditionalLayout({
         {children}
       </main>
       {!hideSiteChrome && footer}
+      {!hideSiteChrome && contactBar}
     </>
   );
 }
