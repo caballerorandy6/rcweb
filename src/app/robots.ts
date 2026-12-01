@@ -33,13 +33,6 @@ const PUBLIC_PAGES: AppPathname[] = [
   "/case-study/gsmactx",
 ];
 
-/** Public pages that must not be indexed: payment steps and one-visitor links */
-const PRIVATE_PAGES: AppPathname[] = [
-  "/final-payment",
-  "/payment-complete",
-  "/payment-success",
-  "/unsubscribe",
-];
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -61,7 +54,11 @@ export default function robots(): MetadataRoute.Robots {
           "/api/invoice/*",
           "/api/cron/*",
           "/tools/*",
-          ...PRIVATE_PAGES.flatMap((pathname) => everyLanguage(pathname)),
+          // Opening a payment link starts a Stripe Checkout: keep crawlers out.
+          // The other private pages (payment steps, unsubscribe, token links)
+          // are NOT listed here on purpose: they carry a noindex tag, and a
+          // crawler blocked by robots.txt never reads it and may index the
+          // bare URL anyway (Bing did with /unsubscribe)
           ...everyLanguage("/pay/[token]", { token: "*" }),
         ],
       },
