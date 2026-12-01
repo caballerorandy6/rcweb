@@ -11,7 +11,6 @@ import clsx from "clsx";
 import { XMarkIcon, ChatBubbleLeftRightIcon } from "@heroicons/react/24/solid";
 import { trackFBContact } from "@/components/tracking/FacebookPixel";
 import { trackLinkedInConversion } from "@/lib/linkedin";
-import { trackPhoneConversion } from "@/lib/phoneConversion";
 import { event as trackEvent } from "@/lib/analytics";
 
 const Chat = dynamic(() => import("@/components/ui/Chat"), {
@@ -176,9 +175,8 @@ const FloatingCTA = () => {
 
   // Links navigate on their own; the handlers only track and close the menu
   const handlePrimaryClick = (action: (typeof primaryActions)[number]) => {
-    if (action.id === "phone") {
-      trackPhoneConversion();
-    } else {
+    // Calls are measured site-wide by ContactClickTracker
+    if (action.id !== "phone") {
       if (action.id === "whatsapp") trackFBContact();
       trackLinkedInConversion();
     }
