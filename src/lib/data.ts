@@ -517,7 +517,7 @@ export function offerPriceLabel(offer: Offer, labels?: PriceLabels): string {
 }
 
 export type FaqKey = Exclude<keyof typeof copy.faqs, "supportItem">;
-export const FAQ_KEYS = ["outsideUsa", "timeline", "support", "technologies", "payments", "progress"] as const satisfies readonly FaqKey[];
+export const FAQ_KEYS = ["remoteClients", "timeline", "support", "technologies", "payments", "progress"] as const satisfies readonly FaqKey[];
 
 /** Pieces the FAQ answers interpolate: timelines and support per quoted offer, maintenance price */
 export type FaqValues = {
