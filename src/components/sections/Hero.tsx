@@ -2,7 +2,6 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import Button from "@/components/ui/Button";
 import CustomBadge from "@/components/ui/CustomBadge";
-import PhoneLink from "@/components/tracking/PhoneLink";
 import { COMPANY } from "@/lib/company";
 import heroImage from "../../../public/hero.webp";
 import { PhoneIcon, CalendarDaysIcon } from "@heroicons/react/24/outline";
@@ -77,13 +76,13 @@ const Hero = async () => {
 
           <p className="mt-8 text-center font-inter text-sm sm:text-base text-white/70 animate-enter [animation-delay:350ms]">
             {t("orCall")}{" "}
-            <PhoneLink
+            <a
               href={COMPANY.phoneHref}
               className="inline-flex items-center gap-2 font-semibold text-gold hover:text-gold/80 transition-[color,transform] duration-200 hover:scale-105"
             >
               <PhoneIcon className="w-5 h-5" />
               {COMPANY.phone}
-            </PhoneLink>
+            </a>
           </p>
         </div>
       </div>

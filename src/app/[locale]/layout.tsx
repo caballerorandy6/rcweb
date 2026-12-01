@@ -11,6 +11,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import MarketingPixels from "@/components/tracking/MarketingPixels";
 import FacebookPixel from "@/components/tracking/FacebookPixel";
+import ContactClickTracker from "@/components/tracking/ContactClickTracker";
 import UTMTracker from "@/components/tracking/UTMTracker";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -130,6 +131,8 @@ export default async function RootLayout({
           <FacebookPixel />
           <UTMTracker />
         </Suspense>
+        {/* Calls, WhatsApp, email and Calendly bookings, for every page */}
+        <ContactClickTracker />
 
         <Toaster position="top-center" richColors closeButton containerAriaLabel={t("notifications")} />
         {/* Client components only get the namespaces they use (see clientMessages) */}

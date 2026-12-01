@@ -82,3 +82,13 @@ export const trackPurchase = (
 ) => {
   sendEvent("purchase", { value, currency, transaction_id: transactionId });
 };
+
+/** A click on a phone, WhatsApp or email link, wherever it is on the site */
+export const trackContactClick = (eventName: string, linkText?: string) => {
+  sendEvent(eventName, { link_text: linkText, page_path: window.location.pathname });
+};
+
+/** A meeting booked in the Calendly widget on /schedule */
+export const trackScheduleBooked = () => {
+  sendEvent("schedule_booked");
+};

@@ -3,7 +3,6 @@ import remarkGfm from "remark-gfm";
 import clsx from "clsx";
 import { Link, type Href } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import PhoneLink from "@/components/tracking/PhoneLink";
 import remarkCallouts, { type CalloutTone } from "@/lib/markdown/remarkCallouts";
 import { urlTransform } from "@/lib/markdown/urlTransform";
 
@@ -30,13 +29,6 @@ function internalHref(href: string): Href | null {
 }
 
 function LegalLink({ href = "", children }: { href?: string; children?: React.ReactNode }) {
-  if (href.startsWith("tel:")) {
-    return (
-      <PhoneLink href={href} className={LINK_CLASS}>
-        {children}
-      </PhoneLink>
-    );
-  }
   if (href.startsWith("/")) {
     const internal = internalHref(href);
     if (internal) {
