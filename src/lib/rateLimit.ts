@@ -110,12 +110,14 @@ export const rateLimiters = {
   // Chat API: 10 requests per minute (protect the model costs)
   chat: createLimiter({ prefix: "chat", limit: 10, windowMs: MINUTE }),
 
-  // Chat API per visitor over a day: nobody real needs more
-  chatDaily: createLimiter({ prefix: "chat-day", limit: 30, windowMs: DAY }),
+  // Chat API per visitor over a day: one visitor cannot use up the whole
+  // day's budget below
+  chatDaily: createLimiter({ prefix: "chat-day", limit: 10, windowMs: DAY }),
 
-  // Chat API for everyone together: a ceiling on the model bill that holds
-  // even when many IPs attack at once
-  chatGlobal: createLimiter({ prefix: "chat-all", limit: 300, windowMs: DAY }),
+  // Chat API for everyone together: the chat is barely used, so the model
+  // bill is capped at 30 replies a day even when many IPs attack at once.
+  // The Gemini quota of the rc-web-solutions project is also 30 a day.
+  chatGlobal: createLimiter({ prefix: "chat-all", limit: 30, windowMs: DAY }),
 
   // Contact form and similar public forms: 5 requests per minute
   contact: createLimiter({ prefix: "contact", limit: 5, windowMs: MINUTE }),
