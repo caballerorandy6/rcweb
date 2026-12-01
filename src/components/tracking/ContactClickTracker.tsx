@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { trackContactClick, trackScheduleBooked } from "@/lib/analytics";
 import { classifyContactLink, contactClickEvent, isCalendlyBooking } from "@/lib/contactClicks";
 import { trackPhoneConversion } from "@/lib/phoneConversion";
+import { trackFBContact } from "@/components/tracking/FacebookPixel";
+import { trackLinkedInConversion } from "@/lib/linkedin";
 
 /**
  * Measures every way a visitor reaches out, from one place: a click on any
@@ -21,6 +23,10 @@ export default function ContactClickTracker() {
       trackContactClick(contactClickEvent(kind), link.textContent?.trim().slice(0, 100));
       // Ads, Meta and LinkedIn still get the call conversion they had
       if (kind === "phone") trackPhoneConversion();
+      if (kind === "whatsapp") {
+        trackFBContact();
+        trackLinkedInConversion();
+      }
     };
     const onMessage = (event: MessageEvent) => {
       if (isCalendlyBooking(event.origin, event.data)) trackScheduleBooked();

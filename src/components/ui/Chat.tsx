@@ -149,7 +149,7 @@ export default function Chat({ onClose }: ChatProps) {
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose();
       }}
-      className="fixed bottom-6 right-6 z-50 w-[calc(100vw-3rem)] max-w-96 h-[600px] max-h-[calc(100dvh-3rem)] bg-gray-900/95 backdrop-blur-xl border border-gold/20 rounded-2xl shadow-2xl flex flex-col animate-slide-up"
+      className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 lg:bottom-6 lg:right-6 z-50 w-[calc(100vw-2rem)] lg:w-[calc(100vw-3rem)] max-w-96 h-[600px] max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-3rem)] bg-gray-900/95 backdrop-blur-xl border border-gold/20 rounded-2xl shadow-2xl flex flex-col animate-slide-up"
     >
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-gold/20">

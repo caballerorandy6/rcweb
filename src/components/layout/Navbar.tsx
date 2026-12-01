@@ -12,6 +12,31 @@ import Button from "@/components/ui/Button";
 import { Link, usePathname } from "@/i18n/navigation";
 import { contactItem, navigation, secondaryNavigation } from "@/lib/navigation";
 import { withViewTransition } from "@/lib/viewTransition";
+import { PhoneIcon } from "@heroicons/react/24/outline";
+import WhatsAppIcon from "@/components/icons/WhatsApp";
+import { COMPANY } from "@/lib/company";
+
+/** Desktop counterpart of the mobile ContactBar: the number and WhatsApp, always in view */
+const DirectContact = ({ className, whatsappLabel }: { className?: string; whatsappLabel: string }) => (
+  <div className={clsx("flex items-center gap-x-3", className)}>
+    <a
+      href={COMPANY.phoneHref}
+      className="inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-sm font-inter font-semibold text-white/90 tabular-nums transition-colors hover:text-gold"
+    >
+      <PhoneIcon className="h-4 w-4 text-gold" aria-hidden="true" />
+      {COMPANY.phoneDisplay}
+    </a>
+    <a
+      href={COMPANY.whatsappHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={whatsappLabel}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#25D366] transition-colors hover:bg-white/10"
+    >
+      <WhatsAppIcon className="h-5 w-5" />
+    </a>
+  </div>
+);
 
 /** Items that fit the compact (tablet) bar */
 const COMPACT_KEYS = new Set(["services", "projects", "pricing", "blog", "about"]);
@@ -105,6 +130,7 @@ const Navbar = () => {
               </Button>
 
               <LanguageSwitch className="ml-3" />
+              <DirectContact className="ml-4 border-l border-white/10 pl-4" whatsappLabel={t("whatsappLabel")} />
             </div>
 
             {/* Tablet/Large Screen Compact Menu */}
@@ -142,6 +168,7 @@ const Navbar = () => {
               </Button>
 
               <LanguageSwitch />
+              <DirectContact whatsappLabel={t("whatsappLabel")} />
 
               {/* More Menu */}
               <button

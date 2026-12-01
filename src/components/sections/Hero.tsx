@@ -74,13 +74,13 @@ const Hero = async () => {
             </Button>
           </div>
 
-          <p className="mt-8 text-center font-inter text-sm sm:text-base text-white/70 animate-enter [animation-delay:350ms]">
-            {t("orCall")}{" "}
+          <p className="mt-8 mx-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-inter text-sm sm:text-base text-white/70 animate-enter [animation-delay:350ms]">
+            <span>{t("orCall")}</span>
             <a
               href={COMPANY.phoneHref}
               className="inline-flex items-center gap-2 font-semibold text-gold hover:text-gold/80 transition-[color,transform] duration-200 hover:scale-105"
             >
-              <PhoneIcon className="w-5 h-5" />
+              <PhoneIcon className="w-5 h-5" aria-hidden="true" />
               {COMPANY.phone}
             </a>
           </p>

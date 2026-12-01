@@ -41,7 +41,8 @@
     "cta": "Empieza ahora",
     "letsTalk": "Hablemos",
     "getInTouch": "Contáctame",
-    "tagline": "Tu socio digital"
+    "tagline": "Tu socio digital",
+    "whatsappLabel": "Escríbele a Randy por WhatsApp"
   },
   "Footer": {
     "description": "Sitios web y aplicaciones web para pequeños negocios, creados y mantenidos por mí. Con sede en Houston, trabajo con clientes de cualquier lugar.",
@@ -377,7 +378,8 @@
     "whatsapp": "WhatsApp",
     "connectOn": "Conecta en {network}",
     "openMenu": "Abrir menú de contacto",
-    "closeMenu": "Cerrar menú de contacto"
+    "closeMenu": "Cerrar menú de contacto",
+    "contactBar": "Llamar o WhatsApp"
   },
   "Chat": {
     "dialogLabel": "Chat con Maria",
