@@ -231,7 +231,7 @@
       "launch": {
         "title": "Lanzamiento y soporte",
         "week": "Semana 6",
-        "description": "Despliegue en producción con capacitación y soporte posterior al lanzamiento (de 30 a 180 días según el plan).",
+        "description": "Despliegue en producción con capacitación y soporte posterior al lanzamiento (de 30 a 90 días según el servicio).",
         "details": [
           "Despliegue seguro",
           "Capacitación completa",
@@ -242,9 +242,9 @@
     },
     "faqs": {
       "supportItem": "{title} ({days} días)",
-      "outsideUsa": {
-        "question": "¿Trabajas con clientes fuera de Estados Unidos?",
-        "answer": "Trabajo con clientes de todo el mundo. Los proyectos son totalmente remotos y uso herramientas como Zoom y Slack para comunicarnos y colaborar sin problemas. Los pagos son fáciles y seguros a través de Stripe, así que puedes trabajar conmigo desde cualquier lugar."
+      "remoteClients": {
+        "question": "¿Trabajas con negocios fuera de Houston?",
+        "answer": "Sí. La mayoría de mis clientes están en el área de Houston y también trabajo con pequeños negocios en cualquier parte de Estados Unidos. Nos reunimos por videollamada, sigues el trabajo en un sitio de pruebas que puedes abrir cuando quieras y los pagos van por Stripe o Zelle."
       },
       "timeline": {
         "question": "¿Cuánto tarda un proyecto típico?",
@@ -337,7 +337,7 @@
     },
     "pricing": {
       "heading": "Precios claros y transparentes",
-      "subheading": "Precios en USD • Atiendo clientes en EE. UU. y en todo el mundo",
+      "subheading": "Precios en USD • Desde Houston, trabajo con negocios de todo EE. UU.",
       "mostPopular": "El más popular",
       "usd": "USD",
       "note": "Todos los proyectos incluyen: código fuente • configuración de dominio y hosting • capacitación • 50 % de anticipo y 50 % al terminar. La landing page y el plan de mantenimiento se pueden pagar aquí mismo; los precios «Desde» se presupuestan tras una breve conversación y el precio final depende del alcance. Los precios no incluyen el impuesto sobre las ventas, que se suma al pagar donde corresponda."
