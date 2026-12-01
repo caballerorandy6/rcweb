@@ -1,7 +1,5 @@
 "use client";
 
-import WhatsAppIcon from "@/components/icons/WhatsApp";
-import { COMPANY } from "@/lib/company";
 import { siteConfig } from "@/config/site";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -9,9 +7,6 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import clsx from "clsx";
 import { XMarkIcon, ChatBubbleLeftRightIcon } from "@heroicons/react/24/solid";
-import { trackFBContact } from "@/components/tracking/FacebookPixel";
-import { trackLinkedInConversion } from "@/lib/linkedin";
-import { trackPhoneConversion } from "@/lib/phoneConversion";
 import { event as trackEvent } from "@/lib/analytics";
 
 const Chat = dynamic(() => import("@/components/ui/Chat"), {
@@ -23,12 +18,6 @@ const menuItemClass = "animate-enter";
 const menuItemDelay = (index: number) => ({ animationDelay: `${index * 50}ms` });
 
 // Inline SVG icons with proper fill for contrast
-
-const PhoneIcon = ({ className = "h-6 w-6" }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
-  </svg>
-);
 
 const LinkedInIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -72,26 +61,6 @@ const XIcon = ({ className = "h-4 w-4" }: { className?: string }) => (
     <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
   </svg>
 );
-
-// Primary contact actions for lead generation
-const primaryActions = [
-  {
-    id: "whatsapp",
-    name: "WhatsApp",
-    url: COMPANY.whatsappHref,
-    Icon: WhatsAppIcon,
-    bgClass: "bg-[#25D366] hover:bg-[#1da851]",
-    label: "whatsapp",
-  },
-  {
-    id: "phone",
-    name: "Phone",
-    url: "tel:+13463757534",
-    Icon: PhoneIcon,
-    bgClass: "bg-emerald-600 hover:bg-emerald-700",
-    label: "callNow",
-  },
-] as const;
 
 // Social media links (secondary)
 const socialActions = [
@@ -174,22 +143,6 @@ const FloatingCTA = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Links navigate on their own; the handlers only track and close the menu
-  const handlePrimaryClick = (action: (typeof primaryActions)[number]) => {
-    if (action.id === "phone") {
-      trackPhoneConversion();
-    } else {
-      if (action.id === "whatsapp") trackFBContact();
-      trackLinkedInConversion();
-    }
-    trackEvent({
-      action: "floating_cta_click",
-      category: "engagement",
-      label: action.name,
-    });
-    setIsOpen(false);
-  };
-
   const handleChatOpen = () => {
     trackEvent({
       action: "ai_chat_open",
@@ -212,7 +165,8 @@ const FloatingCTA = () => {
     <>
       {/* Main Container: enters once on mount (outer), slides away while the
           contact section is in view (inner) */}
-      <div className="fixed bottom-6 right-6 z-50 animate-enter">
+      {/* Above the ContactBar on phones and tablets; it owns call and WhatsApp */}
+      <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 lg:bottom-6 lg:right-6 z-50 animate-enter">
         <div
           inert={isContactInView}
           className={clsx(
@@ -255,31 +209,12 @@ const FloatingCTA = () => {
               </span>
             </button>
 
-            {/* Primary Contact Actions */}
-            {primaryActions.map((action, index) => (
-              <a
-                key={action.id}
-                href={action.url}
-                {...(action.id === "phone"
-                  ? {}
-                  : { target: "_blank", rel: "noopener noreferrer" })}
-                style={menuItemDelay(index + 1)}
-                onClick={() => handlePrimaryClick(action)}
-                className={`${menuItemClass} group flex items-center gap-3 rounded-xl ${action.bgClass} pl-3 pr-4 py-2.5 text-white shadow-lg hover:shadow-xl transition duration-200 hover:scale-[1.02]`}
-              >
-                <action.Icon className="h-6 w-6" />
-                <span className="font-inter font-medium text-sm whitespace-nowrap pr-1">
-                  {t(action.label)}
-                </span>
-              </a>
-            ))}
-
             {/* Divider */}
             <div className="w-full h-px bg-white/10 my-1" />
 
             {/* Social Links - Secondary (smaller, horizontal group) */}
             <div
-              style={menuItemDelay(primaryActions.length + 1)}
+              style={menuItemDelay(1)}
               className={`${menuItemClass} flex items-center justify-center gap-2 px-1`}
             >
               {socialActions.map((action) => (

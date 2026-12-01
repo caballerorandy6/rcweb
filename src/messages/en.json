@@ -41,7 +41,8 @@
     "cta": "Get Started",
     "letsTalk": "Let's Talk",
     "getInTouch": "Get In Touch",
-    "tagline": "Your Digital Partner"
+    "tagline": "Your Digital Partner",
+    "whatsappLabel": "Message Randy on WhatsApp"
   },
   "Footer": {
     "description": "Websites and web apps for small businesses, built and maintained by me. Based in Houston, working with clients anywhere.",
@@ -230,7 +231,7 @@
       "launch": {
         "title": "Launch & Support",
         "week": "Week 6",
-        "description": "Production deployment with training and post-launch support (30-180 days depending on plan).",
+        "description": "Production deployment with training and post-launch support (30-90 days depending on the service).",
         "details": [
           "Secure deployment",
           "Complete training",
@@ -241,9 +242,9 @@
     },
     "faqs": {
       "supportItem": "{title} ({days} days)",
-      "outsideUsa": {
-        "question": "Do you work with clients outside USA?",
-        "answer": "I work with clients worldwide. Projects are fully remote, and I use tools like Zoom and Slack to communicate and collaborate effectively. Payments are easy and secure through Stripe, so you can work with me from anywhere."
+      "remoteClients": {
+        "question": "Do you work with businesses outside Houston?",
+        "answer": "Yes. Most of my clients are in the Houston area, and I also work with small businesses anywhere in the US. We meet by video call, you follow the work on a staging site you can open at any time, and payments go through Stripe or Zelle."
       },
       "timeline": {
         "question": "How long does a typical project take?",
@@ -336,7 +337,7 @@
     },
     "pricing": {
       "heading": "Clear & Transparent Pricing",
-      "subheading": "Pricing in USD • Serving clients in the US and worldwide",
+      "subheading": "Pricing in USD • Based in Houston, working with businesses anywhere in the US",
       "mostPopular": "Most Popular",
       "usd": "USD",
       "note": "All projects include: Source code • Domain & hosting setup • Training • 50% deposit, 50% on completion. The landing page and the maintenance plan can be paid right here; “From” prices are quoted after a short conversation, and the final price depends on the scope. Prices do not include sales tax, which is added at checkout where it applies."
@@ -377,7 +378,8 @@
     "whatsapp": "WhatsApp",
     "connectOn": "Connect on {network}",
     "openMenu": "Open contact menu",
-    "closeMenu": "Close contact menu"
+    "closeMenu": "Close contact menu",
+    "contactBar": "Call or WhatsApp"
   },
   "Chat": {
     "dialogLabel": "Chat with Maria",

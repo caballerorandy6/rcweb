@@ -62,4 +62,25 @@ export const ZELLE_PAYMENT: { recipient: string; contact: string | null } = {
   contact: "caballerorandy6@gmail.com",
 };
 
+/**
+ * Cities in the Google Business Profile service area (set 2026-11-30). Keep
+ * this list and the profile in step: llms.txt reads it.
+ */
+export const SERVICE_AREA_CITIES = [
+  "Houston",
+  "Missouri City",
+  "Sugar Land",
+  "Pearland",
+  "Katy",
+  "The Woodlands",
+  "Stafford",
+  "Richmond",
+  "Pasadena",
+  "Bellaire",
+  "Cypress",
+  "Spring",
+  "Friendswood",
+  "League City",
+] as const;
+
 export const isZelleAvailable = () => ZELLE_PAYMENT.contact !== null;
