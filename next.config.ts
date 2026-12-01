@@ -99,6 +99,12 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        // Randy's résumé is linked from About for visitors, not for search
+        // results (a PDF cannot carry a robots meta tag)
+        source: "/resume.pdf",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
     ];
   },
 
