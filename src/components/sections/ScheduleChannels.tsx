@@ -1,16 +1,13 @@
-"use client";
-
 import { EnvelopeIcon, PhoneIcon } from "@heroicons/react/24/outline";
 import Button from "@/components/ui/Button";
 import WhatsAppIcon from "@/components/icons/WhatsApp";
 import { COMPANY } from "@/lib/company";
-import { trackPhoneConversion } from "@/lib/phoneConversion";
 
-/** The direct ways to reach Randy; a client island only for the call tracking */
+/** The direct ways to reach Randy; clicks are measured by ContactClickTracker */
 export default function ScheduleChannels({ callLabel }: { callLabel: string }) {
   return (
     <div className="flex flex-col gap-3">
-      <Button href={COMPANY.phoneHref} onClick={trackPhoneConversion} size="lg" fullWidth>
+      <Button href={COMPANY.phoneHref} size="lg" fullWidth>
         <PhoneIcon className="h-5 w-5" aria-hidden="true" />
         {callLabel}
       </Button>
