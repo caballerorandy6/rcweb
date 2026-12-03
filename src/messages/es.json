@@ -626,13 +626,14 @@
       "readCaseStudy": "Leer el caso de éxito",
       "relatedServices": "Servicios relacionados",
       "readyTitle": "¿Listo para empezar?",
-      "readyText": "Reserva una consulta gratuita de 30 minutos. Revisaré tu situación actual y te mostraré exactamente qué puedo construir para tu negocio."
+      "readyText": "Reserva una consulta gratuita de 30 minutos. Revisaré tu situación actual y te mostraré exactamente qué puedo construir para tu negocio.",
+      "faqTitle": "Preguntas frecuentes"
     },
     "pages": {
       "business-website": {
         "metaTitle": "Diseño web para negocios en Houston TX | Sitios a medida desde $1,000",
         "metaDescription": "Sitios web para negocios construidos con Next.js: pensados para el móvil, rápidos, con SEO local y versión bilingüe inglés/español. Con sede en Houston, TX, trabajo con clientes de cualquier lugar. Desde $1,000.",
-        "headline": "Sitios web para negocios hechos para generar llamadas",
+        "headline": "Diseño de sitios web para negocios en Houston, TX",
         "subheadline": "Desde una landing de una página hasta un sitio completo de 5 a 10 páginas: diseño a medida, pensado primero para el móvil y hecho para convertir visitas en llamadas, citas y formularios.",
         "content": "Tu sitio web suele ser el primer contacto de un cliente con tu negocio, y trabaja mientras tú estás ocupado con todo lo demás. Construyo sitios web para negocios que cargan en menos de dos segundos, se leen bien en el teléfono y dejan claro cómo llamarte o reservar. Cada sitio se diseña primero para el móvil, porque la mayoría de las personas que buscan un servicio local lo hacen desde el teléfono. Uso Next.js y React, el mismo stack en el que confían las grandes empresas, para que el sitio siga siendo rápido y siga posicionando a medida que crece. Una landing page tiene precio fijo y se puede empezar aquí mismo; un sitio más grande se presupuesta tras una breve conversación sobre las páginas que necesitas. Las versiones en inglés y español van incluidas cuando tus clientes hablan ambos idiomas, escritas por un hispanohablante nativo y no por un plugin de traducción.",
         "localHeading": "Sitios web para negocios de Houston",
@@ -778,9 +779,9 @@
         "cta": "Presupuestar mi proyecto"
       },
       "maintenance": {
-        "metaTitle": "Mantenimiento y soporte web | $200 al mes, cancela cuando quieras",
+        "metaTitle": "Mantenimiento web en Houston | $200 al mes, cancela cuando quieras",
         "metaDescription": "Mantenimiento y soporte web mensual: actualizaciones de seguridad, copias de seguridad, monitoreo de disponibilidad, actualizaciones de contenido y soporte técnico para los sitios que construí. $200 al mes, cancela cuando quieras.",
-        "headline": "Mantenimiento y soporte mensual",
+        "headline": "Mantenimiento y soporte web en Houston",
         "subheadline": "Mantenimiento continuo, actualizaciones de seguridad, copias de seguridad y soporte técnico para que tu sitio web siga funcionando mientras tú atiendes tu negocio.",
         "content": "Un sitio web no está terminado cuando se lanza. Las dependencias reciben actualizaciones de seguridad, el hosting y los dominios se renuevan, el contenido se queda viejo y un día un formulario deja de enviar. El plan de mantenimiento cubre todo eso para cualquier sitio que yo haya construido: mantengo el stack actualizado, monitoreo la disponibilidad y el rendimiento, conservo copias de seguridad, hago los pequeños cambios de contenido que me envíes (hasta 2 horas al mes), te mando un informe mensual y respondo las dudas técnicas el mismo día cuando algo es urgente. Es una suscripción mensual que se paga a través de Stripe y que puedes cancelar en cualquier momento desde la página de suscripción, sin llamar a nadie. Si necesitas cambios mayores, como una página nueva o una función nueva, los presupuesto aparte para que el precio mensual siga siendo predecible.",
         "localHeading": "Soporte web desde Houston",
@@ -814,6 +815,28 @@
           {
             "title": "Informe mensual",
             "description": "Cada mes recibes un informe breve de tu sitio: actualizaciones aplicadas, disponibilidad, copias de seguridad, los cambios de contenido hechos y las horas usadas."
+          }
+        ],
+        "faqs": [
+          {
+            "question": "¿Cuánto cuesta el mantenimiento de un sitio web?",
+            "answer": "El plan cuesta $200 al mes y se paga a través de Stripe. No hay contrato a largo plazo: puedes cancelarlo en cualquier momento desde la página de suscripción, sin llamar a nadie."
+          },
+          {
+            "question": "¿Qué incluye el plan de mantenimiento?",
+            "answer": "Parches y actualizaciones de seguridad, monitoreo de disponibilidad y rendimiento, copias de seguridad probadas, hasta 2 horas de cambios de contenido al mes, soporte técnico, respuesta el mismo día para urgencias y un informe mensual breve de tu sitio."
+          },
+          {
+            "question": "¿Qué pasa si necesito más de 2 horas de cambios en un mes?",
+            "answer": "Las horas que no uses no se acumulan. Lo que pase de las 2 horas incluidas te lo presupuesto antes a $100 la hora, y los trabajos mayores, como una página o una función nueva, se presupuestan aparte para que el precio mensual siga siendo predecible."
+          },
+          {
+            "question": "¿Qué sitios web cubre el plan?",
+            "answer": "Cubre los sitios que yo construí, para negocios en Houston, Katy, Sugar Land, Pasadena o cualquier otro lugar, porque el trabajo es a distancia. El soporte es en inglés o en español, en horario del Centro."
+          },
+          {
+            "question": "¿Cómo cancelo el plan de mantenimiento?",
+            "answer": "En la página de gestión de la suscripción escribes tu correo y recibes un enlace seguro para cancelar, en cualquier momento y sin llamar a nadie. El plan sigue activo hasta el final del periodo que ya pagaste."
           }
         ],
         "cta": "Empezar plan de mantenimiento"
