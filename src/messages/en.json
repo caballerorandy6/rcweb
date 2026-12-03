@@ -626,7 +626,8 @@
       "readCaseStudy": "Read the case study",
       "relatedServices": "Related Services",
       "readyTitle": "Ready to Get Started?",
-      "readyText": "Book a free 30-minute consultation. I'll review your current situation and show you exactly what I can build for your business."
+      "readyText": "Book a free 30-minute consultation. I'll review your current situation and show you exactly what I can build for your business.",
+      "faqTitle": "Frequently Asked Questions"
     },
     "pages": {
       "business-website": {
@@ -780,7 +781,7 @@
       "maintenance": {
         "metaTitle": "Houston Website Maintenance & Support | $200/month, Cancel Anytime",
         "metaDescription": "Monthly website maintenance and support: security updates, backups, uptime monitoring, content updates and technical support for sites I built. $200/month, cancel anytime.",
-        "headline": "Monthly Maintenance & Support",
+        "headline": "Houston Website Maintenance & Support",
         "subheadline": "Ongoing maintenance, security updates, backups and technical support so your website keeps working while you run your business.",
         "content": "A website is not finished when it launches. Dependencies get security updates, hosting and domains renew, content goes stale and one day a form stops sending. The maintenance plan covers that for any site I built: I keep the stack updated, monitor uptime and performance, keep backups, make the small content changes you send me (up to 2 hours a month), send you a monthly report and answer technical questions the same day when something is urgent. It is a monthly subscription paid through Stripe that you can cancel at any time from the subscription page, without calling anyone. If you need bigger changes, such as a new page or a new feature, I quote them separately so the monthly price stays predictable.",
         "localHeading": "Website Support from Houston",
@@ -814,6 +815,28 @@
           {
             "title": "Monthly Report",
             "description": "Each month you get a short report on your site: updates applied, uptime, backups, the content changes made and the hours used."
+          }
+        ],
+        "faqs": [
+          {
+            "question": "How much does website maintenance cost?",
+            "answer": "The plan is $200 a month, paid through Stripe. There is no long-term contract: you can cancel at any time from the subscription page, without calling anyone."
+          },
+          {
+            "question": "What does the maintenance plan include?",
+            "answer": "Security patches and updates, uptime and performance monitoring, tested backups, up to 2 hours of content changes a month, technical support, same-day response for urgent issues and a short monthly report on your site."
+          },
+          {
+            "question": "What if I need more than 2 hours of changes in a month?",
+            "answer": "Unused hours don't carry over. Anything beyond the 2 included hours is quoted first at $100/hour, and bigger work such as a new page or a new feature is quoted separately, so the monthly price stays predictable."
+          },
+          {
+            "question": "Which websites does the plan cover?",
+            "answer": "It covers websites I built, for businesses in Houston, Katy, Sugar Land, Pasadena or anywhere else, since the work is remote. Support is in English or Spanish, on Central Time."
+          },
+          {
+            "question": "How do I cancel the maintenance plan?",
+            "answer": "On the Manage Subscription page, enter your email and you get a secure link to cancel, at any time and without calling anyone. The plan stays active until the end of the period you already paid."
           }
         ],
         "cta": "Start Maintenance Plan"
