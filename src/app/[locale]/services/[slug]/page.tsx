@@ -6,6 +6,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLdForBreadcrumb } from "@/components/seo/JsonLdForBreadcrumb";
+import { JsonLdForFaq } from "@/components/seo/JsonLdForFaq";
 import { siteConfig } from "@/config/site";
 import { localizePathname } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
@@ -129,6 +130,7 @@ export default async function ServicePage({ params }: Props) {
   return (
     <>
       <JsonLdForBreadcrumb itemList={crumbs} />
+      {service.faqs && service.faqs.length > 0 && <JsonLdForFaq faqs={service.faqs} />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
@@ -232,6 +234,27 @@ export default async function ServicePage({ params }: Props) {
             </div>
           </div>
         </section>
+
+        {/* FAQ */}
+        {service.faqs && service.faqs.length > 0 && (
+          <section className="py-20 sm:py-28">
+            <div className="mx-auto max-w-7xl px-6 lg:px-8">
+              <div className="mx-auto max-w-3xl">
+                <h2 className="text-3xl tracking-tight text-white sm:text-4xl font-iceland text-center mb-12">
+                  {t("faqTitle")}
+                </h2>
+                <dl className="space-y-10">
+                  {service.faqs.map((faq) => (
+                    <div key={faq.question}>
+                      <dt className="text-2xl text-white font-iceland">{faq.question}</dt>
+                      <dd className="mt-3 text-gray-300 font-inter leading-8">{faq.answer}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Related Projects */}
         {relatedProjects.length > 0 && (

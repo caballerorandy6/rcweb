@@ -590,6 +590,11 @@ export type ServicePage = {
     title: string;
     description: string;
   }[];
+  /** Optional FAQ shown under the features, also emitted as FAQPage */
+  faqs?: {
+    question: string;
+    answer: string;
+  }[];
   relatedProjects: string[];
   relatedServices: OfferId[];
   cta: string;
