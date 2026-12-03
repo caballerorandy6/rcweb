@@ -9,6 +9,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { localizedBreadcrumbs } from "@/lib/seo/breadcrumbs";
 import BackLink from "@/components/ui/BackLink";
+import { Link } from "@/i18n/navigation";
+import { offers, offerSlug } from "@/lib/data";
 import {
   MapPinIcon,
   PhoneIcon,
@@ -91,6 +93,9 @@ export default async function WebDeveloperHoustonPage({ params }: Props) {
   const services = (t.raw("services") as { title: string; description: string }[]).map(
     (service, i) => ({ ...service, icon: serviceIcons[i] })
   );
+  // The "Custom Business Websites" card points to the web design service page
+  const webDesignOffer = offers.find((o) => o.id === "business-website");
+  const webDesignSlug = webDesignOffer ? offerSlug(webDesignOffer, locale) : null;
   const caseStudies = (t.raw("caseStudies") as { result: string; industry: string }[]).map(
     (study, i) => ({ ...study, ...caseStudyLinks[i] })
   );
@@ -151,7 +156,16 @@ export default async function WebDeveloperHoustonPage({ params }: Props) {
                 >
                   <service.icon className="h-8 w-8 text-gold mb-4" />
                   <h3 className="text-2xl text-white font-iceland">
-                    {service.title}
+                    {service === services[0] && webDesignSlug ? (
+                      <Link
+                        href={{ pathname: "/services/[slug]", params: { slug: webDesignSlug } }}
+                        className="hover:text-gold transition-colors underline decoration-gold/40 underline-offset-4"
+                      >
+                        {service.title}
+                      </Link>
+                    ) : (
+                      service.title
+                    )}
                   </h3>
                   <p className="mt-3 text-gray-400 font-inter leading-7">
                     {service.description}
