@@ -2,6 +2,8 @@ export type SiteConfig = {
   baseUrl: string;
   siteName: string;
   siteNameShort: string;
+  /** Every name people search the brand by; JSON-LD alternateName */
+  alternateNames: string[];
   defaultOgImg: string;
   /** Square brand mark for JSON-LD `logo` (Google needs ≥112×112) */
   logoImg: string;
@@ -21,6 +23,7 @@ export type SiteConfig = {
     youtube: string;
     yelp: string;
     x: string;
+    googleMaps: string;
   };
 };
 
@@ -29,6 +32,8 @@ export const siteConfig: SiteConfig = {
   baseUrl: "https://www.rcweb.dev",
   siteName: "RC Web Solutions LLC",
   siteNameShort: "RC Web Solutions",
+  // "rc web" ranks ~15 in Search Console: tell Google these are the same brand
+  alternateNames: ["RC Web Solutions", "RC Web", "RCWeb", "rcweb.dev"],
   defaultOgImg: "/og-image.jpg",
   logoImg: "/icon-512x512.png",
   description:
@@ -50,5 +55,7 @@ export const siteConfig: SiteConfig = {
     x: "https://x.com/RCWeb2025",
     // Approved 2026-10-25
     yelp: "https://www.yelp.com/biz/rc-web-solutions-missouri-city",
+    // Google Business Profile (mapsUri from the Business Information API)
+    googleMaps: "https://maps.google.com/maps?cid=1423964717255306405",
   },
 };

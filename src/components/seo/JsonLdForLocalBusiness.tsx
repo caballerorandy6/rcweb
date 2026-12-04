@@ -25,7 +25,7 @@ export async function JsonLdForLocalBusiness() {
     "@type": "ProfessionalService",
     "@id": ORGANIZATION_ID,
     name: siteConfig.siteName,
-    alternateName: siteConfig.siteNameShort,
+    alternateName: siteConfig.alternateNames,
     description: t("siteDescription"),
     url: siteConfig.baseUrl,
     telephone: "+1-346-375-7534",
