@@ -12,7 +12,7 @@ export async function JsonLdForWebSite() {
     "@type": "WebSite",
     "@id": `${siteConfig.baseUrl}/#website`,
     name: siteConfig.siteName,
-    alternateName: siteConfig.siteNameShort,
+    alternateName: siteConfig.alternateNames,
     url: siteConfig.baseUrl,
     description: t("siteDescription"),
     publisher: { "@id": ORGANIZATION_ID },

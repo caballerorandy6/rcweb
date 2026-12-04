@@ -28,6 +28,7 @@ const SOCIAL_LABELS: Record<keyof typeof siteConfig.social, string> = {
   youtube: "YouTube",
   yelp: "Yelp",
   x: "X",
+  googleMaps: "Google Maps",
 };
 
 const link = (label: string, href: string) => `[${label}](${href})`;
