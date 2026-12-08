@@ -7,7 +7,7 @@ import {
 } from "./chatLimits";
 
 // What /api/chat accepts from a browser. The endpoint is public and every
-// request costs OpenAI tokens, so the body is checked before the model sees
+// request costs model tokens, so the body is checked before the model sees
 // it: only the two roles the chat window produces (a "system" message would
 // rewrite the assistant's instructions), plain text, and a bounded size.
 

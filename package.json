@@ -20,6 +20,7 @@
     "seed:dev": "tsx prisma/seed-dev.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.128",
     "@heroicons/react": "^2.2.0",
     "@hookform/error-message": "^2.0.1",
     "@hookform/resolvers": "^5.9.1",
@@ -30,6 +31,7 @@
     "@sentry/nextjs": "^11.8.0",
     "@vercel/blob": "^2.8.2",
     "@vercel/oidc": "^4.0.4",
+    "ai": "^7.0.184",
     "bcryptjs": "^3.0.3",
     "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
@@ -39,7 +41,6 @@
     "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.32",
     "next-intl": "^4.14.9",
-    "openai": "^7.35.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-fast-marquee": "^1.6.5",
