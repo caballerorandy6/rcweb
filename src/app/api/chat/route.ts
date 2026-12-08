@@ -5,8 +5,10 @@ import { parseChatRequest } from "@/lib/chatRequest";
 import { firstTextOrError } from "@/lib/chatStream";
 import { getClientIp, rateLimiters } from "@/lib/rateLimit";
 
-// Gemini API, key in GOOGLE_GENERATIVE_AI_API_KEY (Google AI Studio)
-const CHAT_MODEL = "gemini-2.5-flash";
+// Gemini API, key in GOOGLE_GENERATIVE_AI_API_KEY. The key belongs to the
+// Google project rcweb-chat-free, which has no billing account: Google serves
+// it on the free tier and can never charge for it.
+const CHAT_MODEL = "gemini-3.5-flash-lite";
 
 // A visitor only sees "try again": without this an outage of the chat
 // (expired key, no credits) goes unnoticed
@@ -64,7 +66,7 @@ The visitor is browsing the site in ${language}: answer in ${language} unless th
       temperature: 0.7,
       maxOutputTokens: 500,
       // A support chat needs quick, short answers, not reasoning
-      providerOptions: { google: { thinkingConfig: { thinkingBudget: 0 } } },
+      providerOptions: { google: { thinkingConfig: { thinkingLevel: "minimal" } } },
     });
 
     const reply = await firstTextOrError(result.stream, reportChatError);
