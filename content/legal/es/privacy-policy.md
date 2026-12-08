@@ -156,9 +156,9 @@ RC Web Solutions LLC puede usar herramientas de inteligencia artificial para mej
 
 - **Desarrollo de código:** Podemos usar asistentes de IA para ayudar a escribir, revisar y optimizar código
 - **Generación de contenido:** La IA puede ayudar a redactar documentación, correos o borradores iniciales de contenido
-- **Atención al cliente:** el asistente de chat de este sitio web genera sus respuestas con OpenAI (consulta «Proveedores de servicios» más abajo)
+- **Atención al cliente:** el asistente de chat de este sitio web genera sus respuestas con Google Gemini (consulta «Proveedores de servicios» más abajo)
 
-> [!note] Importante: NO compartimos tus datos personales, la información confidencial de tu negocio ni los detalles de tu proyecto con conjuntos de datos de entrenamiento de IA.
+> [!note] Importante: NO compartimos tus datos personales, la información confidencial de tu negocio ni los detalles de tu proyecto con conjuntos de datos de entrenamiento de IA. La única excepción es lo que tú mismo escribes en el asistente de chat, como se explica en «API de Google Gemini» más abajo.
 
 Todo el contenido generado con IA lo revisa y aprueba nuestro equipo humano antes de la entrega. El uso de herramientas de IA no afecta a nuestro compromiso con la calidad, la seguridad y la confidencialidad de tu proyecto.
 
@@ -247,7 +247,7 @@ Usamos proveedores de servicios externos con sede en Estados Unidos, entre ellos
 - Twilio (servicios de SMS) - EE. UU.
 - Resend (servicios de correo electrónico) - EE. UU.
 - Google (analítica, reCAPTCHA) - EE. UU./global
-- OpenAI (asistente de chat con IA) - EE. UU.
+- API de Google Gemini (asistente de chat con IA) - EE. UU.
 - Sentry (monitoreo de errores) - EE. UU.
 - Calendly (agenda de citas) - EE. UU.
 - Vercel (alojamiento) - EE. UU./global
@@ -298,11 +298,11 @@ Por ahora no hacemos publicidad de pago, así que no se carga ningún píxel pub
 
 ### Asistente de chat con IA
 
-#### OpenAI
+#### API de Google Gemini
 
-Los mensajes que escribes en el chat de este sitio web se envían a OpenAI para generar la respuesta. No guardamos las transcripciones del chat y, según los términos de la API de OpenAI, tus mensajes no se usan para entrenar sus modelos. No compartas contraseñas, datos de pago ni otra información sensible en el chat.
+Los mensajes que escribes en el chat de este sitio web se envían a la API de Gemini de Google para generar la respuesta. No guardamos las transcripciones del chat y usamos el nivel gratuito de la API de Gemini. Según sus términos, Google puede usar los mensajes y las respuestas para mejorar sus productos, y es posible que los lean revisores humanos. No compartas datos personales, contraseñas, datos de pago ni otra información sensible en el chat; para hablar de un proyecto, usa el formulario de contacto o llama.
 
-Política de privacidad de OpenAI: [https://openai.com/policies/privacy-policy](https://openai.com/policies/privacy-policy)
+Política de privacidad de Google: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 
 ### Monitoreo de errores
 
