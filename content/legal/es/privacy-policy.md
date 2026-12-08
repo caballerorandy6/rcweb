@@ -158,7 +158,7 @@ RC Web Solutions LLC puede usar herramientas de inteligencia artificial para mej
 - **Generación de contenido:** La IA puede ayudar a redactar documentación, correos o borradores iniciales de contenido
 - **Atención al cliente:** el asistente de chat de este sitio web genera sus respuestas con Google Gemini (consulta «Proveedores de servicios» más abajo)
 
-> [!note] Importante: NO compartimos tus datos personales, la información confidencial de tu negocio ni los detalles de tu proyecto con conjuntos de datos de entrenamiento de IA.
+> [!note] Importante: NO compartimos tus datos personales, la información confidencial de tu negocio ni los detalles de tu proyecto con conjuntos de datos de entrenamiento de IA. La única excepción es lo que tú mismo escribes en el asistente de chat, como se explica en «API de Google Gemini» más abajo.
 
 Todo el contenido generado con IA lo revisa y aprueba nuestro equipo humano antes de la entrega. El uso de herramientas de IA no afecta a nuestro compromiso con la calidad, la seguridad y la confidencialidad de tu proyecto.
 
@@ -300,7 +300,7 @@ Por ahora no hacemos publicidad de pago, así que no se carga ningún píxel pub
 
 #### API de Google Gemini
 
-Los mensajes que escribes en el chat de este sitio web se envían a la API de Gemini de Google para generar la respuesta. No guardamos las transcripciones del chat y usamos el nivel de pago de la API de Gemini, cuyos términos impiden que Google use tus mensajes para mejorar sus productos. No compartas contraseñas, datos de pago ni otra información sensible en el chat.
+Los mensajes que escribes en el chat de este sitio web se envían a la API de Gemini de Google para generar la respuesta. No guardamos las transcripciones del chat y usamos el nivel gratuito de la API de Gemini. Según sus términos, Google puede usar los mensajes y las respuestas para mejorar sus productos, y es posible que los lean revisores humanos. No compartas datos personales, contraseñas, datos de pago ni otra información sensible en el chat; para hablar de un proyecto, usa el formulario de contacto o llama.
 
 Política de privacidad de Google: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 
