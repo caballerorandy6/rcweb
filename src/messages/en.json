@@ -873,6 +873,90 @@
     "results": "The",
     "resultsHighlight": "Results",
     "items": {
+      "alBarril": {
+        "metaTitle": "Al Barril Case Study - Bilingual Ordering & Catering Website for a Houston Food Truck",
+        "metaDescription": "How I took Al Barril, a Colombian BBQ food truck in Houston, from an old English-only website to a bilingual site with pickup ordering, Square payments and catering booked end to end online.",
+        "crumb": "Al Barril",
+        "name": "Al Barril",
+        "nameHighlight": "Colombian BBQ",
+        "subtitle": "How I built a bilingual website for a Houston food truck where customers order for pickup, pay with Square and book event catering without a single phone call.",
+        "imageAlt": "Al Barril website screenshot",
+        "stats": [
+          "Languages: Spanish and English",
+          "Dishes with Real Photos",
+          "Menu Categories",
+          "Square Account for Orders and Catering"
+        ],
+        "challengesIntro": "Al Barril sells barrel-smoked meats from its food truck in Houston and caters events. Its old website was not keeping up with that growth.",
+        "challenges": [
+          {
+            "title": "Old English-Only Website",
+            "description": "Many of their customers speak Spanish, and the site had no SEO work, so it did not show up in local searches."
+          },
+          {
+            "title": "Orders Through Plugins and Email",
+            "description": "Online ordering depended on plugins and only notified the business by email."
+          },
+          {
+            "title": "No Online Catering Flow",
+            "description": "Availability, terms, contract and payments were all handled by hand, one conversation at a time."
+          }
+        ],
+        "solutionsIntro": "I built a bilingual, mobile-first website from scratch that runs both the truck's orders and catering bookings, with a dashboard where the owner controls everything.",
+        "solutions": [
+          {
+            "title": "Digital Menu and Pickup Ordering",
+            "description": "The full menu, with a real photo of every dish. Customers pick a pickup day and time, pay as guests on a single screen and can leave a tip. The order reaches the business already paid and scheduled.",
+            "features": [
+              "Cart that survives closing the page",
+              "Pickup time slots in Houston time",
+              "Cards and digital wallets through Square",
+              "Optional accounts to repeat a past order"
+            ]
+          },
+          {
+            "title": "Catering Booked End to End",
+            "description": "Customers choose a package, guest count, date and time slot with real availability. The site calculates the quote, including travel by distance, and holds the slot while the booking is completed. It then generates the contract, the customer signs it on screen and pays the deposit.",
+            "features": [
+              "No double bookings, even when two people want the same slot at once",
+              "PDF contract signed and digitally sealed",
+              "“My booking” to check it, pay the balance or request a date change",
+              "Card saved in Square, never in the business's database"
+            ]
+          },
+          {
+            "title": "Owner Dashboard and Reliable Operations",
+            "description": "Orders, bookings, menu, hours and blocked dates, with sign-in by email link and no passwords. The menu is edited on the website and Square only handles payments.",
+            "features": [
+              "Change dishes, prices and sold-out items without touching code",
+              "Confirmation emails in the customer's language",
+              "Square webhooks that reflect payments and refunds",
+              "Tests, continuous integration and error monitoring"
+            ]
+          }
+        ],
+        "results": [
+          {
+            "metric": "Orders and Payments Without Calls",
+            "description": "Customers order, pay and choose their pickup time from their phone"
+          },
+          {
+            "metric": "Events Booked End to End",
+            "description": "The owner receives confirmed bookings with a signed contract and the deposit collected"
+          },
+          {
+            "metric": "One Website for All Their Customers",
+            "description": "Spanish and English on every page, with local SEO and real Google reviews on the home page"
+          }
+        ],
+        "ctaTitle": "Is Your Business Still Taking Orders",
+        "ctaTitleHighlight": "by Hand?",
+        "ctaDescription": "I build websites with online ordering, bookings and payments for Houston businesses. Let's talk about which part of your operation can run on its own.",
+        "ctaLinks": [
+          "Schedule Free Consultation",
+          "Store and App Services"
+        ]
+      },
       "gsmactx": {
         "metaTitle": "GSM AC Case Study - HVAC Business Automation",
         "metaDescription": "How I helped GSM A/C & General Contractor save 15 hours per week with a custom admin dashboard, automated email campaigns, and modern website. Full case study with results.",

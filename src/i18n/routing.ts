@@ -25,6 +25,10 @@ export const routing = defineRouting({
     "/services": { en: "/services", es: "/servicios" },
     "/services/[slug]": { en: "/services/[slug]", es: "/servicios/[slug]" },
     "/projects-portfolio": { en: "/projects-portfolio", es: "/portafolio" },
+    "/case-study/al-barril": {
+      en: "/case-study/al-barril",
+      es: "/casos-de-exito/al-barril",
+    },
     "/case-study/clinica-gessner": {
       en: "/case-study/clinica-gessner",
       es: "/casos-de-exito/clinica-gessner",
