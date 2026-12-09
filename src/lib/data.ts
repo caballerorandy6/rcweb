@@ -67,7 +67,7 @@ export { experienceShapes };
  * Al Barril runs on its Railway address until its own domain goes live; then
  * this is the only line to change.
  */
-const AL_BARRIL_URL = "https://web-production-7bc02.up.railway.app/";
+export const AL_BARRIL_URL = "https://web-production-7bc02.up.railway.app/";
 
 export const projects: ProjectProps[] = [
   // Clients, current and past, first, then demos (`demo: true`, labelled on the card and never
@@ -89,6 +89,7 @@ export const projects: ProjectProps[] = [
     description: copy.projects.alBarril,
     image: "/al-barril.avif",
     url: AL_BARRIL_URL,
+    caseStudy: "/case-study/al-barril",
   },
   {
     name: "GSM AC & General Contractor",

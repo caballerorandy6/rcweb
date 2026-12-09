@@ -3,6 +3,7 @@ import type { Href } from "@/i18n/navigation";
 import type { AppPathname, Locale } from "@/i18n/routing";
 import type en from "@/messages/en.json";
 import type { CaseStudyData } from "@/components/sections/CaseStudyTemplate";
+import { AL_BARRIL_URL } from "@/lib/data";
 
 export type CaseStudyKey = keyof typeof en.CaseStudies.items;
 
@@ -26,8 +27,25 @@ type CaseStudyShape = {
 };
 
 const webDesignService: Href = { pathname: "/services/[slug]", params: { slug: "web-design-houston" } };
+const storeService: Href = { pathname: "/services/[slug]", params: { slug: "ecommerce-houston" } };
 
 export const caseStudyShapes: Record<CaseStudyKey, CaseStudyShape> = {
+  alBarril: {
+    pathname: "/case-study/al-barril",
+    // Railway address until albarril.com switches over (one constant in data.ts)
+    siteUrl: AL_BARRIL_URL,
+    image: "/al-barril.avif",
+    stats: [
+      { value: "2", suffix: "" },
+      { value: "56", suffix: "" },
+      { value: "6", suffix: "" },
+      { value: "1", suffix: "" },
+    ],
+    techStack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Prisma", "PostgreSQL", "Square", "Better Auth", "Resend", "React Email", "Sentry", "Railway"],
+    challengeIcons: ["globe", "envelope", "clock"],
+    resultIcons: ["phone", "chart", "globe"],
+    ctaHrefs: ["/schedule", storeService],
+  },
   gsmactx: {
     pathname: "/case-study/gsmactx",
     siteUrl: "https://www.gsmactx.com/",
