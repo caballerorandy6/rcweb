@@ -268,6 +268,7 @@
       }
     },
     "projects": {
+      "alBarril": "Sitio web bilingüe y pensado para móvil para un food truck de comida colombiana a la parrilla en el área de Houston, que sustituye a su antiguo WordPress: carta, pedidos para recoger pagados con tarjeta y reservas de catering con contrato en PDF al momento, firma electrónica y pagos, todo gestionado por el dueño desde un panel privado.",
       "gsmactx": "Sitio web a medida y panel de administración para una empresa de aire acondicionado de Houston. Campañas de email automatizadas, gestión de solicitudes de servicio y renderizado en tiempo real del lado del cliente. Le ahorró al negocio más de 15 horas a la semana.",
       "dulceAntojo": "Sitio web y panel de administración privado con enlaces de pago de Stripe, construidos para un cliente anterior, un negocio de renta de carritos de snacks en Houston. El enlace abre una copia de portafolio, no el sitio actual del negocio.",
       "clinicaGessner": "Sitio web bilingüe para una clínica de Houston con reserva de citas en línea, información de servicios y SEO local para llegar a pacientes de habla hispana.",
