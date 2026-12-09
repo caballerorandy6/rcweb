@@ -31,6 +31,7 @@
     "testimonials": "Testimonios",
     "schedule": "Agendar",
     "houston": "Houston, TX",
+    "contractors": "Webs para contratistas",
     "privacy": "Política de privacidad",
     "terms": "Términos de servicio",
     "refund": "Política de reembolso",
@@ -513,6 +514,7 @@
     "about": "Sobre mí",
     "letsTalk": "Hablemos",
     "houston": "Desarrollador web Houston TX",
+    "contractors": "Webs para contratistas en Houston",
     "blog": "Blog"
   },
   "About": {
@@ -1409,6 +1411,101 @@
     "ctaTitle": "¿Listo para hacer crecer tu negocio de Houston en línea?",
     "ctaText": "Hablemos de tu proyecto. Reserva una consulta gratuita de 30 minutos y te mostraré exactamente cómo un sitio web a medida puede traer más clientes a tu negocio.",
     "scheduleCta": "Agenda una consulta gratis"
+  },
+  "Contractors": {
+    "metadata": {
+      "title": "Páginas web para empresas de aire acondicionado y contratistas en Houston | RC Web Solutions",
+      "description": "Páginas web para empresas de aire acondicionado, remodelación y servicios del hogar en Houston: llamada con un toque, formulario de servicio, tus trabajos a la vista y SEO local. Clientes reales, precios claros."
+    },
+    "badge": "Aire acondicionado, remodelación y servicios del hogar",
+    "title": "Páginas web para empresas de aire acondicionado y contratistas",
+    "titleHighlight": "en Houston",
+    "intro": "Los dueños de casa eligen al contratista que pueden encontrar, ver trabajando y llamar con un toque. Hago páginas web que consiguen eso para empresas de aire acondicionado, remodelación y servicios del hogar en el área de Houston.",
+    "bookCall": "Agenda una llamada gratis",
+    "problemsTitle": "Por qué la mayoría de las webs de contratistas pierden trabajos",
+    "problems": [
+      "En el móvil carga lenta o el teléfono es difícil de encontrar, así que el cliente llama al siguiente resultado.",
+      "No enseña trabajos reales: ni fotos ni videos de trabajos terminados.",
+      "Google no sabe dónde trabajas, así que no sales cuando buscan «reparación de aire acondicionado en Katy» o «constructor de patios en Pearland».",
+      "Las solicitudes llegan por mensaje, correo y teléfono, y algunas se pierden."
+    ],
+    "needsTitle": "Lo que necesita la web de un contratista",
+    "needs": [
+      {
+        "title": "Llamada y WhatsApp con un toque",
+        "description": "Los botones de llamar y de WhatsApp siempre visibles en el móvil, para que un cliente con el aire roto te contacte con un toque."
+      },
+      {
+        "title": "Formulario de solicitud de servicio",
+        "description": "Un formulario corto con el trabajo, la dirección y la mejor hora para llamar, que llega directo a tu correo."
+      },
+      {
+        "title": "Tus trabajos a la vista",
+        "description": "Una galería de fotos y videos de trabajos reales, la mejor prueba que puede ver un cliente antes de llamar."
+      },
+      {
+        "title": "Tu zona de servicio",
+        "description": "Las ciudades y barrios donde trabajas, escritos para que Google sepa dónde mostrarte."
+      },
+      {
+        "title": "Reseñas y ficha de Google",
+        "description": "Tus reseñas y tu ficha de Google conectadas con la web, para que las dos lleven al cliente al mismo sitio."
+      },
+      {
+        "title": "Rápida en cualquier móvil",
+        "description": "Páginas que cargan en menos de dos segundos en el móvil, donde busca la mayoría de tus clientes."
+      }
+    ],
+    "proofTitle": "Hecho para contratistas de Houston",
+    "proofIntro": "Dos contratistas del área de Houston para los que hice la web.",
+    "proof": {
+      "gsmactx": {
+        "industry": "Aire acondicionado y contratista general",
+        "result": "Una web nueva y un panel de administración para las solicitudes de servicio y las campañas de correo. Michel, el dueño, ahorra más de 15 horas a la semana.",
+        "quote": "Solo el panel de administración me ahorra más de 15 horas cada semana."
+      },
+      "leosHomeExperts": {
+        "industry": "Patios, mallas motorizadas y toldos",
+        "result": "Su primera web profesional, con galería de videos de sus trabajos, formulario de solicitud y SEO local para el área de Houston.",
+        "quote": "La web quedó limpia, moderna y fácil de usar para los clientes."
+      }
+    },
+    "readCaseStudy": "Leer el caso de éxito",
+    "pricingTitle": "Precios",
+    "pricingIntro": "Los mismos precios que en el resto del sitio. Los precios «desde» se confirman después de una llamada corta sobre tu proyecto.",
+    "pricingNotes": {
+      "business-website": "Una web nueva para tu empresa. Una landing page de una sola página cuesta 1.000 $ fijos.",
+      "website-redesign": "Tu web actual reconstruida, conservando las páginas que ya posicionan en Google.",
+      "admin-dashboard": "Un panel para solicitudes de servicio, clientes y campañas de correo, como el de GSM A/C.",
+      "maintenance": "Actualizaciones, copias de seguridad, monitorización y cambios pequeños. Cancelas cuando quieras."
+    },
+    "areasTitle": "Dónde trabajo",
+    "areasText": "Contratistas de Houston y las ciudades de alrededor. El trabajo es remoto, así que también sirve para cualquier otro lugar de Estados Unidos.",
+    "faqTitle": "Preguntas frecuentes",
+    "faqs": [
+      {
+        "question": "¿Cuánto tarda la web de un contratista?",
+        "answer": "Una web para tu negocio tarda {website} y el rediseño de una web existente {redesign}, según cuántas páginas y servicios tengas."
+      },
+      {
+        "question": "¿Puedes hacer que salga en Google en mi ciudad?",
+        "answer": "Configuro el SEO de la web y tu ficha de Google para las ciudades donde trabajas, para que Google sepa dónde mostrarte. No prometo posiciones: dependen de Google y de tu competencia."
+      },
+      {
+        "question": "¿La web es mía?",
+        "answer": "Sí. La web, el dominio y el código son 100 % tuyos."
+      },
+      {
+        "question": "Ya tengo una web. ¿Tengo que empezar de cero?",
+        "answer": "No necesariamente. Un rediseño la reconstruye con tecnología moderna y rápida y conserva las páginas y las URL que ya posicionan en Google."
+      },
+      {
+        "question": "¿Trabajas en español?",
+        "answer": "Sí. Podemos trabajar en español o en inglés, y la web puede estar en los dos idiomas si tus clientes lo necesitan."
+      }
+    ],
+    "ctaTitle": "¿Quieres más llamadas desde tu web?",
+    "ctaText": "Agenda una llamada gratuita de 30 minutos y vemos qué necesita tu empresa."
   },
   "ThankYou": {
     "metadata": {

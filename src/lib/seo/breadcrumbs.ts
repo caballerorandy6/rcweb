@@ -5,7 +5,7 @@ import type { AppPathname, Locale } from "@/i18n/routing";
 
 type Crumb = {
   /** Label key under `Breadcrumb`, or a literal name (brands, post titles) */
-  key?: "home" | "services" | "projects" | "caseStudies" | "about" | "letsTalk" | "houston" | "blog";
+  key?: "home" | "services" | "projects" | "caseStudies" | "about" | "letsTalk" | "houston" | "contractors" | "blog";
   name?: string;
   pathname?: AppPathname;
   params?: Record<string, string | number>;

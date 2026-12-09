@@ -24,6 +24,7 @@ const PUBLIC_PAGES: AppPathname[] = [
   "/terms-of-service",
   "/refund-policy",
   "/web-developer-houston-tx",
+  "/contractor-websites-houston",
   "/services",
   "/projects-portfolio",
   "/case-study/clinica-gessner",

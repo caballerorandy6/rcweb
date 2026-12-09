@@ -22,6 +22,7 @@ export type NavKey =
   | "testimonials"
   | "schedule"
   | "houston"
+  | "contractors"
   | "privacy"
   | "terms"
   | "refund"
@@ -65,6 +66,7 @@ export const footerNavigation: NavigationItem[] = [
   { key: "testimonials", href: section("testimonials") },
   { key: "schedule", href: "/schedule" },
   { key: "houston", href: "/web-developer-houston-tx" },
+  { key: "contractors", href: "/contractor-websites-houston" },
 ];
 
 export const extraFooterLinks: NavigationItem[] = [
