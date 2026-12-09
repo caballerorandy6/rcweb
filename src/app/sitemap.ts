@@ -35,6 +35,7 @@ const STATIC_ROUTES: StaticRoute[] = [
   { pathname: "/case-study/dulce-antojo", lastModified: "2026-11-01", changeFrequency: "monthly", priority: 0.7 },
   { pathname: "/case-study/gsmactx", lastModified: "2026-10-22", changeFrequency: "monthly", priority: 0.7 },
   { pathname: "/web-developer-houston-tx", lastModified: "2026-10-22", changeFrequency: "monthly", priority: 0.9 },
+  { pathname: "/contractor-websites-houston", lastModified: "2026-12-09", changeFrequency: "monthly", priority: 0.9 },
   { pathname: "/services", lastModified: "2026-10-25", changeFrequency: "monthly", priority: 0.9 },
   ...offers.map((offer) => ({
     pathname: "/services/[slug]" as const,

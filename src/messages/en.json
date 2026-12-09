@@ -31,6 +31,7 @@
     "testimonials": "Testimonials",
     "schedule": "Schedule",
     "houston": "Houston, TX",
+    "contractors": "Contractor Websites",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "refund": "Refund Policy",
@@ -513,6 +514,7 @@
     "about": "About",
     "letsTalk": "Let's Talk",
     "houston": "Web Developer Houston TX",
+    "contractors": "Contractor Websites Houston",
     "blog": "Blog"
   },
   "About": {
@@ -1409,6 +1411,101 @@
     "ctaTitle": "Ready to Grow Your Houston Business Online?",
     "ctaText": "Let's talk about your project. Book a free 30-minute consultation and I'll show you exactly how a custom website can bring more customers to your business.",
     "scheduleCta": "Schedule Free Consultation"
+  },
+  "Contractors": {
+    "metadata": {
+      "title": "Websites for HVAC Companies & Contractors in Houston | RC Web Solutions",
+      "description": "Websites for HVAC, remodeling and home service companies in Houston: one-tap calls, service request forms, your work on display and local SEO. Real Houston clients, clear prices."
+    },
+    "badge": "HVAC, remodeling and home services",
+    "title": "Websites for HVAC Companies and Contractors",
+    "titleHighlight": "in Houston",
+    "intro": "Homeowners pick the contractor they can find, see working and call in one tap. I build websites that do that for HVAC, remodeling and home service companies around Houston.",
+    "bookCall": "Book a free call",
+    "problemsTitle": "Why most contractor websites lose jobs",
+    "problems": [
+      "On a phone it loads slowly or the phone number is hard to find, so the customer calls the next result.",
+      "It doesn't show real work: no photos or videos of finished jobs.",
+      "Google doesn't know where you work, so you don't show up for \"AC repair Katy\" or \"patio builder Pearland\".",
+      "Requests arrive by text, email and phone, and some get lost."
+    ],
+    "needsTitle": "What a contractor website needs",
+    "needs": [
+      {
+        "title": "One-tap call and WhatsApp",
+        "description": "The call and WhatsApp buttons stay visible on the phone, so a customer with a broken AC reaches you in one tap."
+      },
+      {
+        "title": "Service request form",
+        "description": "A short form for the job, the address and the best time to call, delivered straight to your email."
+      },
+      {
+        "title": "Your work on display",
+        "description": "A gallery of photos and videos of real jobs, the best proof a homeowner can see before calling."
+      },
+      {
+        "title": "Your service area",
+        "description": "The cities and neighborhoods where you work, written so Google knows where to show you."
+      },
+      {
+        "title": "Reviews and Google Business Profile",
+        "description": "Your Google reviews and Business Profile connected to the site, so both point customers to the same place."
+      },
+      {
+        "title": "Fast on any phone",
+        "description": "Pages that load in under two seconds on a phone, where most of your customers search."
+      }
+    ],
+    "proofTitle": "Built for Houston contractors",
+    "proofIntro": "Two contractors around Houston I built websites for.",
+    "proof": {
+      "gsmactx": {
+        "industry": "HVAC and general contractor",
+        "result": "A new website plus an admin dashboard for service requests and email campaigns. Michel, the owner, saves more than 15 hours a week.",
+        "quote": "The admin dashboard alone saves me over 15 hours every week."
+      },
+      "leosHomeExperts": {
+        "industry": "Patios, motorized screens and awnings",
+        "result": "Their first professional website, with a video gallery of their work, a request form and local SEO for the Houston area.",
+        "quote": "The website turned out clean, modern, and easy for customers to use."
+      }
+    },
+    "readCaseStudy": "Read the case study",
+    "pricingTitle": "Pricing",
+    "pricingIntro": "The same prices as the rest of the site. \"From\" prices are confirmed after a short call about your project.",
+    "pricingNotes": {
+      "business-website": "A new website for your company. A one-page landing page is $1,000 fixed.",
+      "website-redesign": "Your current site rebuilt, keeping the pages that already rank on Google.",
+      "admin-dashboard": "A panel for service requests, customers and email campaigns, like GSM A/C's.",
+      "maintenance": "Updates, backups, monitoring and small changes. Cancel anytime."
+    },
+    "areasTitle": "Where I work",
+    "areasText": "Contractors in Houston and the surrounding cities. The work is remote, so it also works anywhere else in the US.",
+    "faqTitle": "Frequently asked questions",
+    "faqs": [
+      {
+        "question": "How long does a contractor website take?",
+        "answer": "A business website takes {website} and a redesign of an existing site takes {redesign}, depending on how many pages and services you have."
+      },
+      {
+        "question": "Can you get me on Google in my city?",
+        "answer": "I set up the site's SEO and your Google Business Profile for the cities you serve, so Google knows where to show you. I don't promise positions: those depend on Google and on your competition."
+      },
+      {
+        "question": "Do I own the website?",
+        "answer": "Yes. The website, the domain and the code are 100% yours."
+      },
+      {
+        "question": "I already have a website. Do I have to start over?",
+        "answer": "Not necessarily. A redesign rebuilds it on modern, fast technology and keeps the pages and URLs that already rank on Google."
+      },
+      {
+        "question": "Do you work in Spanish?",
+        "answer": "Yes. We can work in English or Spanish, and the site can be in both languages if your customers need it."
+      }
+    ],
+    "ctaTitle": "Want more calls from your website?",
+    "ctaText": "Book a free 30-minute call and we'll look at what your company needs."
   },
   "ThankYou": {
     "metadata": {
