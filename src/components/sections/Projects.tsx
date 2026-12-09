@@ -16,16 +16,11 @@ const Projects = async () => {
     getLocalizedCatalog(),
   ]);
 
-  // Show only projects that have case studies (real clients)
-  const featuredProjects = projects
-    .filter((p) => p.caseStudy)
+  // The first client projects, in the catalogue order (newest work first),
+  // whether or not they have a case study yet; demos never lead the home
+  const displayProjects = projects
+    .filter((p) => !p.demo)
     .slice(0, FEATURED_COUNT);
-
-  // Fallback to first 3 if none have case studies
-  const displayProjects =
-    featuredProjects.length > 0
-      ? featuredProjects
-      : projects.slice(0, FEATURED_COUNT);
 
   return (
     <section id="projects" className="pt-24 sm:pt-32 pb-16 sm:pb-24">
