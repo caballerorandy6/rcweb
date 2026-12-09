@@ -27,6 +27,7 @@ const PUBLIC_PAGES: AppPathname[] = [
   "/contractor-websites-houston",
   "/services",
   "/projects-portfolio",
+  "/case-study/al-barril",
   "/case-study/clinica-gessner",
   "/case-study/clinica-airline",
   "/case-study/leos-home-experts",

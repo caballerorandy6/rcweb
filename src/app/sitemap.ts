@@ -29,6 +29,7 @@ const STATIC_ROUTES: StaticRoute[] = [
   { pathname: "/blog", lastModified: "2026-10-22", changeFrequency: "weekly", priority: 0.8 },
   { pathname: "/schedule", lastModified: "2026-10-25", changeFrequency: "monthly", priority: 0.9 },
   { pathname: "/projects-portfolio", lastModified: "2026-10-25", changeFrequency: "monthly", priority: 0.8 },
+  { pathname: "/case-study/al-barril", lastModified: "2026-12-09", changeFrequency: "monthly", priority: 0.7 },
   { pathname: "/case-study/clinica-gessner", lastModified: "2026-11-01", changeFrequency: "monthly", priority: 0.7 },
   { pathname: "/case-study/clinica-airline", lastModified: "2026-10-25", changeFrequency: "monthly", priority: 0.7 },
   { pathname: "/case-study/leos-home-experts", lastModified: "2026-10-22", changeFrequency: "monthly", priority: 0.7 },

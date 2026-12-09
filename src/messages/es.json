@@ -873,6 +873,90 @@
     "results": "Los",
     "resultsHighlight": "resultados",
     "items": {
+      "alBarril": {
+        "metaTitle": "Caso de éxito Al Barril - Web bilingüe con pedidos y catering online para un food truck de Houston",
+        "metaDescription": "Cómo llevé a Al Barril, un food truck de BBQ colombiano en Houston, de una web antigua solo en inglés a una web bilingüe con pedidos para recoger, pagos con Square y reservas de catering de principio a fin.",
+        "crumb": "Al Barril",
+        "name": "Al Barril",
+        "nameHighlight": "BBQ colombiano",
+        "subtitle": "Cómo construí para un food truck de Houston una web bilingüe donde los clientes piden para recoger, pagan con Square y reservan el catering de un evento sin una sola llamada.",
+        "imageAlt": "Captura del sitio web de Al Barril",
+        "stats": [
+          "Idiomas: español e inglés",
+          "Platos con foto real",
+          "Categorías del menú",
+          "Cuenta de Square para pedidos y catering"
+        ],
+        "challengesIntro": "Al Barril vende carnes ahumadas en barril desde su food truck en Houston y ofrece catering para eventos. Su web antigua no acompañaba ese crecimiento.",
+        "challenges": [
+          {
+            "title": "Web antigua solo en inglés",
+            "description": "Buena parte de sus clientes habla español, y la web no tenía trabajo de SEO, así que no aparecía en búsquedas locales."
+          },
+          {
+            "title": "Pedidos por plugins y correo",
+            "description": "El pedido online dependía de plugins y solo avisaba al negocio por correo."
+          },
+          {
+            "title": "Catering sin flujo online",
+            "description": "Disponibilidad, condiciones, contrato y pagos se gestionaban a mano, conversación a conversación."
+          }
+        ],
+        "solutionsIntro": "Construí desde cero una web bilingüe pensada para el móvil que lleva tanto los pedidos del camión como las reservas de catering, con un panel desde el que el dueño lo controla todo.",
+        "solutions": [
+          {
+            "title": "Menú digital y pedidos para recoger",
+            "description": "La carta completa, con foto real de cada plato. El cliente elige día y hora de recogida, paga como invitado en una sola pantalla y puede dejar propina. El pedido llega al negocio ya pagado y con hora.",
+            "features": [
+              "Carrito que no se pierde al cerrar la página",
+              "Franjas de recogida en hora de Houston",
+              "Tarjeta y monederos digitales con Square",
+              "Cuentas opcionales para repetir un pedido anterior"
+            ]
+          },
+          {
+            "title": "Catering reservable de principio a fin",
+            "description": "El cliente elige paquete, número de invitados, fecha y tramo con disponibilidad real. La web calcula el presupuesto, incluido el traslado según la distancia, y retiene el horario mientras completa la reserva. Después genera el contrato, el cliente lo firma en pantalla y paga el depósito.",
+            "features": [
+              "Sin dobles reservas, aunque dos personas pidan el mismo tramo a la vez",
+              "Contrato en PDF firmado y sellado digitalmente",
+              "«Mi reserva» para consultarla, pagar lo pendiente o pedir un cambio de fecha",
+              "La tarjeta se guarda en Square, nunca en la base de datos del negocio"
+            ]
+          },
+          {
+            "title": "Panel del dueño y operación fiable",
+            "description": "Pedidos, reservas, menú, horario y fechas bloqueadas, con acceso por enlace al correo y sin contraseñas. El menú se edita en la web y Square se encarga solo de los cobros.",
+            "features": [
+              "Cambiar platos, precios y agotados sin tocar código",
+              "Correos de confirmación en el idioma del cliente",
+              "Webhooks de Square que reflejan pagos y devoluciones",
+              "Tests, integración continua y monitorización de errores"
+            ]
+          }
+        ],
+        "results": [
+          {
+            "metric": "Pedidos y pagos sin llamadas",
+            "description": "El cliente pide, paga y elige la hora de recogida desde el móvil"
+          },
+          {
+            "metric": "Eventos reservados de principio a fin",
+            "description": "El dueño recibe reservas cerradas, con contrato firmado y depósito cobrado"
+          },
+          {
+            "metric": "Una web para toda su clientela",
+            "description": "Español e inglés en cada página, con SEO local y reseñas reales de Google en la portada"
+          }
+        ],
+        "ctaTitle": "¿Tu negocio aún toma pedidos",
+        "ctaTitleHighlight": "a mano?",
+        "ctaDescription": "Construyo webs con pedidos, reservas y pagos online para negocios de Houston. Hablemos de qué parte de tu operación puede funcionar sola.",
+        "ctaLinks": [
+          "Agenda una consulta gratis",
+          "Servicios de tienda y apps"
+        ]
+      },
       "gsmactx": {
         "metaTitle": "Caso de éxito GSM AC - Automatización de un negocio de aire acondicionado",
         "metaDescription": "Cómo ayudé a GSM A/C & General Contractor a ahorrar 15 horas a la semana con un panel de administración a medida, campañas de email automatizadas y un sitio web moderno. Caso de éxito completo con resultados.",
