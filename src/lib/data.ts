@@ -621,19 +621,21 @@ export type ServicePage = {
   }[];
   relatedProjects: string[];
   relatedServices: OfferId[];
+  /** Blog slugs shown as further reading; a post without a translation is skipped in that language */
+  relatedPosts: string[];
   cta: string;
 };
 
 /** Long-form copy of a service page; `Services.pages.<offerId>` in the dictionaries */
-export type ServicePageCopy = Omit<ServicePage, "offerId" | "relatedProjects" | "relatedServices">;
+export type ServicePageCopy = Omit<ServicePage, "offerId" | "relatedProjects" | "relatedServices" | "relatedPosts">;
 
-/** What the dictionary cannot hold: which projects and other services each page links to */
-export const servicePageShapes: { offerId: OfferId; relatedProjects: string[]; relatedServices: OfferId[] }[] = [
-  { offerId: "business-website", relatedProjects: ["Clínica Hispana Nueva Salud Gessner", "Clínica Hispana Airline", "Leo's Home Experts"], relatedServices: ["website-redesign", "store-and-apps", "maintenance"] },
-  { offerId: "website-redesign", relatedProjects: ["GSM AC & General Contractor", "Clínica Hispana Airline"], relatedServices: ["business-website", "admin-dashboard", "maintenance"] },
-  { offerId: "admin-dashboard", relatedProjects: ["GSM AC & General Contractor", "Dulce Antojo Snack Carts"], relatedServices: ["business-website", "store-and-apps", "maintenance"] },
-  { offerId: "store-and-apps", relatedProjects: ["Dulce Antojo Snack Carts", "GSM AC & General Contractor"], relatedServices: ["business-website", "admin-dashboard", "maintenance"] },
-  { offerId: "maintenance", relatedProjects: ["Clínica Hispana Nueva Salud Gessner", "Leo's Home Experts", "GSM AC & General Contractor"], relatedServices: ["business-website", "website-redesign"] },
+/** What the dictionary cannot hold: which projects, other services and blog posts each page links to */
+export const servicePageShapes: { offerId: OfferId; relatedProjects: string[]; relatedServices: OfferId[]; relatedPosts: string[] }[] = [
+  { offerId: "business-website", relatedProjects: ["Clínica Hispana Nueva Salud Gessner", "Clínica Hispana Airline", "Leo's Home Experts"], relatedServices: ["website-redesign", "store-and-apps", "maintenance"], relatedPosts: ["how-much-does-a-website-cost-houston-2026", "wordpress-vs-nextjs-houston-small-business"] },
+  { offerId: "website-redesign", relatedProjects: ["GSM AC & General Contractor", "Clínica Hispana Airline"], relatedServices: ["business-website", "admin-dashboard", "maintenance"], relatedPosts: ["signs-houston-business-website-needs-redesign", "wordpress-vs-nextjs-houston-small-business"] },
+  { offerId: "admin-dashboard", relatedProjects: ["GSM AC & General Contractor", "Dulce Antojo Snack Carts"], relatedServices: ["business-website", "store-and-apps", "maintenance"], relatedPosts: [] },
+  { offerId: "store-and-apps", relatedProjects: ["Dulce Antojo Snack Carts", "GSM AC & General Contractor"], relatedServices: ["business-website", "admin-dashboard", "maintenance"], relatedPosts: [] },
+  { offerId: "maintenance", relatedProjects: ["Clínica Hispana Nueva Salud Gessner", "Leo's Home Experts", "GSM AC & General Contractor"], relatedServices: ["business-website", "website-redesign"], relatedPosts: ["website-maintenance-cost-houston", "signs-houston-business-website-needs-redesign"] },
 ];
 
 export const servicePages: ServicePage[] = servicePageShapes.map((shape) => ({

@@ -10,6 +10,7 @@ import { JsonLdForFaq } from "@/components/seo/JsonLdForFaq";
 import { siteConfig } from "@/config/site";
 import { localizePathname } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
+import { getPostBySlug, type BlogPost } from "@/lib/blog";
 import { getLocalizedCatalog, getLocalizedServicePage } from "@/lib/catalog";
 import { offerPriceParts, offerSlug, offers } from "@/lib/data";
 import { localizedBreadcrumbs } from "@/lib/seo/breadcrumbs";
@@ -98,6 +99,10 @@ export default async function ServicePage({ params }: Props) {
   const relatedServices = localizedOffers.filter((o) =>
     service.relatedServices.includes(o.id)
   );
+  // Only posts that exist in this language: a Spanish page never links to an English-only post
+  const relatedPosts = service.relatedPosts
+    .map((postSlug) => getPostBySlug(postSlug, locale))
+    .filter((post): post is BlogPost => post !== null);
 
   const serviceJsonLd = {
     "@context": "https://schema.org",
@@ -251,6 +256,39 @@ export default async function ServicePage({ params }: Props) {
                     </div>
                   ))}
                 </dl>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Related Articles */}
+        {relatedPosts.length > 0 && (
+          <section className="py-20 sm:py-28">
+            <div className="mx-auto max-w-7xl px-6 lg:px-8">
+              <div className="mx-auto max-w-2xl text-center mb-16">
+                <h2 className="text-3xl tracking-tight text-white sm:text-4xl font-iceland">
+                  {t("relatedArticles")}
+                </h2>
+              </div>
+
+              <div className="mx-auto max-w-4xl grid grid-cols-1 gap-8 sm:grid-cols-2">
+                {relatedPosts.map((post) => (
+                  <Link
+                    key={post.slug}
+                    href={{ pathname: "/blog/[slug]", params: { slug: post.slug } }}
+                    className="group rounded-2xl border border-gold/20 bg-gray-900/50 p-6 lg:p-8 shadow-lg shadow-black/20 transition duration-200 hover:border-gold/50 hover:bg-gold/5"
+                  >
+                    <h3 className="text-2xl text-white font-iceland group-hover:text-gold transition-colors">
+                      {post.title}
+                    </h3>
+                    <p className="mt-3 text-gray-400 font-inter leading-7 line-clamp-3">
+                      {post.description}
+                    </p>
+                    <span className="mt-4 inline-flex text-sm font-medium text-gold group-hover:underline font-inter">
+                      {t("readArticle")} &rarr;
+                    </span>
+                  </Link>
+                ))}
               </div>
             </div>
           </section>
