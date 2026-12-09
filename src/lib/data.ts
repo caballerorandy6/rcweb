@@ -63,9 +63,33 @@ export const experience: ExperienceProps[] = experienceShapes.map((shape) => ({
 
 export { experienceShapes };
 
+/**
+ * Al Barril runs on its Railway address until its own domain goes live; then
+ * this is the only line to change.
+ */
+const AL_BARRIL_URL = "https://web-production-7bc02.up.railway.app/";
+
 export const projects: ProjectProps[] = [
   // Clients, current and past, first, then demos (`demo: true`, labelled on the card and never
   // presented as clients). Best work leads within each group; course exercises are not listed.
+  {
+    name: "Al Barril",
+    tecnologies: [
+      "NextJS",
+      "React",
+      "TypeScript",
+      "TailwindCSS",
+      "Prisma",
+      "PostgreSQL",
+      "Square",
+      "Better Auth",
+      "Resend",
+    ],
+    id: "alBarril",
+    description: copy.projects.alBarril,
+    image: "/al-barril.avif",
+    url: AL_BARRIL_URL,
+  },
   {
     name: "GSM AC & General Contractor",
     tecnologies: [
