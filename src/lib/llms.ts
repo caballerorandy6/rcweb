@@ -118,7 +118,7 @@ export function buildLlmsTxt(): string {
     "",
     "## Founder",
     "",
-    "Randy Caballero is a full-stack developer with 6+ years of experience in web development, including 4+ building React and Next.js applications. Through RC Web Solutions he has shipped 20+ production sites for small businesses, most of them in the Houston area, handling frontend, APIs, databases, deployment, analytics and paid acquisition. Previous roles: Software Developer at Atser Systems Inc. (2024-2025) and Software Developer at Revature (2022).",
+    "Randy Caballero is a full-stack developer with 6+ years of experience in web development, including 4+ building React and Next.js applications. Through RC Web Solutions he has shipped 20+ production sites for small businesses, most of them in the Houston area, handling frontend, APIs, databases, deployment, analytics and paid acquisition. Previous roles: Software Developer at Atser Systems Inc. (Feb-Apr 2025) and Software Developer at Revature (2022).",
     "",
     `- ${link("LinkedIn profile", "https://www.linkedin.com/in/caballerorandy/")}`,
     "",

@@ -524,7 +524,7 @@
     },
     "heading": "Meet the Founder",
     "subheading": "The Developer Behind RC Web Solutions",
-    "bio1": "Full-stack developer with <strong>6+ years of experience</strong> in web development, including 4+ building React and Next.js applications. Through RC Web Solutions I have built and shipped <strong>20+ production sites</strong> for small businesses, most of them in the Houston area, from the frontend and APIs to the database and deployment. I work remotely with clients anywhere: video calls, a staging site you can check at any time, and Stripe payments. I started at Revature in 2022 and, alongside RC Web Solutions, spent 2024–2025 as a software developer at Atser Systems Inc., contributing to <strong>full-stack application development</strong> in Agile teams.",
+    "bio1": "Full-stack developer with <strong>6+ years of experience</strong> in web development, including 4+ building React and Next.js applications. Through RC Web Solutions I have built and shipped <strong>20+ production sites</strong> for small businesses, most of them in the Houston area, from the frontend and APIs to the database and deployment. I work remotely with clients anywhere: video calls, a staging site you can check at any time, and Stripe payments. I started at Revature in 2022 and, alongside RC Web Solutions, worked from February to April 2025 as a software developer at Atser Systems Inc., contributing to <strong>full-stack application development</strong> in Agile teams.",
     "bio2": "I work across the full stack with <gold>Next.js, TypeScript, Node.js, PostgreSQL, and Prisma</gold>, and I also own the layer that brings customers in: <gold>Google Ads, Meta Ads, conversion tracking, and local SEO</gold>. On one client site I cut load time from 7–8 seconds to under 1 second, which restored the performance of their paid campaigns.",
     "imageAlt": "Randy Caballero - Full-Stack Web Developer in Houston, TX",
     "location": "Houston, TX",
@@ -548,7 +548,7 @@
         "atser": {
           "title": "Software Developer",
           "description": "Built responsive web applications with Next.js, TypeScript, Tailwind CSS, and shadcn/ui, integrating C#/.NET REST APIs in a cross-functional Agile team.",
-          "date": "Nov 2024 - Apr 2025"
+          "date": "Feb 2025 - Apr 2025"
         },
         "revature": {
           "title": "Software Developer",
