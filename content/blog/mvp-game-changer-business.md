@@ -34,8 +34,6 @@ An MVP (Minimum Viable Product) is a fully functional version of your applicatio
 - 📱 Fully responsive design (mobile, tablet & desktop)
 - ☁️ Production-ready deployment
 
-🔗 **Check out the live demo:** [https://family-tree-web-two.vercel.app](https://family-tree-web-two.vercel.app)
-
 ---
 
 ## 🛠️ Tech Stack Used
@@ -73,8 +71,8 @@ This is the future of software development: **human creativity + AI efficiency =
 
 At RC Web Solutions, we specialize in turning concepts into reality. Whether you need a web application, a mobile-friendly platform, or a complete digital solution — we're here to help.
 
-- 🌐 **Visit us:** [https://rcweb.dev](https://rcweb.dev)
-- 📖 **Read our blog:** [https://rcweb.dev/blog](https://rcweb.dev/blog)
+- 🌐 **Visit us:** [https://www.rcweb.dev](https://www.rcweb.dev)
+- 📖 **Read our blog:** [https://www.rcweb.dev/blog](https://www.rcweb.dev/blog)
 - 📩 **Let's talk:** [Contact us today](/schedule) to discuss your next project!
 
 Follow RC Web Solutions LLC for more insights, tips, and success stories.

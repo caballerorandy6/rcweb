@@ -46,6 +46,15 @@ function subscribe(listener: () => void) {
   };
 }
 
+/**
+ * Google's own off switch for a property. Consent Mode alone is not enough:
+ * with storage denied, gtag keeps sending cookieless page views.
+ */
+function setGaDisabled(disabled: boolean) {
+  const key = `ga-disable-${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}`;
+  (window as unknown as Record<string, boolean>)[key] = disabled;
+}
+
 /** Google Consent Mode v2: every storage type but security follows the choice. */
 function applyGtagConsent(granted: boolean) {
   if (typeof window === "undefined" || !window.gtag) return;
@@ -84,6 +93,7 @@ export function setAnalyticsOptOut(value: boolean) {
   hydrated = true;
   optedOut = value;
   listeners.forEach((listener) => listener());
+  setGaDisabled(value);
   applyGtagConsent(!value);
   if (!value) return;
 

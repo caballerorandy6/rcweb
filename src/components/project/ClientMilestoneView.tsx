@@ -32,7 +32,7 @@ export default async function ClientMilestoneView({
           <PlayCircleIcon className="w-6 h-6 text-blue-500 animate-pulse" />
         );
       default:
-        return <ClockIcon className="w-6 h-6 text-gray-500" />;
+        return <ClockIcon className="w-6 h-6 text-gray-400" />;
     }
   };
 
@@ -54,7 +54,7 @@ export default async function ClientMilestoneView({
       <div className="text-center py-12 flex flex-col justify-center items-center">
         <ClockIcon className="w-16 h-16 text-gray-600 mx-auto mb-4" />
         <p className="text-gray-400 font-inter">{t("none")}</p>
-        <p className="text-gray-500 text-sm font-inter mt-1">{t("checkBack")}</p>
+        <p className="text-gray-400 text-sm font-inter mt-1">{t("checkBack")}</p>
       </div>
     );
   }
@@ -123,7 +123,7 @@ export default async function ClientMilestoneView({
                 </div>
 
                 {/* Dates */}
-                <div className="flex gap-4 mt-2 text-xs text-gray-500 font-inter">
+                <div className="flex gap-4 mt-2 text-xs text-gray-400 font-inter">
                   {milestone.dueDate && (
                     <span>{t("due", { date: formatDate(milestone.dueDate, { locale }) })}</span>
                   )}

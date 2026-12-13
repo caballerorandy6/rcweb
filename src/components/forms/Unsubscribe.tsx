@@ -29,7 +29,10 @@ export default function Unsubscribe() {
   if (!email) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center px-4">
-        <p className="max-w-md text-center text-white font-inter">{t("invalid")}</p>
+        <div className="max-w-md text-center">
+          <h1 className="text-4xl text-gold mb-2 font-iceland">{t("title")}</h1>
+          <p className="text-white font-inter">{t("invalid")}</p>
+        </div>
       </div>
     );
   }

@@ -90,7 +90,7 @@ export default function PaymentComplete() {
         <p className="text-xl text-white mb-6 font-inter">{t("thanks")}</p>
 
         <div className="bg-gray-700/50 rounded-lg p-6 mb-6 text-left">
-          <h3 className="text-gold font-semibold mb-4 text-center font-inter">{t("nextTitle")}</h3>
+          <h2 className="text-gold font-semibold mb-4 text-center font-inter">{t("nextTitle")}</h2>
           <ul className="space-y-3 text-sm text-gray-300 font-inter">
             {(t.raw("next") as string[]).map((item) => (
               <li key={item} className="flex items-start">
@@ -115,7 +115,7 @@ export default function PaymentComplete() {
             <p className="text-2xl font-bold text-gold font-mono">
               {projectCode}
             </p>
-            <p className="text-xs text-gray-500 mt-1 font-inter">{t("save")}</p>
+            <p className="text-xs text-gray-400 mt-1 font-inter">{t("save")}</p>
           </div>
         )}
 
@@ -130,7 +130,7 @@ export default function PaymentComplete() {
 
         <div className="mt-8 pt-6 border-t border-gray-700">
           <p className="text-sm text-gray-400 font-inter">{t("receipt")}</p>
-          <p className="text-xs text-gray-500 mt-2 font-inter">
+          <p className="text-xs text-gray-400 mt-2 font-inter">
             {t("questions", { email: COMPANY.contactEmail })}
           </p>
         </div>

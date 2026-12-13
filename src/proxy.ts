@@ -24,6 +24,9 @@ export function proxy(request: NextRequest) {
   // the unprefixed URL with a 307; a 308 tells Google the move is permanent.
   const unprefixed = stripDefaultLocale(request.nextUrl.pathname);
   if (unprefixed !== null) {
+    // Except the share images: Next writes their internal path in og:image,
+    // and a crawler fetching a card should get the picture, not a redirect.
+    if (unprefixed.endsWith("/opengraph-image")) return NextResponse.next();
     const url = request.nextUrl.clone();
     url.pathname = unprefixed;
     return NextResponse.redirect(url, 308);

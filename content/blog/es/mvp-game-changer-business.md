@@ -32,8 +32,6 @@ Un MVP (producto mínimo viable) es una versión totalmente funcional de tu apli
 - 📱 Diseño totalmente responsive (móvil, tablet y escritorio)
 - ☁️ Despliegue listo para producción
 
-🔗 **Mira la demo en vivo:** [https://family-tree-web-two.vercel.app](https://family-tree-web-two.vercel.app)
-
 ---
 
 ## 🛠️ Stack tecnológico utilizado

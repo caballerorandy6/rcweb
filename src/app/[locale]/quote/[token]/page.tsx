@@ -73,7 +73,7 @@ export default async function QuotePage({ params }: Props) {
       <div className="max-w-3xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <p className="text-sm uppercase tracking-wider text-gray-500 font-inter mb-2">
+          <p className="text-sm uppercase tracking-wider text-gray-400 font-inter mb-2">
             {t("number", { number: quote.quoteNumber })}
           </p>
           <h1 className="text-4xl text-gold font-iceland mb-2">{quote.planName}</h1>
@@ -122,7 +122,7 @@ export default async function QuotePage({ params }: Props) {
               <p className="text-white font-semibold font-inter">{t("expired.title")}</p>
               <p className="text-gray-400 text-sm font-inter">
                 {t("expired.text", { date: validUntil ?? "" })}{" "}
-                <a href={`mailto:${COMPANY.contactEmail}`} className="text-gold hover:underline">
+                <a href={`mailto:${COMPANY.contactEmail}`} className="text-gold underline hover:text-gold/80">
                   {COMPANY.contactEmail}
                 </a>{" "}
                 {t("expired.send")}
@@ -138,7 +138,7 @@ export default async function QuotePage({ params }: Props) {
               <p className="text-white font-semibold font-inter">{t("cancelled.title")}</p>
               <p className="text-gray-400 text-sm font-inter">
                 {t("cancelled.text")}{" "}
-                <a href={`mailto:${COMPANY.contactEmail}`} className="text-gold hover:underline">
+                <a href={`mailto:${COMPANY.contactEmail}`} className="text-gold underline hover:text-gold/80">
                   {COMPANY.contactEmail}
                 </a>
                 .
@@ -155,7 +155,7 @@ export default async function QuotePage({ params }: Props) {
                 <UserIcon className="w-5 h-5 text-blue-400" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-inter">{t("client")}</p>
+                <p className="text-xs text-gray-400 font-inter">{t("client")}</p>
                 <p className="text-white font-inter">{quote.name}</p>
               </div>
             </div>
@@ -164,12 +164,12 @@ export default async function QuotePage({ params }: Props) {
                 <DocumentTextIcon className="w-5 h-5 text-purple-400" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-inter">{t("project")}</p>
+                <p className="text-xs text-gray-400 font-inter">{t("project")}</p>
                 <p className="text-white font-inter">{quote.planName}</p>
               </div>
             </div>
             <div className="ml-auto text-right">
-              <p className="text-xs text-gray-500 font-inter">{t("total")}</p>
+              <p className="text-xs text-gray-400 font-inter">{t("total")}</p>
               <p className="text-2xl text-gold font-iceland">
                 {formatCurrency(quote.totalAmount)}
               </p>
@@ -194,7 +194,7 @@ export default async function QuotePage({ params }: Props) {
           {quote.notes ? (
             <>
               <hr className="border-gray-700 my-6" />
-              <h3 className="text-sm uppercase tracking-wider text-gray-500 font-inter mb-2">
+              <h3 className="text-sm uppercase tracking-wider text-gray-400 font-inter mb-2">
                 {t("notes")}
               </h3>
               <p className="text-gray-300 font-inter whitespace-pre-line">{quote.notes}</p>
@@ -219,7 +219,7 @@ export default async function QuotePage({ params }: Props) {
               <dd className="text-white">{formatCurrency(balance)}</dd>
             </div>
           </dl>
-          <p className="text-gray-500 text-sm font-inter mt-4">{t("investmentNote")}</p>
+          <p className="text-gray-400 text-sm font-inter mt-4">{t("investmentNote")}</p>
         </div>
 
         {/* Zelle instructions, once the customer chose it */}
@@ -266,7 +266,7 @@ export default async function QuotePage({ params }: Props) {
                 {quote.zelleTaxCalculationId && zelleTax === 0 ? (
                   <p className="text-gray-400 text-xs mt-4">{t("zelle.noTax")}</p>
                 ) : null}
-                <p className="text-gray-500 text-xs mt-4">{t("zelle.note")}</p>
+                <p className="text-gray-400 text-xs mt-4">{t("zelle.note")}</p>
               </div>
             </div>
           </div>
@@ -285,9 +285,9 @@ export default async function QuotePage({ params }: Props) {
         )}
 
         <div className="text-center mt-8">
-          <p className="text-gray-500 text-sm font-inter">
+          <p className="text-gray-400 text-sm font-inter">
             {t("questions")}{" "}
-            <a href={`mailto:${COMPANY.contactEmail}`} className="text-gold hover:underline">
+            <a href={`mailto:${COMPANY.contactEmail}`} className="text-gold underline hover:text-gold/80">
               {t("contact")}
             </a>
           </p>
