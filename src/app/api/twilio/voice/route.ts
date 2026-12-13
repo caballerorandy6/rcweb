@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import twilio from "twilio";
-import { validateTwilioSignature, forbiddenTwilioResponse } from "@/lib/twilioAuth";
+import { readTwilioForm, validateTwilioSignature, forbiddenTwilioResponse } from "@/lib/twilioAuth";
 
 const VoiceResponse = twilio.twiml.VoiceResponse;
 
@@ -16,7 +16,7 @@ const TWILIO_PHONE_NUMBER = process.env.TWILIO_PHONE_NUMBER;
 
 export async function POST(request: NextRequest) {
   try {
-    const formData = await request.formData();
+    const formData = await readTwilioForm(request);
 
     // Convert FormData to object for signature validation
     const params: Record<string, string> = {};

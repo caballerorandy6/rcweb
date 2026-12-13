@@ -72,6 +72,31 @@ describe("Twilio signature", () => {
   });
 });
 
+describe("malformed bodies", () => {
+  it("answers 403, not 500, to a body that is not a form", async () => {
+    for (const [handler, path] of [
+      [voice, "/voice"],
+      [dialed, "/voice/dialed"],
+      [recording, "/voice/recording"],
+      [transcription, "/voice/transcription"],
+      [sms, "/sms/incoming"],
+    ] as const) {
+      for (const [type, body] of [
+        ["application/json", '{"From":"+17135550123"}'],
+        ["multipart/form-data; boundary=x", "--x\r\nbroken"],
+      ]) {
+        const request = new NextRequest(BASE + path, {
+          method: "POST",
+          headers: { "content-type": type, "x-twilio-signature": "bogus" },
+          body,
+        });
+        expect((await handler(request)).status, `${path} ${type}`).toBe(403);
+      }
+    }
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+});
+
 describe("incoming call", () => {
   it("forwards the call to the personal number showing the business number", async () => {
     const xml = await (await voice(signed("/voice", { From: "+17135550123" }))).text();

@@ -90,4 +90,15 @@ describe("syncGoogleReviews", () => {
     await expect(syncGoogleReviews()).resolves.toEqual({ ok: false, error: "api_error", message: "boom" });
     expect(revalidatePagesWithReviews).not.toHaveBeenCalled();
   });
+
+  it("keeps the stored reviews when Google lists none but still counts some", async () => {
+    listGoogleReviews.mockResolvedValueOnce({ reviews: [], averageRating: 5, totalReviewCount: 3 });
+    await expect(syncGoogleReviews()).resolves.toMatchObject({ ok: false, error: "api_error" });
+    expect(tx.googleReview.deleteMany).not.toHaveBeenCalled();
+
+    // A profile that really has no reviews is synced as such
+    listGoogleReviews.mockResolvedValueOnce({ reviews: [], averageRating: 0, totalReviewCount: 0 });
+    await expect(syncGoogleReviews()).resolves.toMatchObject({ ok: true, result: { stored: 0 } });
+    expect(tx.googleReview.deleteMany).toHaveBeenCalledWith({ where: { id: { notIn: [] } } });
+  });
 });

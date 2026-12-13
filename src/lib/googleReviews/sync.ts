@@ -33,6 +33,13 @@ export async function syncGoogleReviews(): Promise<GoogleReviewsSyncOutcome> {
 
   try {
     const listing = await listGoogleReviews(config);
+    // A page with no reviews while the profile counts some is a bad answer
+    // from Google, not a profile that lost them all: keep what is stored
+    if (listing.reviews.length === 0 && listing.totalReviewCount > 0) {
+      throw new Error(
+        `Google listed no reviews but counts ${listing.totalReviewCount}: the stored reviews were kept.`
+      );
+    }
     const ids = listing.reviews.map((review) => review.id);
 
     const { count: removed } = await prisma.$transaction(async (tx) => {
