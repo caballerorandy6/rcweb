@@ -4,6 +4,19 @@ import { prisma } from "@/lib/prisma";
 
 const DAILY_LIMIT = 100; // Resend free plan limit
 
+// Campaigns may use the day's emails up to this mark: the rest stays for
+// quotes, invoices, milestones and the admin's notices, which are sent one
+// by one later in the day and must not find the quota spent on marketing
+export const TRANSACTIONAL_RESERVE = 20;
+const CAMPAIGN_DAILY_LIMIT = DAILY_LIMIT - TRANSACTIONAL_RESERVE;
+
+export interface QuotaScope {
+  /** A marketing campaign: stops at the campaign limit, below the daily one */
+  campaign?: boolean;
+}
+
+const ceiling = (scope?: QuotaScope) => (scope?.campaign ? CAMPAIGN_DAILY_LIMIT : DAILY_LIMIT);
+
 /**
  * Get today's date in UTC (YYYY-MM-DD format for consistent daily tracking)
  */
@@ -16,7 +29,7 @@ function getTodayUTC(): Date {
 /**
  * Get current quota usage for today
  */
-export async function getCurrentQuota(): Promise<{
+export async function getCurrentQuota(scope?: QuotaScope): Promise<{
   date: Date;
   used: number;
   available: number;
@@ -29,13 +42,13 @@ export async function getCurrentQuota(): Promise<{
   });
 
   const used = quota?.emailsSent ?? 0;
-  const available = DAILY_LIMIT - used;
+  const limit = ceiling(scope);
 
   return {
     date: today,
     used,
-    available: Math.max(0, available),
-    limit: DAILY_LIMIT,
+    available: Math.max(0, limit - used),
+    limit,
   };
 }
 
@@ -44,7 +57,8 @@ export async function getCurrentQuota(): Promise<{
  * If yes, reserve the quota (increment the counter)
  */
 export async function checkAndReserveEmailQuota(
-  emailCount: number
+  emailCount: number,
+  scope?: QuotaScope
 ): Promise<{
   canSend: boolean;
   available: number;
@@ -61,6 +75,7 @@ export async function checkAndReserveEmailQuota(
   }
 
   const today = getTodayUTC();
+  const limit = ceiling(scope);
 
   // Today's row may not exist yet: two first sends of the day must not both
   // try to create it (that threw a unique violation)
@@ -72,25 +87,27 @@ export async function checkAndReserveEmailQuota(
   // Check and reserve in one statement: two reservations at the same instant
   // cannot both take the last free emails
   const { count } = await prisma.dailyEmailQuota.updateMany({
-    where: { date: today, emailsSent: { lte: DAILY_LIMIT - emailCount } },
+    where: { date: today, emailsSent: { lte: limit - emailCount } },
     data: { emailsSent: { increment: emailCount } },
   });
 
   if (count === 0) {
     const quota = await prisma.dailyEmailQuota.findUnique({ where: { date: today } });
-    const available = Math.max(0, DAILY_LIMIT - (quota?.emailsSent ?? 0));
+    const available = Math.max(0, limit - (quota?.emailsSent ?? 0));
     return {
       canSend: false,
       available,
       reserved: 0,
-      message: `Daily limit reached. Only ${available} of ${DAILY_LIMIT} emails available today. Resets at midnight UTC.`,
+      message: scope?.campaign
+        ? `Daily campaign limit reached. Only ${available} of ${limit} campaign emails available today (${TRANSACTIONAL_RESERVE} stay free for quotes, invoices and notices). Resets at midnight UTC.`
+        : `Daily limit reached. Only ${available} of ${limit} emails available today. Resets at midnight UTC.`,
     };
   }
 
   const quota = await prisma.dailyEmailQuota.findUnique({ where: { date: today } });
   return {
     canSend: true,
-    available: Math.max(0, DAILY_LIMIT - (quota?.emailsSent ?? emailCount)),
+    available: Math.max(0, limit - (quota?.emailsSent ?? emailCount)),
     reserved: emailCount,
   };
 }

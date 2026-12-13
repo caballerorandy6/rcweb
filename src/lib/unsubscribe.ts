@@ -34,6 +34,23 @@ export function unsubscribeUrl(email: string, locale: Locale = "en"): string {
 }
 
 /**
+ * Where a mail client unsubscribes the reader with one click (RFC 8058):
+ * POST unsubscribes at once, GET opens the page with the same link.
+ */
+export function oneClickUnsubscribeUrl(email: string): string {
+  const query = new URLSearchParams({ email: normalize(email), token: unsubscribeToken(email) });
+  return `${SITE_BASE_URL}/api/unsubscribe?${query}`;
+}
+
+/** The headers that put an "Unsubscribe" button next to the sender in Gmail, Outlook and Apple Mail */
+export function listUnsubscribeHeaders(email: string): Record<string, string> {
+  return {
+    "List-Unsubscribe": `<${oneClickUnsubscribeUrl(email)}>`,
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  };
+}
+
+/**
  * A campaign's HTML for one recipient: the placeholder becomes their link,
  * and a campaign written without it gets the link appended, so no marketing
  * email goes out without a working way to unsubscribe.

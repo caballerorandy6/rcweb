@@ -2325,6 +2325,14 @@
       "pageViews": "Páginas vistas",
       "notesTitle": "Notas",
       "questions": "¿Preguntas o algo que quieras cambiar? Responde a este correo."
+    },
+    "unsubscribe": {
+      "subject": "Ya no recibirás nuestros correos",
+      "heading": "Baja confirmada",
+      "greeting": "Hola, {name}:",
+      "body": "{email} ya no recibirá boletines ni novedades de RC Web Solutions.",
+      "note": "Puede que sigas recibiendo correos sobre un proyecto o un pago que tengas con nosotros.",
+      "resubscribe": "¿Cambiaste de opinión? Puedes volver a suscribirte en nuestro sitio."
     }
   }
 }

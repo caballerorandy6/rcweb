@@ -140,6 +140,10 @@ export const rateLimiters = {
   // link): a double click or a second tab must not send it twice
   customerEmail: createLimiter({ prefix: "customer-email", limit: 1, windowMs: MINUTE }),
 
+  // Texts to the business number forwarded to the admin's inbox: someone
+  // texting in a loop must not flood it nor spend the email quota
+  inboundSms: createLimiter({ prefix: "inbound-sms", limit: 5, windowMs: 60 * MINUTE }),
+
   // Login: 5 failed attempts per account lock it for 15 minutes
   login: createLimiter({ prefix: "login", limit: 5, windowMs: 15 * MINUTE }),
 };

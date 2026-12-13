@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { z } from "zod";
 import { buildFormSchema, type FormData } from "@/lib/zod";
 import { Resend } from "resend";
+import * as Sentry from "@sentry/nextjs";
 import { checkAndReserveEmailQuota, releaseEmailQuota } from "@/lib/emailQuota";
 import { escapeHtml, sanitizeEmail, sanitizePhone } from "@/lib/sanitize";
 import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
@@ -223,8 +224,12 @@ export const createContactAction = async (
     const quotaCheck = await checkAndReserveEmailQuota(1);
 
     if (!quotaCheck.canSend) {
-      console.warn(`⚠️ Quota limit reached: ${quotaCheck.message}`);
-      // Still return success for contact creation, but don't send emails
+      // The lead is saved and shows in the admin, but nobody is told: make
+      // the missing notice visible
+      Sentry.captureMessage(`Contact form notice not sent: ${quotaCheck.message}`, {
+        level: "error",
+        tags: { feature: "contact-form" },
+      });
       return {
         success: true,
         message: "Message received successfully!",
@@ -320,10 +325,11 @@ export const createContactAction = async (
       });
       if (sendError) throw new Error(sendError.message);
     } catch (emailError) {
+      // The contact is saved: the visitor must not read "failed" and send it
+      // again. The admin learns of the missing notice through Sentry.
       console.error("❌ Failed to send email:", emailError);
-      // Release quota on email send failure
       await releaseEmailQuota(1);
-      throw emailError;
+      Sentry.captureException(emailError, { tags: { feature: "contact-form" } });
     }
 
     // 7. Confirmación al visitante. El contacto ya está guardado, así que un

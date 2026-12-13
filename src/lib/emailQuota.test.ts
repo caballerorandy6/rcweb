@@ -43,6 +43,25 @@ describe("checkAndReserveEmailQuota", () => {
     expect(result.reserved).toBe(0);
   });
 
+  it("stops a campaign 20 emails before the daily limit", async () => {
+    quota.updateMany.mockResolvedValue({ count: 0 });
+    quota.findUnique.mockResolvedValue({ emailsSent: 79 });
+
+    const result = await checkAndReserveEmailQuota(2, { campaign: true });
+
+    expect(quota.updateMany.mock.calls[0][0].where.emailsSent).toEqual({ lte: 78 });
+    expect(result).toMatchObject({ canSend: false, available: 1 });
+    expect(result.message).toMatch(/campaign/);
+  });
+
+  it("lets a single transactional email use the reserve", async () => {
+    quota.updateMany.mockResolvedValue({ count: 1 });
+    quota.findUnique.mockResolvedValue({ emailsSent: 81 });
+
+    expect((await checkAndReserveEmailQuota(1)).canSend).toBe(true);
+    expect(quota.updateMany.mock.calls[0][0].where.emailsSent).toEqual({ lte: 99 });
+  });
+
   it("rejects a non-positive count without touching the database", async () => {
     const result = await checkAndReserveEmailQuota(0);
     expect(result.canSend).toBe(false);
