@@ -32,6 +32,7 @@
     "schedule": "Agendar",
     "houston": "Houston, TX",
     "contractors": "Webs para contratistas",
+    "restaurants": "Webs para restaurantes",
     "privacy": "Política de privacidad",
     "terms": "Términos de servicio",
     "refund": "Política de reembolso",
@@ -515,6 +516,7 @@
     "letsTalk": "Hablemos",
     "houston": "Desarrollador web Houston TX",
     "contractors": "Webs para contratistas en Houston",
+    "restaurants": "Webs para restaurantes en Houston",
     "blog": "Blog"
   },
   "About": {
@@ -1590,6 +1592,103 @@
     ],
     "ctaTitle": "¿Quieres más llamadas desde tu web?",
     "ctaText": "Agenda una llamada gratuita de 30 minutos y vemos qué necesita tu empresa."
+  },
+  "Restaurants": {
+    "metadata": {
+      "title": "Páginas web para restaurantes y food trucks en Houston | RC Web Solutions",
+      "description": "Páginas web para restaurantes, food trucks y catering en Houston: un menú que se lee bien en el móvil, pedidos en línea para recoger, reservas de catering y SEO local, en español e inglés. Clientes reales, precios claros."
+    },
+    "badge": "Restaurantes, food trucks y catering",
+    "title": "Páginas web para restaurantes y food trucks",
+    "titleHighlight": "en Houston",
+    "intro": "Los clientes con hambre eligen el sitio que encuentran en el móvil, leen el menú y piden sin llamar. Hago páginas web que consiguen eso para restaurantes, food trucks y negocios de catering en el área de Houston.",
+    "bookCall": "Agenda una llamada gratis",
+    "problemsTitle": "Por qué la mayoría de las webs de restaurantes pierden pedidos",
+    "problems": [
+      "El menú es un PDF o una foto difícil de leer en el móvil, o todavía tiene precios viejos.",
+      "Los pedidos dependen de apps que cobran comisión por cada uno, o de llamadas a la hora de más trabajo.",
+      "El catering y los eventos se organizan mensaje a mensaje, sin disponibilidad clara ni depósito.",
+      "Google no sabe dónde estás ni a qué hora abres, así que no sales cuando buscan «food truck cerca de mí» o «tacos en Katy»."
+    ],
+    "needsTitle": "Lo que necesita la web de un restaurante",
+    "needs": [
+      {
+        "title": "Un menú que funciona en el móvil",
+        "description": "Cada plato con su foto, descripción y precio, fácil de leer en el móvil y fácil de actualizar cuando algo se agota."
+      },
+      {
+        "title": "Pedidos en línea para recoger",
+        "description": "El cliente pide y paga desde el móvil y elige la hora de recogida, así que el pedido te llega ya pagado."
+      },
+      {
+        "title": "Reservas de catering y eventos",
+        "description": "Paquetes, número de invitados, fecha y depósito en línea, para no organizar cada evento a mano."
+      },
+      {
+        "title": "Horario, ubicación y llamada con un toque",
+        "description": "Tu horario, dónde encontrarte y los botones de llamar y de WhatsApp siempre visibles en el móvil."
+      },
+      {
+        "title": "Español e inglés",
+        "description": "Toda la web en los dos idiomas, para que cada cliente lea el menú en el suyo."
+      },
+      {
+        "title": "Reseñas y ficha de Google",
+        "description": "Tus reseñas y tu ficha de Google conectadas con la web, para que las dos lleven al cliente al mismo sitio."
+      }
+    ],
+    "proofTitle": "Hecho para negocios de comida de Houston",
+    "proofIntro": "Dos negocios de comida del área de Houston para los que hice la web.",
+    "proof": {
+      "alBarril": {
+        "industry": "Food truck de parrilla colombiana y catering",
+        "result": "Una web bilingüe con el menú completo, pedidos para recoger pagados con tarjeta a través de Square y el catering reservado de principio a fin en línea: presupuesto, contrato firmado y depósito."
+      },
+      "dulceAntojo": {
+        "industry": "Alquiler de carritos de snacks para eventos (cliente anterior)",
+        "result": "De solo Instagram a una web con formulario de reservas y un panel con enlaces de pago de Stripe, para poder trabajar con empresas y escuelas."
+      }
+    },
+    "readCaseStudy": "Leer el caso de éxito",
+    "pricingTitle": "Precios",
+    "pricingIntro": "Los mismos precios que en el resto del sitio. Los precios «desde» se confirman después de una llamada corta sobre tu proyecto.",
+    "pricingNotes": {
+      "business-website": "Una web nueva con tu menú, tu horario y tu ubicación. Una landing page de una sola página cuesta 1.000 $ fijos.",
+      "store-and-apps": "Pedidos y pagos en línea, como los pedidos para recoger y las reservas de catering de Al Barril.",
+      "admin-dashboard": "Un panel para gestionar pedidos, reservas, el menú y tu horario sin tocar código.",
+      "maintenance": "Actualizaciones, copias de seguridad, monitorización y cambios pequeños. Cancelas cuando quieras."
+    },
+    "areasTitle": "Dónde trabajo",
+    "areasText": "Restaurantes y food trucks de Houston y las ciudades de alrededor. El trabajo es remoto, así que también sirve para cualquier otro lugar de Estados Unidos.",
+    "faqTitle": "Preguntas frecuentes",
+    "faqs": [
+      {
+        "question": "¿Cuánto tarda la web de un restaurante?",
+        "answer": "Una web para tu negocio tarda {website}. Los pedidos en línea o las reservas de catering tardan {store}, según lo que necesites."
+      },
+      {
+        "question": "¿Te pago una comisión por cada pedido?",
+        "answer": "No. Los pagos pasan por Square o Stripe, que cobran su comisión normal de tarjeta, y la web es tuya sin ningún porcentaje por pedido."
+      },
+      {
+        "question": "¿Puedo cambiar el menú yo mismo?",
+        "answer": "Sí, con un panel de administración: cambias platos, precios y lo que se agota tú mismo, sin llamar a un programador."
+      },
+      {
+        "question": "¿Puedes hacer que salga en Google en mi zona?",
+        "answer": "Configuro el SEO de la web y tu ficha de Google para la zona donde trabajas, para que Google sepa dónde mostrarte. No prometo posiciones: dependen de Google y de tu competencia."
+      },
+      {
+        "question": "¿La web es mía?",
+        "answer": "Sí. La web, el dominio y el código son 100 % tuyos."
+      },
+      {
+        "question": "¿Trabajas en español?",
+        "answer": "Sí. Podemos trabajar en español o en inglés, y la web puede estar en los dos idiomas, como la de Al Barril."
+      }
+    ],
+    "ctaTitle": "¿Quieres más pedidos desde tu web?",
+    "ctaText": "Agenda una llamada gratuita de 30 minutos y vemos qué necesita tu restaurante."
   },
   "ThankYou": {
     "metadata": {
