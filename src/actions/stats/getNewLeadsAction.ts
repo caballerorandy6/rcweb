@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
+import { startOfBusinessWeek } from "@/lib/businessCalendar";
 
 export interface NewLeadsStats {
   thisWeek: number;
@@ -16,16 +17,10 @@ export async function getNewLeadsAction(): Promise<NewLeadsStats> {
     throw new Error(authCheck.error);
   }
 
+  // Weeks run Sunday to Saturday on the Houston calendar
   const now = new Date();
-
-  // Start of this week (Sunday)
-  const startOfThisWeek = new Date(now);
-  startOfThisWeek.setDate(now.getDate() - now.getDay());
-  startOfThisWeek.setHours(0, 0, 0, 0);
-
-  // Start of last week
-  const startOfLastWeek = new Date(startOfThisWeek);
-  startOfLastWeek.setDate(startOfLastWeek.getDate() - 7);
+  const startOfThisWeek = startOfBusinessWeek(now);
+  const startOfLastWeek = startOfBusinessWeek(new Date(startOfThisWeek.getTime() - 1));
 
   const [thisWeek, lastWeek] = await Promise.all([
     prisma.contact.count({

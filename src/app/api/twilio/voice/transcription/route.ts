@@ -5,14 +5,14 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
-import { validateTwilioSignature } from "@/lib/twilioAuth";
+import { readTwilioForm, validateTwilioSignature } from "@/lib/twilioAuth";
 import { sendVoicemailTranscriptionNotification } from "@/lib/email/senders/sendAdminPhoneNotification";
 
 const field = (form: FormData, key: string) => form.get(key)?.toString() ?? "";
 
 export async function POST(request: NextRequest) {
   try {
-    const formData = await request.formData();
+    const formData = await readTwilioForm(request);
 
     const params: Record<string, string> = {};
     formData.forEach((value, key) => {

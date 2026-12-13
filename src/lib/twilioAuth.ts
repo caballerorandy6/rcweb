@@ -42,6 +42,15 @@ export async function validateTwilioSignature(
 }
 
 /**
+ * The webhook's form fields. A body that is not a form (a scanner posting
+ * JSON or garbage) reads as empty, so it fails the signature check with a
+ * 403 instead of throwing into a 500 and a Sentry alert.
+ */
+export async function readTwilioForm(request: Request): Promise<FormData> {
+  return request.formData().catch(() => new FormData());
+}
+
+/**
  * Returns 403 response for invalid Twilio Voice requests
  */
 export function forbiddenTwilioResponse(): NextResponse {

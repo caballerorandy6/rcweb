@@ -4,10 +4,6 @@ import twilio from "twilio";
 import type { ActionResult } from "@/types/common";
 import { requireAdmin } from "@/lib/authGuard";
 
-const twilioClient = twilio(
-  process.env.TWILIO_ACCOUNT_SID!,
-  process.env.TWILIO_AUTH_TOKEN!
-);
 
 export interface SmsDeliveryStats {
   total: number;
@@ -18,8 +14,6 @@ export interface SmsDeliveryStats {
   queued: number;
   accepted: number;
   sending: number;
-  receiving: number;
-  received: number;
   canceled: number;
   deliveryRate: number;
   failedMessages: Array<{
@@ -47,11 +41,21 @@ export async function getSmsDeliveryStatsAction(
     const startDate = new Date();
     startDate.setHours(startDate.getHours() - hoursAgo);
 
-    // Obtener mensajes de Twilio
-    const messages = await twilioClient.messages.list({
-      dateSentAfter: startDate,
-      limit: 2000, // Máximo permitido por Twilio
-    });
+    // Built per call: without the variables the SMS page shows the error
+    // instead of failing to load
+    const accountSid = process.env.TWILIO_ACCOUNT_SID;
+    const authToken = process.env.TWILIO_AUTH_TOKEN;
+    if (!accountSid || !authToken) {
+      return { success: false, error: "Twilio is not configured (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN)." };
+    }
+
+    // Only what the business sent: texts received from customers are not deliveries
+    const messages = (
+      await twilio(accountSid, authToken).messages.list({
+        dateSentAfter: startDate,
+        limit: 2000, // Máximo permitido por Twilio
+      })
+    ).filter((msg) => msg.direction !== "inbound");
 
     // Calcular estadísticas
     const stats: SmsDeliveryStats = {
@@ -63,8 +67,6 @@ export async function getSmsDeliveryStatsAction(
       queued: 0,
       accepted: 0,
       sending: 0,
-      receiving: 0,
-      received: 0,
       canceled: 0,
       deliveryRate: 0,
       failedMessages: [],
@@ -87,12 +89,6 @@ export async function getSmsDeliveryStatsAction(
           break;
         case "sending":
           stats.sending++;
-          break;
-        case "receiving":
-          stats.receiving++;
-          break;
-        case "received":
-          stats.received++;
           break;
         case "canceled":
           stats.canceled++;

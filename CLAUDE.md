@@ -75,6 +75,7 @@ Also read the Next.js docs shipped with the installed version (`node_modules/nex
 - **Legal pages:** Markdown in `/content/legal/{en,es}/{privacy-policy,terms-of-service,refund-policy}.md`, same sections and anchors in both languages (a vitest checks it), rendered by `src/components/legal/LegalDocument.tsx`. `## Heading {#id}` sets the anchor, `> [!note|warning|danger|success]` makes a callout, `<!-- slot:analytics-opt-out -->` inserts the measurement switch. The "Last updated" date is `LEGAL_LAST_UPDATED` in `src/lib/company.ts`.
 - **Invoice PDFs:** private Vercel Blob stores, `rcweb-invoices` (production) and `rcweb-invoices-dev` (preview and local), connected with the `INVOICES` prefix (`INVOICES_STORE_ID`; `INVOICES_READ_WRITE_TOKEN` only for the dev store). `src/lib/blob.ts` is the only module that talks to Blob. A PDF is never linked by its Blob URL: `/api/invoice/[invoiceNumber]` streams it to an admin session or to `?token=<accessToken>`.
 - **Errors:** Sentry (`@sentry/nextjs`, tunnel `/monitoring`, `src/instrumentation*.ts`, `src/app/error.tsx`, `global-error.tsx`).
+- **Dates:** the business runs on Houston time (`BUSINESS_TIME_ZONE`). Dashboard boundaries ("this month", "this week", chart days) come from `src/lib/businessCalendar.ts`, never from the server clock, which is UTC on Vercel.
 - **Runtime:** Node.js everywhere. Do not add `export const runtime = "edge"`.
 
 ### Route Groups
