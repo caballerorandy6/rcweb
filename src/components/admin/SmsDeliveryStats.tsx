@@ -211,20 +211,6 @@ export default function SmsDeliveryStats() {
             </div>
 
             <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
-              <div className="text-gray-400 text-xs mb-1">📥 Receiving</div>
-              <div className="text-xl font-bold text-gray-300">
-                {stats.receiving}
-              </div>
-            </div>
-
-            <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
-              <div className="text-gray-400 text-xs mb-1">✉️ Received</div>
-              <div className="text-xl font-bold text-gray-300">
-                {stats.received}
-              </div>
-            </div>
-
-            <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
               <div className="text-gray-400 text-xs mb-1">🚫 Canceled</div>
               <div className="text-xl font-bold text-gray-300">
                 {stats.canceled}

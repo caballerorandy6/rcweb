@@ -4,7 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import twilio from "twilio";
-import { validateTwilioSignature, forbiddenTwilioSmsResponse } from "@/lib/twilioAuth";
+import { readTwilioForm, validateTwilioSignature, forbiddenTwilioSmsResponse } from "@/lib/twilioAuth";
 import { sendNewLeadNotification } from "@/lib/email/senders/sendNewLeadNotification";
 import { sendInboundSmsNotification } from "@/lib/email/senders/sendAdminPhoneNotification";
 import { smsCommand, type SmsCommand } from "@/lib/sms/keywords";
@@ -13,7 +13,7 @@ import { rateLimiters } from "@/lib/rateLimit";
 
 export async function POST(request: NextRequest) {
   try {
-    const formData = await request.formData();
+    const formData = await readTwilioForm(request);
 
     // Convert FormData to object for signature validation
     const params: Record<string, string> = {};

@@ -3,12 +3,13 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import { netRefunded } from "@/lib/project/refunds";
+import { startOfBusinessMonth } from "@/lib/businessCalendar";
 
 /** All amounts in cents, like `Payment.amount`; format with `formatCurrency()` */
 export interface RevenueStats {
   /** Every paid charge (deposits and final payments), minus what was refunded */
   totalRevenue: number;
-  /** Paid charges whose `paidAt` falls in the current calendar month, minus refunds */
+  /** Paid charges whose `paidAt` falls in the current month (Houston time), minus refunds */
   thisMonthRevenue: number;
   /** Charges still due: unpaid deposits plus final payments of projects marked ready */
   pendingPayments: number;
@@ -26,8 +27,8 @@ export async function getRevenueStatsAction(): Promise<RevenueStats> {
     throw new Error(authCheck.error);
   }
 
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  // The month of the Houston calendar, not of the server's clock (UTC)
+  const startOfMonth = startOfBusinessMonth(new Date());
 
   const [paid, paidThisMonth, partialRefunds, pendingDeposits, pendingFinals] =
     await Promise.all([
