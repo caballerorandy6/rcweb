@@ -32,6 +32,7 @@
     "schedule": "Schedule",
     "houston": "Houston, TX",
     "contractors": "Contractor Websites",
+    "restaurants": "Restaurant Websites",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "refund": "Refund Policy",
@@ -515,6 +516,7 @@
     "letsTalk": "Let's Talk",
     "houston": "Web Developer Houston TX",
     "contractors": "Contractor Websites Houston",
+    "restaurants": "Restaurant Websites Houston",
     "blog": "Blog"
   },
   "About": {
@@ -1590,6 +1592,103 @@
     ],
     "ctaTitle": "Want more calls from your website?",
     "ctaText": "Book a free 30-minute call and we'll look at what your company needs."
+  },
+  "Restaurants": {
+    "metadata": {
+      "title": "Websites for Restaurants & Food Trucks in Houston | RC Web Solutions",
+      "description": "Websites for restaurants, food trucks and caterers in Houston: a menu that works on a phone, online pickup orders, catering bookings and local SEO, in English and Spanish. Real Houston clients, clear prices."
+    },
+    "badge": "Restaurants, food trucks and catering",
+    "title": "Websites for Restaurants and Food Trucks",
+    "titleHighlight": "in Houston",
+    "intro": "Hungry customers pick the place they can find on their phone, read the menu and order without calling. I build websites that do that for restaurants, food trucks and caterers around Houston.",
+    "bookCall": "Book a free call",
+    "problemsTitle": "Why most restaurant websites lose orders",
+    "problems": [
+      "The menu is a PDF or a photo that is hard to read on a phone, or it still shows old prices.",
+      "Orders depend on apps that take a commission on each one, or on phone calls during the rush.",
+      "Catering and events are handled one message at a time, with no clear availability or deposit.",
+      "Google doesn't know where you are or when you're open, so you don't show up for \"food truck near me\" or \"tacos in Katy\"."
+    ],
+    "needsTitle": "What a restaurant website needs",
+    "needs": [
+      {
+        "title": "A menu that works on a phone",
+        "description": "Every dish with its photo, description and price, easy to read on a phone and easy to update when something sells out."
+      },
+      {
+        "title": "Online orders for pickup",
+        "description": "Customers order and pay from their phone and choose a pickup time, so the order reaches you already paid."
+      },
+      {
+        "title": "Catering and event bookings",
+        "description": "Packages, guest count, date and deposit online, so you don't plan every event by hand."
+      },
+      {
+        "title": "Hours, location and one-tap calls",
+        "description": "Your hours, where to find you and the call and WhatsApp buttons always visible on the phone."
+      },
+      {
+        "title": "English and Spanish",
+        "description": "The whole site in both languages, so every customer reads the menu in theirs."
+      },
+      {
+        "title": "Reviews and Google Business Profile",
+        "description": "Your Google reviews and Business Profile connected to the site, so both point customers to the same place."
+      }
+    ],
+    "proofTitle": "Built for Houston food businesses",
+    "proofIntro": "Two food businesses around Houston I built websites for.",
+    "proof": {
+      "alBarril": {
+        "industry": "Colombian BBQ food truck and catering",
+        "result": "A bilingual website with the full menu, pickup orders paid by card through Square, and catering booked end to end online: quote, signed contract and deposit."
+      },
+      "dulceAntojo": {
+        "industry": "Snack cart rentals for events (past client)",
+        "result": "From Instagram-only to a website with a booking form and a dashboard with Stripe payment links, so they could book companies and schools."
+      }
+    },
+    "readCaseStudy": "Read the case study",
+    "pricingTitle": "Pricing",
+    "pricingIntro": "The same prices as the rest of the site. \"From\" prices are confirmed after a short call about your project.",
+    "pricingNotes": {
+      "business-website": "A new website with your menu, hours and location. A one-page landing page is $1,000 fixed.",
+      "store-and-apps": "Online orders and payments, like Al Barril's pickup orders and catering bookings.",
+      "admin-dashboard": "A panel to manage orders, bookings, the menu and your hours without touching code.",
+      "maintenance": "Updates, backups, monitoring and small changes. Cancel anytime."
+    },
+    "areasTitle": "Where I work",
+    "areasText": "Restaurants and food trucks in Houston and the surrounding cities. The work is remote, so it also works anywhere else in the US.",
+    "faqTitle": "Frequently asked questions",
+    "faqs": [
+      {
+        "question": "How long does a restaurant website take?",
+        "answer": "A business website takes {website}. Online ordering or catering bookings take {store}, depending on what you need."
+      },
+      {
+        "question": "Do I pay you a commission on every order?",
+        "answer": "No. Payments go through Square or Stripe, which charge their usual card fee, and the website is yours with no cut per order."
+      },
+      {
+        "question": "Can I update the menu myself?",
+        "answer": "Yes, with an admin dashboard: you change dishes, prices and sold-out items yourself, without calling a developer."
+      },
+      {
+        "question": "Can you get me on Google in my area?",
+        "answer": "I set up the site's SEO and your Google Business Profile for the area you serve, so Google knows where to show you. I don't promise positions: those depend on Google and on your competition."
+      },
+      {
+        "question": "Do I own the website?",
+        "answer": "Yes. The website, the domain and the code are 100% yours."
+      },
+      {
+        "question": "Do you work in Spanish?",
+        "answer": "Yes. We can work in English or Spanish, and the site can be in both languages, like Al Barril's."
+      }
+    ],
+    "ctaTitle": "Want more orders from your website?",
+    "ctaText": "Book a free 30-minute call and we'll look at what your restaurant needs."
   },
   "ThankYou": {
     "metadata": {
