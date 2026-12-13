@@ -1,68 +1,52 @@
 /**
  * Twilio Voice Recording Webhook
- * Receives voicemail recordings and sends email notification
+ * Receives voicemail recordings and emails the admin
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { sendEmailWithQuota } from "@/lib/sendEmailWithQuota";
+import * as Sentry from "@sentry/nextjs";
 import { validateTwilioSignature } from "@/lib/twilioAuth";
-import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
+import { sendVoicemailNotification } from "@/lib/email/senders/sendAdminPhoneNotification";
+
+const field = (form: FormData, key: string) => form.get(key)?.toString() ?? "";
 
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
 
-    // Convert FormData to object for signature validation
     const params: Record<string, string> = {};
     formData.forEach((value, key) => {
       params[key] = value.toString();
     });
 
-    // Validate Twilio signature
-    const isValid = await validateTwilioSignature(request, params);
-    if (!isValid) {
+    if (!(await validateTwilioSignature(request, params))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    // Extract recording details
-    const recordingSid = formData.get("RecordingSid");
-    const recordingUrl = formData.get("RecordingUrl");
-    const recordingDuration = formData.get("RecordingDuration");
-    const callSid = formData.get("CallSid");
-    const from = formData.get("From");
-    const to = formData.get("To");
+    // Twilio also calls back for a recording that failed or was deleted
+    const status = field(formData, "RecordingStatus");
+    if (status && status !== "completed") {
+      return NextResponse.json({ success: true, skipped: status });
+    }
 
-    // Send email notification with voicemail details
-    await sendEmailWithQuota({
-      from: "RC Web Solutions <noreply@rcweb.dev>",
-      to: ADMIN_EMAIL,
-      subject: `New Voicemail from ${from}`,
-      html: `
-        <h2>New Voicemail Received</h2>
-        <p><strong>From:</strong> ${from}</p>
-        <p><strong>To:</strong> ${to}</p>
-        <p><strong>Duration:</strong> ${recordingDuration} seconds</p>
-        <p><strong>Time:</strong> ${new Date().toLocaleString()}</p>
-        <p><strong>Recording URL:</strong> <a href="${recordingUrl}.mp3">${recordingUrl}.mp3</a></p>
-        <p><strong>Play Recording:</strong> <a href="${recordingUrl}">Listen Here</a></p>
-        <hr>
-        <p>Recording SID: ${recordingSid}</p>
-        <p>Call SID: ${callSid}</p>
-      `,
+    const sent = await sendVoicemailNotification({
+      // Twilio's recording callback has no From; the dial step puts it in the URL
+      from: field(formData, "From") || request.nextUrl.searchParams.get("from") || "",
+      to: field(formData, "To"),
+      durationSeconds: field(formData, "RecordingDuration"),
+      recordingUrl: field(formData, "RecordingUrl"),
+      recordingSid: field(formData, "RecordingSid"),
+      callSid: field(formData, "CallSid"),
     });
+    if (!sent.success) {
+      // A voicemail nobody hears about is a lost customer: make it visible
+      throw new Error(`Voicemail email not sent: ${sent.error}`);
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error handling voicemail recording:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to process voicemail" },
-      { status: 500 }
-    );
+    Sentry.captureException(error, { tags: { feature: "twilio-voicemail" } });
+    return NextResponse.json({ success: false, error: "Failed to process voicemail" }, { status: 500 });
   }
-}
-
-export async function GET() {
-  return NextResponse.json({
-    message: "Recording webhook is active",
-  });
 }

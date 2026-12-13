@@ -30,8 +30,7 @@ export async function sendMilestoneCompletedEmail(
           code: props.projectCode,
         }),
         html,
-      },
-      { failOnQuotaExceeded: true }
+      }
     );
 
     return result.success ? { success: true } : { success: false, error: result.error };

@@ -54,13 +54,16 @@ describe("unsubscribeFromEmailAction", () => {
 
   it("unsubscribes the address of a valid link and confirms by email", async () => {
     arrange();
-    findFirst.mockResolvedValueOnce({ id: "c1", name: "Ana <b>", marketingConsent: true });
+    findFirst.mockResolvedValueOnce({ id: "c1", name: "Ana <b>", locale: "es", marketingConsent: true });
 
     expect(await unsubscribeFromEmailAction("Ana@Example.com", unsubscribeToken(email))).toEqual({ success: true });
     expect(update).toHaveBeenCalledWith({ where: { id: "c1" }, data: { marketingConsent: false } });
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][0].to).toBe(email);
     expect(send.mock.calls[0][0].html).toContain("Ana &lt;b&gt;");
+    // In the contact's language, with a link back to the Spanish site
+    expect(send.mock.calls[0][0].subject).toBe("Ya no recibirás nuestros correos");
+    expect(send.mock.calls[0][0].html).toContain("https://www.rcweb.dev/es");
   });
 
   it("answers the same for an unknown address, without sending anything", async () => {

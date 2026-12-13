@@ -24,6 +24,9 @@ const twilioClient = twilio(
 const TWILIO_PHONE_NUMBER = process.env.TWILIO_PHONE_NUMBER!;
 const TWILIO_MESSAGING_SERVICE_SID = process.env.TWILIO_MESSAGING_SERVICE_SID;
 
+// Twilio refuses to text a number that replied STOP to us
+const TWILIO_OPTED_OUT = 21610;
+
 export interface SmsActionResponse {
   success: boolean;
   message: string;
@@ -248,6 +251,7 @@ export const sendSmsCampaignAction = async (
     let failedCount = 0;
     const errors: string[] = [];
     const failedPhones: string[] = [];
+    const optedOutPhones: string[] = [];
 
     for (const sms of smsToSend) {
       try {
@@ -301,6 +305,9 @@ export const sendSmsCampaignAction = async (
           errors.push(`${sms.to}: Invalid 'To' phone number`);
         } else if (errorCode === 21408) {
           errors.push(`${sms.to}: Permission to send SMS has not been enabled`);
+        } else if (errorCode === TWILIO_OPTED_OUT) {
+          errors.push(`${sms.to}: Replied STOP to our number (marked as unsubscribed)`);
+          optedOutPhones.push(sms.to);
         } else if (errorCode === 30034) {
           errors.push(`${sms.to}: Message blocked by carrier (number may have blocked you or opted out)`);
         } else if (errorCode === 30007) {
@@ -326,12 +333,22 @@ export const sendSmsCampaignAction = async (
       data: { smsSent: successCount },
     });
 
-    // 7. Automatically delete failed phones from contacts
+    // 7. A number Twilio blocks because its owner texted STOP stops getting
+    // campaigns here too, even when the STOP never reached our webhook
+    if (optedOutPhones.length > 0) {
+      const stored = optedOutPhones.flatMap((phone) => [phone, phone.replace(/^\+1/, "")]);
+      await prisma.contact.updateMany({
+        where: { phones: { some: { phone: { in: stored } } } },
+        data: { marketingConsent: false },
+      });
+    }
+
+    // 8. Automatically delete failed phones from contacts
     if (failedPhones.length > 0) {
       await deleteFailedPhonesAction(failedPhones);
     }
 
-    // 8. Preparar mensaje de respuesta
+    // 9. Preparar mensaje de respuesta
     let responseMessage = `Campaign sent: ${successCount} successful`;
     if (failedCount > 0) {
       responseMessage += `, ${failedCount} failed`;

@@ -76,3 +76,9 @@ export {
 export { sendAdminZelleRequestNotification } from "./sendAdminZelleRequestNotification";
 
 export { sendAdminPaymentIssueNotification } from "./sendAdminPaymentIssueNotification";
+
+export {
+  sendVoicemailNotification,
+  sendVoicemailTranscriptionNotification,
+  sendInboundSmsNotification,
+} from "./sendAdminPhoneNotification";

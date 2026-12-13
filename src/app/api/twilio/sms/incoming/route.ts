@@ -6,6 +6,10 @@ import { prisma } from "@/lib/prisma";
 import twilio from "twilio";
 import { validateTwilioSignature, forbiddenTwilioSmsResponse } from "@/lib/twilioAuth";
 import { sendNewLeadNotification } from "@/lib/email/senders/sendNewLeadNotification";
+import { sendInboundSmsNotification } from "@/lib/email/senders/sendAdminPhoneNotification";
+import { smsCommand, type SmsCommand } from "@/lib/sms/keywords";
+import * as Sentry from "@sentry/nextjs";
+import { rateLimiters } from "@/lib/rateLimit";
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,32 +28,28 @@ export async function POST(request: NextRequest) {
     }
 
     // Extract Twilio parameters
-    const from = formData.get("From") as string; // User's phone number
-    const body = (formData.get("Body") as string)?.trim().toUpperCase();
-    const messageSid = formData.get("MessageSid") as string;
+    const from = formData.get("From")?.toString() ?? ""; // User's phone number
+    // Kept as typed: the log and the admin's email show the real message
+    const text = formData.get("Body")?.toString().trim() ?? "";
+    const messageSid = formData.get("MessageSid")?.toString();
+    const command = smsCommand(text);
 
-                // Initialize TwiML response
+    // Initialize TwiML response
     const twiml = new twilio.twiml.MessagingResponse();
 
     // Normalize phone number to E.164 format
     const normalizedPhone = from.startsWith("+") ? from : `+1${from}`;
 
     // Handle different commands
-    switch (body) {
-      case "START":
-      case "SUBSCRIBE":
-      case "YES":
+    switch (command) {
+      case "OPT_IN":
         await handleOptIn(normalizedPhone);
         twiml.message(
           "RC Web Solutions: You are now subscribed to marketing updates about our web development services. For help reply HELP. To opt-out reply STOP. Msg&data rates may apply."
         );
         break;
 
-      case "STOP":
-      case "UNSUBSCRIBE":
-      case "CANCEL":
-      case "END":
-      case "QUIT":
+      case "OPT_OUT":
         await handleOptOut(normalizedPhone);
         // Twilio automatically handles STOP, but we log it
         twiml.message(
@@ -58,14 +58,14 @@ export async function POST(request: NextRequest) {
         break;
 
       case "HELP":
-      case "INFO":
         twiml.message(
           "RC Web Solutions - Professional web development services. Reply START to subscribe to updates or STOP to unsubscribe. Questions? Call (346) 375-7534 or visit rcweb.dev"
         );
         break;
 
       default:
-        // Unknown command - provide helpful response
+        // A real message (a customer asking something): the admin must see it
+        await forwardToAdmin(normalizedPhone, text);
         twiml.message(
           "RC Web Solutions: Thanks for your message! Reply START to subscribe, STOP to unsubscribe, or HELP for more info. Call us at (346) 375-7534"
         );
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Log the interaction
-    await logSmsInteraction(normalizedPhone, body, "received", messageSid);
+    await logSmsInteraction(normalizedPhone, text, command, messageSid);
 
     // Return TwiML response
     return new NextResponse(twiml.toString(), {
@@ -115,6 +115,10 @@ async function handleOptIn(phoneNumber: string) {
         where: { id: existingPhone.contactId },
         data: {
           marketingConsent: true,
+          // A number that once texted STOP was saved under that label
+          ...(existingPhone.contact.name.startsWith("SMS Unsubscribed") && {
+            name: existingPhone.contact.name.replace("SMS Unsubscribed", "SMS Subscriber"),
+          }),
           updatedAt: new Date(),
         },
       });
@@ -190,40 +194,55 @@ async function handleOptOut(phoneNumber: string) {
 }
 
 /**
+ * Emails the admin a text that is not a keyword, at most 5 an hour per number
+ */
+async function forwardToAdmin(phoneNumber: string, text: string) {
+  if (!text) return;
+  try {
+    const { success } = await rateLimiters.inboundSms.limit(phoneNumber);
+    if (!success) return;
+    const known = await prisma.contactPhone.findFirst({
+      where: { phone: phoneNumber },
+      select: { contact: { select: { name: true } } },
+    });
+    const sent = await sendInboundSmsNotification({
+      from: phoneNumber,
+      text,
+      contactName: known?.contact.name,
+    });
+    if (!sent.success) {
+      Sentry.captureMessage(`Inbound SMS not forwarded: ${sent.error}`, {
+        level: "error",
+        tags: { feature: "twilio-sms" },
+      });
+    }
+  } catch (error) {
+    // The text is in SmsLog either way; the reply to the sender must still go out
+    Sentry.captureException(error, { tags: { feature: "twilio-sms" } });
+  }
+}
+
+/**
  * Log SMS interaction for tracking
  */
 async function logSmsInteraction(
   phoneNumber: string,
   message: string,
-  direction: "received" | "sent",
+  command: SmsCommand | null,
   twilioSid?: string
 ) {
   try {
-        // Detect command
-    const upperMessage = message.toUpperCase();
-    let command: string | null = null;
-
-    if (["START", "SUBSCRIBE", "YES"].includes(upperMessage)) {
-      command = "OPT_IN";
-    } else if (["STOP", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"].includes(upperMessage)) {
-      command = "OPT_OUT";
-    } else if (["HELP", "INFO"].includes(upperMessage)) {
-      command = "HELP";
-    }
-
-    // Save to database
     await prisma.smsLog.create({
       data: {
         phoneNumber,
         message,
-        direction,
+        direction: "received",
         command,
         twilioSid,
-        status: direction === "received" ? "received" : "queued",
+        status: "received",
       },
     });
-
-      } catch (error) {
+  } catch (error) {
     console.error("❌ Error logging SMS interaction:", error);
     // Don't throw - logging shouldn't break the flow
   }
@@ -234,6 +253,6 @@ export async function GET() {
   return NextResponse.json({
     message: "Twilio SMS Webhook Endpoint",
     status: "active",
-    supportedCommands: ["START", "SUBSCRIBE", "STOP", "HELP"],
+    supportedCommands: ["START", "STOP", "HELP"],
   });
 }
