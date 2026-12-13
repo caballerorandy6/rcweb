@@ -57,6 +57,10 @@ export const routing = defineRouting({
       en: "/contractor-websites-houston",
       es: "/paginas-web-para-contratistas-houston",
     },
+    "/restaurant-websites-houston": {
+      en: "/restaurant-websites-houston",
+      es: "/paginas-web-para-restaurantes-houston",
+    },
     "/schedule": { en: "/schedule", es: "/agendar" },
     "/blog": "/blog",
     "/blog/[slug]": "/blog/[slug]",
