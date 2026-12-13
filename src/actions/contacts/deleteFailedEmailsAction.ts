@@ -1,8 +1,11 @@
 "use server";
 
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
 import { requireAdmin } from "@/lib/authGuard";
+
+const EmailListSchema = z.array(z.string().trim().min(3).max(320)).min(1).max(5000);
 
 type DeleteResult = {
   deletedCount: number;
@@ -18,17 +21,16 @@ export async function deleteFailedEmailsAction(
       return { success: false, error: authCheck.error };
     }
 
-    if (emailAddresses.length === 0) {
+    const parsed = EmailListSchema.safeParse(emailAddresses);
+    if (!parsed.success) {
       return {
         success: false,
-        error: "No email addresses provided",
+        error: "Provide between 1 and 5,000 email addresses",
       };
     }
 
     // Normalize email addresses to lowercase
-    const normalizedEmails = emailAddresses.map((email) =>
-      email.toLowerCase().trim()
-    );
+    const normalizedEmails = parsed.data.map((email) => email.toLowerCase());
 
     // Get all ContactEmail records that match
     const contactEmailsToDelete = await prisma.contactEmail.findMany({
@@ -53,26 +55,16 @@ export async function deleteFailedEmailsAction(
       },
     });
 
-    // Clean up contacts without any emails or phones
+    // Remove the contacts this deletion left with no email and no phone
+    // (only those: other contacts without either are not ours to touch)
+    const affectedContactIds = [...new Set(contactEmailsToDelete.map((ce) => ce.contactId))];
     const contactsWithoutEmailsOrPhones = await prisma.contact.findMany({
       where: {
-        AND: [
-          {
-            emails: {
-              none: {},
-            },
-          },
-          {
-            phones: {
-              none: {},
-            },
-          },
-        ],
+        id: { in: affectedContactIds },
+        emails: { none: {} },
+        phones: { none: {} },
       },
-      select: {
-        id: true,
-        name: true,
-      },
+      select: { id: true },
     });
 
     if (contactsWithoutEmailsOrPhones.length > 0) {
