@@ -25,6 +25,7 @@ const PUBLIC_PAGES: AppPathname[] = [
   "/refund-policy",
   "/web-developer-houston-tx",
   "/contractor-websites-houston",
+  "/restaurant-websites-houston",
   "/services",
   "/projects-portfolio",
   "/case-study/al-barril",
