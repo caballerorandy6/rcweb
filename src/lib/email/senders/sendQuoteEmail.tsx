@@ -30,8 +30,7 @@ export async function sendQuoteEmail(
           planName: props.planName,
         }),
         html,
-      },
-      { failOnQuotaExceeded: true }
+      }
     );
 
     return result.success ? { success: true } : { success: false, error: result.error };

@@ -29,13 +29,30 @@ export async function POST(request: NextRequest) {
 
     const twiml = new VoiceResponse();
 
-    // If call was not answered (busy, no-answer, failed, or canceled)
-    if (
-      dialCallStatus === "no-answer" ||
-      dialCallStatus === "busy" ||
-      dialCallStatus === "failed" ||
-      dialCallStatus === "canceled"
-    ) {
+    // <Record> without an action posts back here once the caller has left
+    // the message: thank them and hang up
+    if (formData.get("RecordingUrl")) {
+      twiml.say({ voice: "Polly.Joanna", language: "en-US" }, "Thank you for your message. Goodbye.");
+      twiml.hangup();
+      return new NextResponse(twiml.toString(), {
+        status: 200,
+        headers: { "Content-Type": "text/xml" },
+      });
+    }
+
+    // The recording callback does not carry the caller's number: pass it along
+    const caller = formData.get("From")?.toString() ?? "";
+    const recordingCallback = caller
+      ? `/api/twilio/voice/recording?from=${encodeURIComponent(caller)}`
+      : "/api/twilio/voice/recording";
+
+    // Answered: the conversation is over, hang up
+    if (dialCallStatus === "completed" || dialCallStatus === "answered") {
+      twiml.hangup();
+    }
+    // Anything else goes to voicemail: busy, no-answer, failed, canceled, and
+    // the redirect from /voice when no forwarding number is set (no status)
+    else {
       // Play voicemail greeting
       twiml.say(
         {
@@ -51,7 +68,7 @@ export async function POST(request: NextRequest) {
         timeout: 5, // Stop recording after 5 seconds of silence
         transcribe: true, // Get transcription of the voicemail
         transcribeCallback: "/api/twilio/voice/transcription",
-        recordingStatusCallback: "/api/twilio/voice/recording",
+        recordingStatusCallback: recordingCallback,
         playBeep: true, // Play beep before recording
       });
 
@@ -63,10 +80,6 @@ export async function POST(request: NextRequest) {
         },
         "Thank you for your message. Goodbye."
       );
-    }
-    // If call was completed successfully, just hang up
-    else if (dialCallStatus === "completed") {
-      twiml.hangup();
     }
 
     return new NextResponse(twiml.toString(), {

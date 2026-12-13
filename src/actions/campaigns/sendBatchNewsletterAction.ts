@@ -7,14 +7,36 @@ import {
   releaseEmailQuota,
   canSendTodayForCampaign,
   getCurrentQuota,
+  TRANSACTIONAL_RESERVE,
 } from "@/lib/emailQuota";
 import { deleteFailedEmailsAction } from "@/actions/contacts/deleteFailedEmailsAction";
 import { requireAdmin } from "@/lib/authGuard";
-import { withUnsubscribeLink } from "@/lib/unsubscribe";
+import { listUnsubscribeHeaders, withUnsubscribeLink } from "@/lib/unsubscribe";
+import { sendEmailWithQuota } from "@/lib/sendEmailWithQuota";
+import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
+import type { Locale } from "@/i18n/routing";
 import { z } from "zod";
 import { claimCampaignBatch, claimNewCampaign, releaseCampaignBatch } from "@/lib/emailCampaign/lock";
 
 type OutgoingEmail = { to: string; contactName: string };
+
+const CAMPAIGN_FROM = "RC Web Solutions <no-reply@rcweb.dev>";
+
+/** One recipient's copy: their own unsubscribe link in the body and in the headers */
+function campaignEmail(to: string, contactName: string, locale: Locale, subject: string, html: string) {
+  return {
+    from: CAMPAIGN_FROM,
+    to,
+    subject,
+    html: withUnsubscribeLink(html, to, locale),
+    headers: listUnsubscribeHeaders(to),
+    contactName,
+  };
+}
+
+type CampaignEmail = ReturnType<typeof campaignEmail>;
+
+const toResend = ({ from, to, subject, html, headers }: CampaignEmail) => ({ from, to, subject, html, headers });
 
 /**
  * Written before the batch goes to Resend: if the request dies before the
@@ -93,6 +115,21 @@ export const createAndSendBatchCampaign = async (
   ({ subject, htmlContent, testMode } = parsed.data);
 
   try {
+    // Test mode: one copy to the admin's inbox, never to a customer
+    if (testMode) {
+      const test = campaignEmail(ADMIN_EMAIL, "Admin", "en", subject, htmlContent);
+      const sent = await sendEmailWithQuota({
+        from: test.from,
+        to: test.to,
+        subject: `[TEST] ${test.subject}`,
+        html: test.html,
+      });
+      if (!sent.success) {
+        return { success: false, message: `Test email not sent: ${sent.error}` };
+      }
+      return { success: true, message: "Test email sent to the admin inbox", sentCount: 1 };
+    }
+
     // Get all eligible contacts with emails
     const contactsWithEmail = await prisma.contact.findMany({
       where: {
@@ -121,38 +158,11 @@ export const createAndSendBatchCampaign = async (
 
     // Create list of all emails to send
     const allEmailsToSend = contactsWithEmail.flatMap((contact) =>
-      contact.emails.map((email) => ({
-        from: "RC Web Solutions <no-reply@rcweb.dev>",
-        to: email.email,
-        subject: subject,
-        // Each recipient gets their own signed unsubscribe link
-        html: withUnsubscribeLink(htmlContent, email.email, contact.locale),
-        contactName: contact.name,
-      }))
+      contact.emails.map((email) => campaignEmail(email.email, contact.name, contact.locale, subject, htmlContent))
     );
 
     if (allEmailsToSend.length === 0) {
       return { success: false, message: "No valid emails to send." };
-    }
-
-    // Test mode: send only one email (doesn't count against quota)
-    if (testMode) {
-      const testEmail = allEmailsToSend[0];
-      const { error } = await resend.emails.send({
-        from: testEmail.from,
-        to: testEmail.to,
-        subject: `[TEST] ${testEmail.subject}`,
-        html: testEmail.html,
-      });
-
-      if (error) throw new Error(error.message);
-
-      return {
-        success: true,
-        message: `Test email sent to ${testEmail.to}`,
-        sentCount: 1,
-        totalEmails: allEmailsToSend.length,
-      };
     }
 
     // Only one request creates (and sends) the campaign
@@ -166,8 +176,8 @@ export const createAndSendBatchCampaign = async (
     }
     const campaign = claim.campaign;
 
-    // Check current quota
-    const currentQuota = await getCurrentQuota();
+    // Check current quota (campaigns leave a reserve for transactional emails)
+    const currentQuota = await getCurrentQuota({ campaign: true });
 
     // Determine how many emails we can send
     const emailsToSendNow = Math.min(allEmailsToSend.length, currentQuota.available);
@@ -175,7 +185,7 @@ export const createAndSendBatchCampaign = async (
     // Reserve quota
     const quotaReservation =
       emailsToSendNow > 0
-        ? await checkAndReserveEmailQuota(emailsToSendNow)
+        ? await checkAndReserveEmailQuota(emailsToSendNow, { campaign: true })
         : { canSend: false, reserved: 0, message: undefined };
 
     if (!quotaReservation.canSend) {
@@ -185,7 +195,7 @@ export const createAndSendBatchCampaign = async (
         success: false,
         message:
           quotaReservation.message ||
-          `Daily email limit reached (${currentQuota.used}/${currentQuota.limit}). Please try again tomorrow.`,
+          `Daily campaign limit reached (${Math.min(currentQuota.used, currentQuota.limit)}/${currentQuota.limit}): the last ${TRANSACTIONAL_RESERVE} emails of the day stay free for quotes, invoices and notices. Please try again tomorrow.`,
       };
     }
 
@@ -195,9 +205,7 @@ export const createAndSendBatchCampaign = async (
 
     let sendResult;
     try {
-      sendResult = await resend.batch.send(
-        firstBatch.map(({ from, to, subject, html }) => ({ from, to, subject, html }))
-      );
+      sendResult = await resend.batch.send(firstBatch.map(toResend));
     } catch (error) {
       // Release quota and mark campaign as failed
       await releaseEmailQuota(quotaReservation.reserved);
@@ -411,13 +419,9 @@ export const continueBatchCampaign = async (
 
     // Create list of all current emails
     const allCurrentEmails = contactsWithEmail.flatMap((contact) =>
-      contact.emails.map((email) => ({
-        from: "RC Web Solutions <no-reply@rcweb.dev>",
-        to: email.email,
-        subject: campaign.subject,
-        html: withUnsubscribeLink(campaign.htmlContent, email.email, contact.locale),
-        contactName: contact.name,
-      }))
+      contact.emails.map((email) =>
+        campaignEmail(email.email, contact.name, contact.locale, campaign.subject, campaign.htmlContent)
+      )
     );
 
     // Filter out already sent emails
@@ -444,14 +448,14 @@ export const continueBatchCampaign = async (
       };
     }
 
-    // Check current quota
-    const currentQuota = await getCurrentQuota();
+    // Check current quota (campaigns leave a reserve for transactional emails)
+    const currentQuota = await getCurrentQuota({ campaign: true });
 
     if (currentQuota.available === 0) {
       await releaseCampaignBatch(campaign.id, previous);
       return {
         success: false,
-        message: `Daily email limit reached (${currentQuota.used}/${currentQuota.limit}). Please try again tomorrow.`,
+        message: `Daily campaign limit reached (${Math.min(currentQuota.used, currentQuota.limit)}/${currentQuota.limit}): the last ${TRANSACTIONAL_RESERVE} emails of the day stay free for quotes, invoices and notices. Please try again tomorrow.`,
         campaignId: campaign.id,
         sentCount: campaign.emailsSent,
         totalEmails: campaign.totalEmails,
@@ -463,7 +467,7 @@ export const continueBatchCampaign = async (
     const emailsToSendNow = Math.min(remainingEmails.length, currentQuota.available);
 
     // Reserve quota
-    const quotaReservation = await checkAndReserveEmailQuota(emailsToSendNow);
+    const quotaReservation = await checkAndReserveEmailQuota(emailsToSendNow, { campaign: true });
 
     if (!quotaReservation.canSend) {
       await releaseCampaignBatch(campaign.id, previous);
@@ -483,9 +487,7 @@ export const continueBatchCampaign = async (
 
     let sendResult;
     try {
-      sendResult = await resend.batch.send(
-        nextBatch.map(({ from, to, subject, html }) => ({ from, to, subject, html }))
-      );
+      sendResult = await resend.batch.send(nextBatch.map(toResend));
     } catch (error) {
       // Release quota and give the batch back
       await releaseEmailQuota(quotaReservation.reserved);

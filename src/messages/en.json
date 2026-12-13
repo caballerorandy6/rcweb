@@ -2325,6 +2325,14 @@
       "pageViews": "Page views",
       "notesTitle": "Notes",
       "questions": "Questions, or something you would like changed? Just reply to this email."
+    },
+    "unsubscribe": {
+      "subject": "You've unsubscribed from our emails",
+      "heading": "You're unsubscribed",
+      "greeting": "Hi {name},",
+      "body": "{email} will no longer get newsletters or updates from RC Web Solutions.",
+      "note": "You may still get emails about a project or payment you have with us.",
+      "resubscribe": "Changed your mind? You can subscribe again on our site."
     }
   }
 }

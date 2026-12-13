@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { contact, smsCampaign, createMessage, deleteFailedPhonesAction, claimSmsCampaign } = vi.hoisted(() => ({
   claimSmsCampaign: vi.fn(),
-  contact: { findMany: vi.fn() },
+  contact: { findMany: vi.fn(), updateMany: vi.fn() },
   smsCampaign: { create: vi.fn(), update: vi.fn() },
   createMessage: vi.fn(),
   deleteFailedPhonesAction: vi.fn(),
@@ -65,6 +65,17 @@ describe("sendSmsCampaignAction", () => {
     createMessage.mockRejectedValue(Object.assign(new Error("Invalid To"), { code: 21211 }));
     await sendSmsCampaignAction("Hello", false);
     expect(deleteFailedPhonesAction).toHaveBeenCalledWith(["+13465550100"]);
+  });
+
+  it("unsubscribes a number Twilio blocks because it replied STOP, and keeps it", async () => {
+    createMessage.mockRejectedValue(Object.assign(new Error("Unsubscribed recipient"), { code: 21610 }));
+    const result = await sendSmsCampaignAction("Hello", false);
+    expect(contact.updateMany).toHaveBeenCalledWith({
+      where: { phones: { some: { phone: { in: ["+13465550100", "3465550100"] } } } },
+      data: { marketingConsent: false },
+    });
+    expect(deleteFailedPhonesAction).not.toHaveBeenCalled();
+    expect(result.message).toMatch(/Replied STOP/);
   });
 
   it("does not record a campaign when there are no test numbers", async () => {

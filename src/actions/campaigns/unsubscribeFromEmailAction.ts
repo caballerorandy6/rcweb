@@ -2,12 +2,15 @@
 
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { optOutEmail } from "@/lib/emailOptOut";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { checkActionRateLimit, rateLimiters } from "@/lib/rateLimit";
 import { escapeHtml } from "@/lib/sanitize";
 import { isValidUnsubscribeToken } from "@/lib/unsubscribe";
+import { emailTranslator } from "@/lib/email/i18n";
+import { localizePathname } from "@/i18n/paths";
+import { SITE_BASE_URL } from "@/lib/projectUrl";
 import type { ActionResultSimple } from "@/types/common";
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
@@ -44,35 +47,30 @@ export async function unsubscribeFromEmailAction(
       return { success: false, error: t("unsubscribe.invalidLink") };
     }
 
-    const contact = await prisma.contact.findFirst({
-      where: { emails: { some: { email: address } } },
-      select: { id: true, name: true, marketingConsent: true },
-    });
+    const contact = await optOutEmail(address);
 
     // Unknown or already unsubscribed: nothing to change, nothing to send
-    if (!contact || !contact.marketingConsent) {
+    if (!contact) {
       return { success: true };
     }
 
-    await prisma.contact.update({
-      where: { id: contact.id },
-      data: { marketingConsent: false },
-    });
-
-    // The confirmation is a courtesy: the unsubscribe already happened
+    // The confirmation is a courtesy, in the contact's language: the
+    // unsubscribe already happened
+    const te = emailTranslator(contact.locale);
+    const home = `${SITE_BASE_URL}${localizePathname("/", contact.locale)}`;
     const { error: sendError } = await resend.emails.send({
       from: "RC Web Solutions <no-reply@rcweb.dev>",
       to: address,
-      subject: "You've unsubscribed from our emails",
+      subject: te("unsubscribe.subject"),
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; background: #f9fafb; padding: 24px; border-radius: 12px;">
-          <h1 style="text-align: center; color: #ef4444;">Unsubscribed Successfully</h1>
-          <p style="color: #374151;">Hi ${escapeHtml(contact.name || "")},</p>
-          <p style="color: #374151;">You have successfully unsubscribed <strong>${escapeHtml(address)}</strong> from our marketing emails. You will no longer receive promotions, newsletters, or offers from RC Web.</p>
-          <p style="color: #6b7280; font-size: 14px;">Note: You may still receive transactional emails related to your active projects or payments.</p>
+          <h1 style="text-align: center; color: #374151;">${escapeHtml(te("unsubscribe.heading"))}</h1>
+          <p style="color: #374151;">${escapeHtml(te("unsubscribe.greeting", { name: contact.name || "" }))}</p>
+          <p style="color: #374151;">${escapeHtml(te("unsubscribe.body", { email: address }))}</p>
+          <p style="color: #6b7280; font-size: 14px;">${escapeHtml(te("unsubscribe.note"))}</p>
           <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
-          <p style="text-align: center; color: #6b7280; font-size: 12px;">
-            Changed your mind? <a href="${process.env.NEXT_PUBLIC_BASE_URL}" style="color: #7c3aed;">Visit our site</a> to resubscribe anytime.
+          <p style="text-align: center; font-size: 12px;">
+            <a href="${home}" style="color: #7c3aed;">${escapeHtml(te("unsubscribe.resubscribe"))}</a>
           </p>
         </div>
       `,

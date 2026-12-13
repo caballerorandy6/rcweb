@@ -29,8 +29,7 @@ export async function sendMaintenanceReportEmail(
           month: formatMonth(props.month, props.locale),
         }),
         html,
-      },
-      { failOnQuotaExceeded: true }
+      }
     );
 
     return result.success ? { success: true } : { success: false, error: result.error };
