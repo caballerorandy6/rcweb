@@ -11,6 +11,13 @@ import {
 import { deleteFailedEmailsAction } from "@/actions/contacts/deleteFailedEmailsAction";
 import { requireAdmin } from "@/lib/authGuard";
 import { withUnsubscribeLink } from "@/lib/unsubscribe";
+import { z } from "zod";
+
+const CampaignInputSchema = z.object({
+  subject: z.string().trim().min(1, "The subject is empty").max(200, "The subject is too long (200 characters max)"),
+  htmlContent: z.string().trim().min(1, "The email body is empty").max(500_000, "The email body is too large"),
+  testMode: z.boolean(),
+});
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
@@ -59,6 +66,12 @@ export const createAndSendBatchCampaign = async (
   if (!authCheck.authorized) {
     return { success: false, message: authCheck.error };
   }
+
+  const parsed = CampaignInputSchema.safeParse({ subject, htmlContent, testMode });
+  if (!parsed.success) {
+    return { success: false, message: parsed.error.issues[0].message };
+  }
+  ({ subject, htmlContent, testMode } = parsed.data);
 
   try {
     // Check campaign lock
@@ -315,6 +328,9 @@ export const continueBatchCampaign = async (
   const authCheck = await requireAdmin();
   if (!authCheck.authorized) {
     return { success: false, message: authCheck.error };
+  }
+  if (!z.uuid().safeParse(campaignId).success) {
+    return { success: false, message: "Campaign not found." };
   }
 
   try {

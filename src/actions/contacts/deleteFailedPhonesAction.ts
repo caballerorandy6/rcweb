@@ -1,8 +1,11 @@
 "use server";
 
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
 import { requireAdmin } from "@/lib/authGuard";
+
+const PhoneListSchema = z.array(z.string().trim().min(7).max(32)).min(1).max(5000);
 
 export async function deleteFailedPhonesAction(
   phoneNumbers: string[]
@@ -13,10 +16,10 @@ export async function deleteFailedPhonesAction(
       return { success: false, error: authCheck.error };
     }
 
-    if (phoneNumbers.length === 0) {
+    if (!PhoneListSchema.safeParse(phoneNumbers).success) {
       return {
         success: false,
-        error: "No phone numbers provided",
+        error: "Provide between 1 and 5,000 phone numbers",
       };
     }
 

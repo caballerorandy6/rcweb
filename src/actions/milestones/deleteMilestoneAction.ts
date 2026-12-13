@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
+import { MilestoneIdSchema } from "@/lib/milestone/milestoneInput";
 import type { ActionResultSimple } from "@/types/common";
 
 export async function deleteMilestoneAction(
@@ -11,6 +12,10 @@ export async function deleteMilestoneAction(
 
   if (!auth.authorized) {
     return { success: false, error: auth.error || "Unauthorized" };
+  }
+
+  if (!MilestoneIdSchema.safeParse(id).success) {
+    return { success: false, error: "Invalid milestone" };
   }
 
   try {

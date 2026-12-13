@@ -2,6 +2,7 @@
 
 import { requireAdmin } from "@/lib/authGuard";
 import { notifyMilestoneCompleted } from "@/lib/milestone/notifyMilestoneCompleted";
+import { MilestoneIdSchema } from "@/lib/milestone/milestoneInput";
 import type { Milestone } from "@/types/milestone";
 import type { ActionResult } from "@/types/common";
 
@@ -13,6 +14,10 @@ export async function notifyMilestoneAction(
 
   if (!auth.authorized) {
     return { success: false, error: auth.error || "Unauthorized" };
+  }
+
+  if (!MilestoneIdSchema.safeParse(id).success) {
+    return { success: false, error: "Invalid milestone" };
   }
 
   try {

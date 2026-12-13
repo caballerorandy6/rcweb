@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
+import { MilestoneIdSchema, UpdateMilestoneSchema, firstIssue } from "@/lib/milestone/milestoneInput";
 import { toMilestone } from "@/lib/milestone/toMilestone";
 import type { Milestone, MilestoneStatus } from "@/types/milestone";
 import type { ActionResult } from "@/types/common";
@@ -23,11 +24,23 @@ export async function updateMilestoneAction(
     return { success: false, error: auth.error || "Unauthorized" };
   }
 
+  // The request is built by the browser: only the fields above get through
+  const parsedId = MilestoneIdSchema.safeParse(id);
+  const parsed = UpdateMilestoneSchema.safeParse(updateData);
+  if (!parsedId.success) {
+    return { success: false, error: firstIssue(parsedId.error) };
+  }
+  if (!parsed.success) {
+    return { success: false, error: firstIssue(parsed.error) };
+  }
+
   try {
     const data = await prisma.milestone.update({
-      where: { id },
+      where: { id: parsedId.data },
       // Leaving the completed state clears its timestamps
-      data: updateData.status ? { ...updateData, completedAt: null, notifiedAt: null } : updateData,
+      data: parsed.data.status
+        ? { ...parsed.data, completedAt: null, notifiedAt: null }
+        : parsed.data,
     });
 
     return { success: true, data: { milestone: toMilestone(data) } };
