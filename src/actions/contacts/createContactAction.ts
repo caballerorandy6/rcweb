@@ -3,6 +3,7 @@
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
+import { isUniqueConstraintError } from "@/lib/prismaErrors";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
 import { buildFormSchema, type FormData } from "@/lib/zod";
@@ -183,27 +184,33 @@ export const createContactAction = async (
         },
       });
     } else {
-      // 4. Si no existe, crear nuevo contacto con email y teléfono
-      await prisma.contact.create({
-        data: {
-          name,
-          locale: isAdmin ? "en" : locale,
-          marketingConsent,
-          source,
-          serviceInterest,
-          preferredChannel: preferredChannel ?? null,
-          emails: email ? { create: { email } } : undefined,
-          phones: phone ? { create: { phone } } : undefined,
-          // UTM tracking data
-          utmSource: utmData?.utmSource || null,
-          utmMedium: utmData?.utmMedium || null,
-          utmCampaign: utmData?.utmCampaign || null,
-          utmTerm: utmData?.utmTerm || null,
-          utmContent: utmData?.utmContent || null,
-          referrer: utmData?.referrer || null,
-          landingPage: utmData?.landingPage || null,
-        },
-      });
+      // 4. Si no existe, crear nuevo contacto con email y teléfono. Two
+      // submissions at the same instant both get here: the loser hits the
+      // unique email/phone and the contact the winner saved is enough
+      try {
+        await prisma.contact.create({
+          data: {
+            name,
+            locale: isAdmin ? "en" : locale,
+            marketingConsent,
+            source,
+            serviceInterest,
+            preferredChannel: preferredChannel ?? null,
+            emails: email ? { create: { email } } : undefined,
+            phones: phone ? { create: { phone } } : undefined,
+            // UTM tracking data
+            utmSource: utmData?.utmSource || null,
+            utmMedium: utmData?.utmMedium || null,
+            utmCampaign: utmData?.utmCampaign || null,
+            utmTerm: utmData?.utmTerm || null,
+            utmContent: utmData?.utmContent || null,
+            referrer: utmData?.referrer || null,
+            landingPage: utmData?.landingPage || null,
+          },
+        });
+      } catch (error) {
+        if (!isUniqueConstraintError(error)) throw error;
+      }
     }
 
     // The admin adding a lead by hand needs no "new message" email nor a

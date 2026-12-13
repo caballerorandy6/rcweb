@@ -12,6 +12,48 @@ import { deleteFailedEmailsAction } from "@/actions/contacts/deleteFailedEmailsA
 import { requireAdmin } from "@/lib/authGuard";
 import { withUnsubscribeLink } from "@/lib/unsubscribe";
 import { z } from "zod";
+import { claimCampaignBatch, claimNewCampaign, releaseCampaignBatch } from "@/lib/emailCampaign/lock";
+
+type OutgoingEmail = { to: string; contactName: string };
+
+/**
+ * Written before the batch goes to Resend: if the request dies before the
+ * results are saved, the next batch skips these addresses instead of
+ * emailing them twice (a missed email is better than a duplicate).
+ */
+async function logPending(campaignId: string, batch: OutgoingEmail[]) {
+  await prisma.campaignEmailLog.createMany({
+    data: batch.map((email) => ({
+      campaignId,
+      emailAddress: email.to,
+      contactName: email.contactName,
+      status: "pending",
+    })),
+  });
+}
+
+async function dropPending(campaignId: string) {
+  await prisma.campaignEmailLog.deleteMany({ where: { campaignId, status: "pending" } });
+}
+
+async function saveResults(
+  campaignId: string,
+  results: { email: OutgoingEmail; success: boolean; resendId: string | null }[]
+) {
+  await prisma.$transaction([
+    prisma.campaignEmailLog.deleteMany({ where: { campaignId, status: "pending" } }),
+    prisma.campaignEmailLog.createMany({
+      data: results.map((result) => ({
+        campaignId,
+        emailAddress: result.email.to,
+        contactName: result.email.contactName,
+        resendId: result.resendId,
+        status: result.success ? "sent" : "failed",
+        errorMessage: result.success ? null : "Failed to send",
+      })),
+    }),
+  ]);
+}
 
 const CampaignInputSchema = z.object({
   subject: z.string().trim().min(1, "The subject is empty").max(200, "The subject is too long (200 characters max)"),
@@ -29,29 +71,6 @@ export interface BatchNewsletterResponse {
   totalEmails?: number;
   status?: string;
   failedCount?: number;
-}
-
-/**
- * Check if there's already a campaign being sent (lock mechanism)
- */
-async function checkCampaignLock(): Promise<{ isLocked: boolean; message?: string }> {
-  const activeCampaign = await prisma.emailCampaign.findFirst({
-    where: {
-      status: "sending",
-      lastBatchSentAt: {
-        gte: new Date(Date.now() - 10 * 60 * 1000), // Last 10 minutes
-      },
-    },
-  });
-
-  if (activeCampaign) {
-    return {
-      isLocked: true,
-      message: "Another campaign is currently being sent. Please wait a few minutes and try again.",
-    };
-  }
-
-  return { isLocked: false };
 }
 
 /**
@@ -74,15 +93,6 @@ export const createAndSendBatchCampaign = async (
   ({ subject, htmlContent, testMode } = parsed.data);
 
   try {
-    // Check campaign lock
-    const lockCheck = await checkCampaignLock();
-    if (lockCheck.isLocked) {
-      return {
-        success: false,
-        message: lockCheck.message!,
-      };
-    }
-
     // Get all eligible contacts with emails
     const contactsWithEmail = await prisma.contact.findMany({
       where: {
@@ -145,51 +155,43 @@ export const createAndSendBatchCampaign = async (
       };
     }
 
+    // Only one request creates (and sends) the campaign
+    const claim = await claimNewCampaign({
+      subject,
+      htmlContent,
+      totalEmails: allEmailsToSend.length,
+    });
+    if (!claim.ok) {
+      return { success: false, message: claim.message };
+    }
+    const campaign = claim.campaign;
+
     // Check current quota
     const currentQuota = await getCurrentQuota();
-
-    if (currentQuota.available === 0) {
-      return {
-        success: false,
-        message: `Daily email limit reached (${currentQuota.used}/${currentQuota.limit}). Please try again tomorrow.`,
-      };
-    }
 
     // Determine how many emails we can send
     const emailsToSendNow = Math.min(allEmailsToSend.length, currentQuota.available);
 
     // Reserve quota
-    const quotaReservation = await checkAndReserveEmailQuota(emailsToSendNow);
+    const quotaReservation =
+      emailsToSendNow > 0
+        ? await checkAndReserveEmailQuota(emailsToSendNow)
+        : { canSend: false, reserved: 0, message: undefined };
 
     if (!quotaReservation.canSend) {
+      // Nothing went out: the campaign never existed
+      await prisma.emailCampaign.delete({ where: { id: campaign.id } });
       return {
         success: false,
-        message: quotaReservation.message || "Unable to reserve email quota.",
+        message:
+          quotaReservation.message ||
+          `Daily email limit reached (${currentQuota.used}/${currentQuota.limit}). Please try again tomorrow.`,
       };
-    }
-
-    // Create campaign in database
-    let campaign;
-    try {
-      campaign = await prisma.emailCampaign.create({
-        data: {
-          name: subject,
-          subject: subject,
-          htmlContent: htmlContent,
-          totalEmails: allEmailsToSend.length,
-          emailsSent: 0,
-          status: "sending", // Lock the campaign
-          sentAt: new Date(),
-        },
-      });
-    } catch (error) {
-      // Release quota if campaign creation fails
-      await releaseEmailQuota(quotaReservation.reserved);
-      throw error;
     }
 
     // Send first batch
     const firstBatch = allEmailsToSend.slice(0, emailsToSendNow);
+    await logPending(campaign.id, firstBatch);
 
     let sendResult;
     try {
@@ -199,6 +201,7 @@ export const createAndSendBatchCampaign = async (
     } catch (error) {
       // Release quota and mark campaign as failed
       await releaseEmailQuota(quotaReservation.reserved);
+      await dropPending(campaign.id);
       await prisma.emailCampaign.update({
         where: { id: campaign.id },
         data: { status: "failed" },
@@ -211,6 +214,7 @@ export const createAndSendBatchCampaign = async (
     if (error && !data) {
       // Complete failure - release quota and mark as failed
       await releaseEmailQuota(quotaReservation.reserved);
+      await dropPending(campaign.id);
       await prisma.emailCampaign.update({
         where: { id: campaign.id },
         data: { status: "failed" },
@@ -231,6 +235,7 @@ export const createAndSendBatchCampaign = async (
     // If all failed, release quota
     if (successCount === 0) {
       await releaseEmailQuota(quotaReservation.reserved);
+      await dropPending(campaign.id);
       await prisma.emailCampaign.update({
         where: { id: campaign.id },
         data: { status: "failed" },
@@ -247,16 +252,7 @@ export const createAndSendBatchCampaign = async (
     }
 
     // Save individual email logs
-    await prisma.campaignEmailLog.createMany({
-      data: results.map((result) => ({
-        campaignId: campaign.id,
-        emailAddress: result.email.to,
-        contactName: result.email.contactName,
-        resendId: result.resendId,
-        status: result.success ? "sent" : "failed",
-        errorMessage: result.success ? null : "Failed to send",
-      })),
-    });
+    await saveResults(campaign.id, results);
 
     // Automatically delete failed emails from contacts
     if (failedCount > 0) {
@@ -334,15 +330,6 @@ export const continueBatchCampaign = async (
   }
 
   try {
-    // Check campaign lock
-    const lockCheck = await checkCampaignLock();
-    if (lockCheck.isLocked) {
-      return {
-        success: false,
-        message: lockCheck.message!,
-      };
-    }
-
     // Get campaign details
     const campaign = await prisma.emailCampaign.findUnique({
       where: { id: campaignId },
@@ -376,11 +363,25 @@ export const continueBatchCampaign = async (
       };
     }
 
-    // Get emails already sent for this campaign
+    // Only one request takes today's batch (double click, second tab)
+    if (!(await claimCampaignBatch(campaign.id))) {
+      return {
+        success: false,
+        message: "This campaign is already being sent or went out today.",
+        campaignId: campaign.id,
+        sentCount: campaign.emailsSent,
+        totalEmails: campaign.totalEmails,
+        status: campaign.status,
+      };
+    }
+    const previous = { status: campaign.status, lastBatchSentAt: campaign.lastBatchSentAt };
+
+    // Get emails already sent for this campaign ("pending": a batch whose
+    // request died after handing it to Resend; never send those twice)
     const sentEmailsLog = await prisma.campaignEmailLog.findMany({
       where: {
         campaignId: campaign.id,
-        status: "sent",
+        status: { in: ["sent", "pending"] },
       },
       select: {
         emailAddress: true,
@@ -447,6 +448,7 @@ export const continueBatchCampaign = async (
     const currentQuota = await getCurrentQuota();
 
     if (currentQuota.available === 0) {
+      await releaseCampaignBatch(campaign.id, previous);
       return {
         success: false,
         message: `Daily email limit reached (${currentQuota.used}/${currentQuota.limit}). Please try again tomorrow.`,
@@ -464,6 +466,7 @@ export const continueBatchCampaign = async (
     const quotaReservation = await checkAndReserveEmailQuota(emailsToSendNow);
 
     if (!quotaReservation.canSend) {
+      await releaseCampaignBatch(campaign.id, previous);
       return {
         success: false,
         message: quotaReservation.message || "Unable to reserve email quota.",
@@ -474,14 +477,9 @@ export const continueBatchCampaign = async (
       };
     }
 
-    // Mark campaign as sending (lock)
-    await prisma.emailCampaign.update({
-      where: { id: campaign.id },
-      data: { status: "sending" },
-    });
-
     // Send next batch
     const nextBatch = remainingEmails.slice(0, emailsToSendNow);
+    await logPending(campaign.id, nextBatch);
 
     let sendResult;
     try {
@@ -489,12 +487,10 @@ export const continueBatchCampaign = async (
         nextBatch.map(({ from, to, subject, html }) => ({ from, to, subject, html }))
       );
     } catch (error) {
-      // Release quota and restore status
+      // Release quota and give the batch back
       await releaseEmailQuota(quotaReservation.reserved);
-      await prisma.emailCampaign.update({
-        where: { id: campaign.id },
-        data: { status: "in_progress" },
-      });
+      await dropPending(campaign.id);
+      await releaseCampaignBatch(campaign.id, previous);
       throw error;
     }
 
@@ -502,10 +498,8 @@ export const continueBatchCampaign = async (
 
     if (error && !data) {
       await releaseEmailQuota(quotaReservation.reserved);
-      await prisma.emailCampaign.update({
-        where: { id: campaign.id },
-        data: { status: "in_progress" },
-      });
+      await dropPending(campaign.id);
+      await releaseCampaignBatch(campaign.id, previous);
       throw new Error(error.message);
     }
 
@@ -522,6 +516,8 @@ export const continueBatchCampaign = async (
     // If all failed, release quota
     if (successCount === 0) {
       await releaseEmailQuota(quotaReservation.reserved);
+      await dropPending(campaign.id);
+      await releaseCampaignBatch(campaign.id, previous);
       return {
         success: false,
         message: "No emails could be sent in this batch.",
@@ -538,16 +534,7 @@ export const continueBatchCampaign = async (
     }
 
     // Save individual email logs
-    await prisma.campaignEmailLog.createMany({
-      data: results.map((result) => ({
-        campaignId: campaign.id,
-        emailAddress: result.email.to,
-        contactName: result.email.contactName,
-        resendId: result.resendId,
-        status: result.success ? "sent" : "failed",
-        errorMessage: result.success ? null : "Failed to send",
-      })),
-    });
+    await saveResults(campaign.id, results);
 
     // Automatically delete failed emails from contacts
     if (failedCount > 0) {

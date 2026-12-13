@@ -55,6 +55,16 @@ afterEach(() => {
 });
 
 describe("createContactAction, visitor", () => {
+  it("does not fail when a simultaneous submission created the contact first", async () => {
+    arrange();
+    findFirst.mockResolvedValue(null);
+    create.mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
+
+    const result = await createContactAction(form, "token", 5000);
+
+    expect(result.success).toBe(true);
+  });
+
   it("stops a caller over the rate limit before saving anything", async () => {
     arrange({ limited: true });
 

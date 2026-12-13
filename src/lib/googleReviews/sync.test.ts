@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { tx, listGoogleReviews, revalidatePagesWithReviews } = vi.hoisted(() => ({
   tx: {
+    $executeRaw: vi.fn(),
     googleReview: { upsert: vi.fn(), deleteMany: vi.fn(async () => ({ count: 1 })) },
     googleReviewSummary: { upsert: vi.fn() },
   },
@@ -62,6 +63,7 @@ describe("syncGoogleReviews", () => {
       result: { totalReviewCount: 2, averageRating: 4.5, stored: 2, removed: 1 },
     });
     expect(tx.googleReview.upsert).toHaveBeenCalledTimes(2);
+    expect(tx.$executeRaw.mock.calls[0][1]).toBe("google-reviews-sync");
     const { id, ...data } = record("a");
     expect(tx.googleReview.upsert).toHaveBeenCalledWith({
       where: { id },

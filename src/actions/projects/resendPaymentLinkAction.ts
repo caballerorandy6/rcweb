@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/authGuard";
 import { sendProjectReadyEmail } from "@/lib/email/senders";
 import { getProjectCharges, isPaid } from "@/lib/project/charges";
 import { getPayUrl } from "@/lib/projectUrl";
+import { rateLimiters } from "@/lib/rateLimit";
 import type { ActionResultSimple } from "@/types/common";
 
 /**
@@ -33,6 +34,13 @@ export async function resendPaymentLinkAction(projectId: string): Promise<Action
       return { success: false, error: "This project is not waiting for its final payment" };
     }
 
+    // One resend per project per minute: a double click or a second tab
+    // must not send the customer the same email twice
+    const key = `payment-link:${project.id}`;
+    if (!(await rateLimiters.customerEmail.limit(key)).success) {
+      return { success: false, error: "The payment link was sent a moment ago" };
+    }
+
     const sent = await sendProjectReadyEmail(new Resend(process.env.RESEND_API_KEY!), {
       customerEmail: project.email,
       customerName: project.name,
@@ -43,6 +51,7 @@ export async function resendPaymentLinkAction(projectId: string): Promise<Action
       paymentUrl: getPayUrl(project.accessToken, project.locale),
     });
     if (!sent.success) {
+      await rateLimiters.customerEmail.reset(key);
       return { success: false, error: sent.error ?? "Email could not be sent" };
     }
 

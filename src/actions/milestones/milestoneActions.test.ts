@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { milestone, project, notifyMilestoneCompleted } = vi.hoisted(() => ({
+const { milestone, project, notifyMilestoneCompleted, customerEmail } = vi.hoisted(() => ({
   milestone: {
     create: vi.fn(),
     update: vi.fn(),
     updateMany: vi.fn(),
     findUnique: vi.fn(),
     delete: vi.fn(),
+    deleteMany: vi.fn(),
   },
   project: { findUnique: vi.fn() },
   notifyMilestoneCompleted: vi.fn(),
+  customerEmail: { limit: vi.fn(), reset: vi.fn() },
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: { milestone, project } }));
@@ -17,11 +19,13 @@ vi.mock("@/lib/authGuard", () => ({
   requireAdmin: vi.fn().mockResolvedValue({ authorized: true, userId: "admin" }),
 }));
 vi.mock("@/lib/milestone/notifyMilestoneCompleted", () => ({ notifyMilestoneCompleted }));
+vi.mock("@/lib/rateLimit", () => ({ rateLimiters: { customerEmail } }));
 
 import { createMilestoneAction } from "./createMilestoneAction";
 import { updateMilestoneAction } from "./updateMilestoneAction";
 import { completeMilestoneAction } from "./completeMilestoneAction";
 import { deleteMilestoneAction } from "./deleteMilestoneAction";
+import { notifyMilestoneAction } from "./notifyMilestoneAction";
 
 const PROJECT_ID = "3f0c1b9e-6a55-4d0e-9f43-2b6a0c1d7e11";
 const MILESTONE_ID = "8a1f6b2c-4d3e-4f5a-9b8c-7d6e5f4a3b2c";
@@ -130,6 +134,30 @@ describe("deleteMilestoneAction", () => {
   it("rejects an id that is not a uuid", async () => {
     const result = await deleteMilestoneAction("nope");
     expect(result).toEqual({ success: false, error: "Invalid milestone" });
-    expect(milestone.delete).not.toHaveBeenCalled();
+    expect(milestone.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("succeeds when the milestone is already gone (second click)", async () => {
+    milestone.deleteMany.mockResolvedValue({ count: 0 });
+    const result = await deleteMilestoneAction(MILESTONE_ID);
+    expect(result).toEqual({ success: true });
+  });
+});
+
+describe("notifyMilestoneAction", () => {
+  it("does not email twice within a minute", async () => {
+    customerEmail.limit.mockResolvedValue({ success: false });
+    const result = await notifyMilestoneAction(MILESTONE_ID);
+    expect(result.success).toBe(false);
+    expect(notifyMilestoneCompleted).not.toHaveBeenCalled();
+    expect(customerEmail.limit).toHaveBeenCalledWith(`milestone:${MILESTONE_ID}`);
+  });
+
+  it("frees the slot when the email could not be sent", async () => {
+    customerEmail.limit.mockResolvedValue({ success: true });
+    notifyMilestoneCompleted.mockResolvedValue({ success: false, error: "Resend down" });
+    const result = await notifyMilestoneAction(MILESTONE_ID);
+    expect(result).toEqual({ success: false, error: "Resend down" });
+    expect(customerEmail.reset).toHaveBeenCalledWith(`milestone:${MILESTONE_ID}`);
   });
 });
