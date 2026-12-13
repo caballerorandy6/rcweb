@@ -19,7 +19,8 @@ export async function deleteMilestoneAction(
   }
 
   try {
-    await prisma.milestone.delete({ where: { id } });
+    // deleteMany: a second click (or another tab) finding it already gone is fine
+    await prisma.milestone.deleteMany({ where: { id } });
     return { success: true };
   } catch (error) {
     console.error("Error deleting milestone:", error);

@@ -8,6 +8,7 @@ import {
   SEARCH_CONSOLE_ROW_LIMIT,
 } from "@/lib/searchConsole/config";
 import { parseDateString, resyncRange, toDateString } from "@/lib/searchConsole/dates";
+import { holdTransactionLock } from "@/lib/advisoryLock";
 
 export interface SearchConsoleSyncResult {
   startDate: string;
@@ -99,27 +100,34 @@ export async function syncSearchConsole(
     const queries = pickTopItems(byQuery, "QUERY", SEARCH_CONSOLE_ROW_LIMIT);
     const pages = pickTopItems(byPage, "PAGE", SEARCH_CONSOLE_ROW_LIMIT);
 
-    await prisma.$transaction([
-      ...daily.map((row) => {
-        const date = parseDateString(row.keys[0]);
-        const data = {
-          clicks: row.clicks,
-          impressions: row.impressions,
-          ctr: row.ctr,
-          position: row.position,
-        };
-        return prisma.searchConsoleDaily.upsert({
-          where: { date },
-          create: { date, ...data },
-          update: data,
+    await prisma.$transaction(
+      async (tx) => {
+        // El cron diario y el botón «Sync now» pueden coincidir: sin el
+        // candado, los dos borran el rango y el segundo choca al insertar.
+        await holdTransactionLock(tx, "search-console-sync");
+        for (const row of daily) {
+          const date = parseDateString(row.keys[0]);
+          const data = {
+            clicks: row.clicks,
+            impressions: row.impressions,
+            ctr: row.ctr,
+            position: row.position,
+          };
+          await tx.searchConsoleDaily.upsert({
+            where: { date },
+            create: { date, ...data },
+            update: data,
+          });
+        }
+        // Los top se reemplazan por rango: así desaparecen las keys que salieron del top.
+        await tx.searchConsoleTopItem.deleteMany({
+          where: { date: { gte: start, lte: end } },
         });
-      }),
-      // Los top se reemplazan por rango: así desaparecen las keys que salieron del top.
-      prisma.searchConsoleTopItem.deleteMany({
-        where: { date: { gte: start, lte: end } },
-      }),
-      prisma.searchConsoleTopItem.createMany({ data: [...queries, ...pages] }),
-    ]);
+        await tx.searchConsoleTopItem.createMany({ data: [...queries, ...pages] });
+      },
+      // El relleno inicial son 480 días: más que los 5 s por defecto
+      { timeout: 120_000, maxWait: 120_000 }
+    );
 
     return {
       ok: true,

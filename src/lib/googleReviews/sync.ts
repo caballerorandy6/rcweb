@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { listGoogleReviews } from "@/lib/googleReviews/api";
 import { revalidatePagesWithReviews } from "@/lib/googleReviews/revalidate";
 import { getGoogleReviewsConfig } from "@/lib/googleReviews/config";
+import { holdTransactionLock } from "@/lib/advisoryLock";
 
 export interface GoogleReviewsSyncResult {
   totalReviewCount: number;
@@ -35,6 +36,8 @@ export async function syncGoogleReviews(): Promise<GoogleReviewsSyncOutcome> {
     const ids = listing.reviews.map((review) => review.id);
 
     const { count: removed } = await prisma.$transaction(async (tx) => {
+      // The weekly cron and the dashboard button can overlap
+      await holdTransactionLock(tx, "google-reviews-sync");
       for (const { id, ...data } of listing.reviews) {
         // `hidden` no va en `update`: la decisión del admin sobrevive a cada sync.
         await tx.googleReview.upsert({ where: { id }, create: { id, ...data }, update: data });
@@ -49,7 +52,7 @@ export async function syncGoogleReviews(): Promise<GoogleReviewsSyncOutcome> {
         update: summary,
       });
       return tx.googleReview.deleteMany({ where: { id: { notIn: ids } } });
-    });
+    }, { timeout: 30_000 });
 
     // La home es estática: se regenera aquí, no solo cada 7 días por reloj.
     revalidatePagesWithReviews();

@@ -62,48 +62,37 @@ export async function checkAndReserveEmailQuota(
 
   const today = getTodayUTC();
 
-  // Use upsert with transaction to prevent race conditions
-  const result = await prisma.$transaction(async (tx) => {
-    // Get or create today's quota
-    const quota = await tx.dailyEmailQuota.upsert({
-      where: { date: today },
-      create: {
-        date: today,
-        emailsSent: 0,
-      },
-      update: {},
-    });
-
-    const available = DAILY_LIMIT - quota.emailsSent;
-
-    // Check if we have enough quota
-    if (available < emailCount) {
-      return {
-        canSend: false,
-        available: Math.max(0, available),
-        reserved: 0,
-        message: `Daily limit reached. Only ${Math.max(0, available)} of ${DAILY_LIMIT} emails available today. Resets at midnight UTC.`,
-      };
-    }
-
-    // Reserve the quota by incrementing
-    await tx.dailyEmailQuota.update({
-      where: { date: today },
-      data: {
-        emailsSent: {
-          increment: emailCount,
-        },
-      },
-    });
-
-    return {
-      canSend: true,
-      available: available - emailCount,
-      reserved: emailCount,
-    };
+  // Today's row may not exist yet: two first sends of the day must not both
+  // try to create it (that threw a unique violation)
+  await prisma.dailyEmailQuota.createMany({
+    data: [{ date: today, emailsSent: 0 }],
+    skipDuplicates: true,
   });
 
-  return result;
+  // Check and reserve in one statement: two reservations at the same instant
+  // cannot both take the last free emails
+  const { count } = await prisma.dailyEmailQuota.updateMany({
+    where: { date: today, emailsSent: { lte: DAILY_LIMIT - emailCount } },
+    data: { emailsSent: { increment: emailCount } },
+  });
+
+  if (count === 0) {
+    const quota = await prisma.dailyEmailQuota.findUnique({ where: { date: today } });
+    const available = Math.max(0, DAILY_LIMIT - (quota?.emailsSent ?? 0));
+    return {
+      canSend: false,
+      available,
+      reserved: 0,
+      message: `Daily limit reached. Only ${available} of ${DAILY_LIMIT} emails available today. Resets at midnight UTC.`,
+    };
+  }
+
+  const quota = await prisma.dailyEmailQuota.findUnique({ where: { date: today } });
+  return {
+    canSend: true,
+    available: Math.max(0, DAILY_LIMIT - (quota?.emailsSent ?? emailCount)),
+    reserved: emailCount,
+  };
 }
 
 /**

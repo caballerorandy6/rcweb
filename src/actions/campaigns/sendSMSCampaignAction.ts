@@ -6,6 +6,7 @@ import { deleteFailedPhonesAction } from "@/actions/contacts/deleteFailedPhonesA
 import { requireAdmin } from "@/lib/authGuard";
 import { isBadRecipientError } from "@/lib/sms/twilioErrors";
 import { z } from "zod";
+import { claimSmsCampaign, TEST_CAMPAIGN_PREFIX } from "@/lib/sms/campaignLock";
 
 // Three SMS segments, the same cap as the textarea
 const SmsMessageSchema = z
@@ -148,7 +149,7 @@ export const sendSmsCampaignAction = async (
     // 3. Crear registro de campaña (solo cuando de verdad se va a enviar)
     const smsCampaign = await prisma.smsCampaign.create({
       data: {
-        name: `SMS Campaign - ${new Date().toLocaleDateString()}`,
+        name: `${TEST_CAMPAIGN_PREFIX} - ${new Date().toLocaleDateString("en-US")}`,
         sentAt: new Date(),
         smsSent: 0,
       },
@@ -236,14 +237,12 @@ export const sendSmsCampaignAction = async (
       };
     }
 
-    // 5. Crear registro de campaña y envío masivo con manejo de errores individual
-    const smsCampaign = await prisma.smsCampaign.create({
-      data: {
-        name: `SMS Campaign - ${new Date().toLocaleDateString()}`,
-        sentAt: new Date(),
-        smsSent: 0,
-      },
-    });
+    // 5. Crear registro de campaña (solo una petición a la vez) y envío masivo
+    const claim = await claimSmsCampaign();
+    if (!claim.ok) {
+      return { success: false, message: claim.message };
+    }
+    const smsCampaign = claim.campaign;
 
     let successCount = 0;
     let failedCount = 0;

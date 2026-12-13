@@ -11,7 +11,16 @@ const { db, captureException } = vi.hoisted(() => ({
   captureException: vi.fn(),
 }));
 
-vi.mock("@/lib/prisma", () => ({ prisma: { rateLimitHit: db } }));
+const executeRaw = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/prisma", () => {
+  const tx = { rateLimitHit: db, $executeRaw: executeRaw };
+  return {
+    prisma: {
+      rateLimitHit: db,
+      $transaction: (fn: (t: typeof tx) => unknown) => fn(tx),
+    },
+  };
+});
 vi.mock("@sentry/nextjs", () => ({ captureException }));
 
 import { createLimiter } from "./rateLimit";
@@ -43,6 +52,17 @@ describe("createLimiter", () => {
     expect(result.success).toBe(false);
     expect(result.reset).toBe(61_000);
     expect(db.create).not.toHaveBeenCalled();
+  });
+
+  it("counts and records under an advisory lock on the key", async () => {
+    db.count.mockResolvedValue(0);
+
+    await limiter.limit("k");
+
+    const [strings, key] = executeRaw.mock.calls[0];
+    expect(strings.join("?")).toContain("pg_advisory_xact_lock");
+    expect(key).toBe("test:k");
+    expect(executeRaw.mock.invocationCallOrder[0]).toBeLessThan(db.count.mock.invocationCallOrder[0]);
   });
 
   it("only looks at hits inside the window", async () => {
