@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { contact, smsCampaign, createMessage, deleteFailedPhonesAction } = vi.hoisted(() => ({
+const { contact, smsCampaign, createMessage, deleteFailedPhonesAction, claimSmsCampaign } = vi.hoisted(() => ({
+  claimSmsCampaign: vi.fn(),
   contact: { findMany: vi.fn() },
   smsCampaign: { create: vi.fn(), update: vi.fn() },
   createMessage: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock("@/lib/authGuard", () => ({
 }));
 vi.mock("twilio", () => ({ default: () => ({ messages: { create: createMessage } }) }));
 vi.mock("@/actions/contacts/deleteFailedPhonesAction", () => ({ deleteFailedPhonesAction }));
+vi.mock("@/lib/sms/campaignLock", () => ({ claimSmsCampaign, TEST_CAMPAIGN_PREFIX: "SMS Test" }));
 
 import { sendSmsCampaignAction } from "./sendSMSCampaignAction";
 
@@ -23,9 +25,17 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-12-14T17:00:00Z"));
   contact.findMany.mockResolvedValue([{ name: "Ana", phones: [{ phone: "+13465550100" }] }]);
   smsCampaign.create.mockResolvedValue({ id: "camp" });
+  claimSmsCampaign.mockResolvedValue({ ok: true, campaign: { id: "camp" } });
 });
 
 describe("sendSmsCampaignAction", () => {
+  it("sends nothing when another campaign went out a few minutes ago", async () => {
+    claimSmsCampaign.mockResolvedValue({ ok: false, message: "An SMS campaign was sent less than 10 minutes ago." });
+    const result = await sendSmsCampaignAction("Hello", false);
+    expect(result).toEqual({ success: false, message: "An SMS campaign was sent less than 10 minutes ago." });
+    expect(createMessage).not.toHaveBeenCalled();
+  });
+
   it.each([["an empty message", "   "], ["a message over 480 characters", "x".repeat(481)]])(
     "rejects %s before reading contacts",
     async (_label, message) => {

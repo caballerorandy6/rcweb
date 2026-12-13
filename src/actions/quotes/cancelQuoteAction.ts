@@ -30,9 +30,17 @@ export async function cancelQuoteAction(
       return { success: false, error: `A ${current.status} quote cannot be cancelled` };
     }
 
-    const quote = await prisma.quote.update({
-      where: { id: quoteId },
+    // Conditional on the quote still being open and without a project: a
+    // "Deposit received" or a paid Checkout landing at the same moment wins
+    const { count } = await prisma.quote.updateMany({
+      where: { id: quoteId, status: { in: ["draft", "sent"] }, projectId: null },
       data: { status: "cancelled" },
+    });
+    if (count === 0) {
+      return { success: false, error: "This quote changed meanwhile (it may have just been paid); reload the page" };
+    }
+    const quote = await prisma.quote.findUniqueOrThrow({
+      where: { id: quoteId },
       include: { project: { select: { projectCode: true } } },
     });
 

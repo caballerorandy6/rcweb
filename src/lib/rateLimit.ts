@@ -29,8 +29,8 @@ const RETENTION_MS = 24 * 60 * 60 * 1000;
 export function createLimiter({ prefix, limit, windowMs }: LimiterOptions) {
   const fullKey = (key: string) => `${prefix}:${key}`;
 
-  async function countRecent(key: string, now: number) {
-    return prisma.rateLimitHit.count({
+  async function countRecent(key: string, now: number, db: Pick<typeof prisma, "rateLimitHit"> = prisma) {
+    return db.rateLimitHit.count({
       where: { key: fullKey(key), createdAt: { gt: new Date(now - windowMs) } },
     });
   }
@@ -53,11 +53,19 @@ export function createLimiter({ prefix, limit, windowMs }: LimiterOptions) {
     async limit(key: string): Promise<RateLimitResult> {
       const now = Date.now();
       try {
-        const count = await countRecent(key, now);
+        // Count and record under a lock on the key: two requests at the same
+        // instant must not both see "one left" and both get through
+        const count = await prisma.$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${fullKey(key)}))`;
+          const recent = await countRecent(key, now, tx);
+          if (recent < limit) {
+            await tx.rateLimitHit.create({ data: { key: fullKey(key) } });
+          }
+          return recent;
+        });
         if (count >= limit) {
           return { success: false, limit, remaining: 0, reset: await resetAt(key, now) };
         }
-        await prisma.rateLimitHit.create({ data: { key: fullKey(key) } });
         if (Math.random() < 0.01) {
           await prisma.rateLimitHit.deleteMany({
             where: { createdAt: { lt: new Date(now - RETENTION_MS) } },
@@ -127,6 +135,10 @@ export const rateLimiters = {
 
   // Portal link emails: 3 per subscriber every 15 minutes, whoever asks
   portalLink: createLimiter({ prefix: "portal-link", limit: 3, windowMs: 15 * MINUTE }),
+
+  // An email the admin sends a customer by hand (milestone notice, payment
+  // link): a double click or a second tab must not send it twice
+  customerEmail: createLimiter({ prefix: "customer-email", limit: 1, windowMs: MINUTE }),
 
   // Login: 5 failed attempts per account lock it for 15 minutes
   login: createLimiter({ prefix: "login", limit: 5, windowMs: 15 * MINUTE }),
