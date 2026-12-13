@@ -75,6 +75,8 @@ export default async function RootLayout({
               function gtag(){dataLayer.push(arguments);}
               try {
                 if (localStorage.getItem('analytics-opt-out') === '1') {
+                  // Denied consent alone still sends cookieless page views
+                  window['ga-disable-${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}'] = true;
                   gtag('consent', 'default', {
                     'ad_storage': 'denied',
                     'ad_user_data': 'denied',

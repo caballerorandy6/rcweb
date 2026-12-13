@@ -108,12 +108,12 @@ export default function QuoteAcceptForm({
         <span className="text-gray-300 text-sm">
           {t.rich("agree", {
             terms: (chunks) => (
-              <Link href="/terms-of-service" target="_blank" className="text-gold hover:underline">
+              <Link href="/terms-of-service" target="_blank" className="text-gold underline hover:text-gold/80">
                 {chunks}
               </Link>
             ),
             refund: (chunks) => (
-              <Link href="/refund-policy" target="_blank" className="text-gold hover:underline">
+              <Link href="/refund-policy" target="_blank" className="text-gold underline hover:text-gold/80">
                 {chunks}
               </Link>
             ),
@@ -131,7 +131,7 @@ export default function QuoteAcceptForm({
               ? t("processing")
               : t("accept", { amount: formatCurrency(depositAmount) })}
           </Button>
-          <p id={hintId} className="text-gray-500 text-xs font-inter">
+          <p id={hintId} className="text-gray-400 text-xs font-inter">
             {t("secure")}
           </p>
         </div>
@@ -197,7 +197,7 @@ export default function QuoteAcceptForm({
                 </button>
               </div>
               {!accepted ? (
-                <p className="text-gray-500 text-xs mt-2">{t("zelleHint")}</p>
+                <p className="text-gray-400 text-xs mt-2">{t("zelleHint")}</p>
               ) : null}
             </form>
           ) : (
@@ -210,7 +210,7 @@ export default function QuoteAcceptForm({
               >
                 {t("zelleAsk")}
               </button>
-              <p className="text-gray-500 text-xs font-inter mt-1">
+              <p className="text-gray-400 text-xs font-inter mt-1">
                 {t("zelleHint")}
               </p>
             </>

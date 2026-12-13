@@ -158,9 +158,9 @@ export default function ManageSubscription({ error }: ManageSubscriptionProps) {
 
             {/* Help Text */}
             <div className="relative pt-6 border-t border-gray-700/50">
-              <h3 className="text-sm font-medium font-inter text-gray-300 mb-3">
+              <h2 className="text-sm font-medium font-inter text-gray-300 mb-3">
                 {t("helpTitle")}
-              </h3>
+              </h2>
               <ul className="space-y-2 text-sm text-gray-400 font-inter">
                 {(t.raw("help") as string[]).map((item) => (
                   <li key={item} className="flex items-start gap-2">

@@ -29,7 +29,7 @@ export default async function BackofficeLayout({
   const messages = await getMessages();
 
   return (
-    <html lang="en" className={fontVariables} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={fontVariables} suppressHydrationWarning>
       <body className="antialiased text-pretty bg-gray-950">
         <Toaster position="top-center" richColors closeButton />
         <NextIntlClientProvider messages={pickClientMessages(messages)}>

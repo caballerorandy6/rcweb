@@ -51,3 +51,52 @@ test("an unknown page is a 404 titled in the page language", async ({ page }) =>
   expect(spanish?.status()).toBe(404);
   await expect(page).toHaveTitle(/Página no encontrada/);
 });
+
+// [page, same page in the other language, code shown in the switch]
+const languagePairs = [
+  ["/", "/es", "ES"],
+  ["/es/sobre-mi", "/about", "EN"],
+  ["/es/servicios/diseno-web-houston", "/services/web-design-houston", "EN"],
+  ["/blog/how-much-does-a-website-cost-houston-2026", "/es/blog/how-much-does-a-website-cost-houston-2026", "ES"],
+] as const;
+
+for (const [path, other, code] of languagePairs) {
+  test(`the language switch on ${path} links straight to ${other}`, async ({ page }) => {
+    await page.goto(`${path}?utm_source=qa`);
+    const link = page.getByRole("banner").getByRole("link", { name: new RegExp(`^${code}, `) }).first();
+    await expect(link).toHaveAttribute("href", `${other}?utm_source=qa`);
+
+    const response = await page.request.get(other, { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+  });
+}
+
+test("a post's share image is served without a redirect", async ({ page }) => {
+  await page.goto("/blog/how-much-does-a-website-cost-houston-2026");
+  const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
+
+  const response = await page.request.get(image.pathname + image.search, { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("image/");
+});
+
+test("a Spanish case study links to the Spanish service page", async ({ page }) => {
+  await page.goto("/es/casos-de-exito/clinica-gessner");
+  await expect(page.locator('main a[href="/es/servicios/diseno-web-houston"]').first()).toBeVisible();
+});
+
+test("turning measurement off switches Google Analytics off on every page", async ({ page }) => {
+  const gaDisabled = () =>
+    page.evaluate(() =>
+      Object.keys(window).some((key) => key.startsWith("ga-disable-") && Reflect.get(window, key) === true)
+    );
+
+  await page.goto("/privacy-policy");
+  expect(await gaDisabled()).toBe(false);
+  await page.getByRole("checkbox", { name: /Google Analytics/ }).uncheck();
+  expect(await gaDisabled()).toBe(true);
+
+  // Read from storage before gtag.js loads
+  await page.goto("/services");
+  expect(await gaDisabled()).toBe(true);
+});

@@ -91,7 +91,9 @@ test.describe("admin invoices", () => {
   test("shows the invoices with the dashboard's revenue", async ({ page }) => {
     await signIn(page);
 
-    // Revenue (Month) card: "Total: $X" is the figure the invoices page must repeat
+    // Revenue (Month) card: "Total: $X" is the figure the invoices page must
+    // repeat. The dashboard shows whole dollars, the invoices page cents.
+    const dollars = (text: string | undefined) => Math.round(Number(text?.replace(/[$,]/g, "")));
     const revenueCard = page.getByText("Revenue (Month)").locator("..");
     await expect(revenueCard).toBeVisible();
     const total = (await revenueCard.textContent())?.match(/Total: (\$[\d,]+)/)?.[1];
@@ -101,7 +103,8 @@ test.describe("admin invoices", () => {
     await expect(page.getByText("Total invoices")).toBeVisible();
     await expect(page.getByText("Total revenue")).toBeVisible();
     if (total) {
-      await expect(page.getByText("Total revenue").locator("..")).toContainText(total);
+      const card = await page.getByText("Total revenue").locator("..").textContent();
+      expect(dollars(card?.match(/\$[\d,]+(\.\d+)?/)?.[0])).toBe(dollars(total));
     }
   });
 });

@@ -138,6 +138,8 @@ export default async function CaseStudyTemplate({ data }: { data: CaseStudyData 
                   src={data.image}
                   alt={data.imageAlt}
                   fill
+                  // Half of the max-w-7xl grid from lg up, full width below
+                  sizes="(max-width: 1024px) 100vw, 600px"
                   className="object-cover"
                   priority
                 />

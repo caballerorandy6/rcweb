@@ -6,7 +6,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ErrorMessage } from "@hookform/error-message";
 import { buildEmailSchema, type BlogSubscriptionData } from "@/lib/zod";
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { EnvelopeIcon } from "@heroicons/react/24/outline";
@@ -17,6 +17,8 @@ import { trackSubmitLeadForm } from "@/lib/analytics";
 
 const BlogSubscriptionForm = () => {
   const t = useTranslations("BlogSubscribe");
+  // The form appears twice in a post: ids must not repeat
+  const emailId = useId();
   const schema = useMemo(() => buildEmailSchema(t("invalidEmail")), [t]);
   const {
     register,
@@ -54,7 +56,7 @@ const BlogSubscriptionForm = () => {
   };
 
   return (
-    <div id="newsletter" className="w-full max-w-md mx-auto">
+    <div className="w-full max-w-md mx-auto">
       <div className="bg-gray-900/80 border border-gray-700/50 rounded-2xl p-6">
         <div className="flex items-center gap-2 mb-4">
           <EnvelopeIcon className="w-6 h-6 text-gold" />
@@ -68,19 +70,19 @@ const BlogSubscriptionForm = () => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* Email Field */}
           <div>
-            <label htmlFor="blog-email" className="sr-only">
+            <label htmlFor={emailId} className="sr-only">
               {t("email")}
             </label>
             <input
               {...register("email")}
-              id="blog-email"
+              id={emailId}
               type="email"
               autoComplete="email"
               inputMode="email"
               spellCheck={false}
               aria-required="true"
               aria-invalid={errors.email ? true : undefined}
-              aria-describedby={errors.email ? "blog-email-error" : undefined}
+              aria-describedby={errors.email ? `${emailId}-error` : undefined}
               placeholder={t("placeholder")}
               className="w-full p-3 bg-gray-800/80 text-white rounded-xl border border-gray-700/60 focus:outline-hidden focus:border-gold focus:ring-2 focus:ring-gold/20 transition duration-300 font-inter placeholder-gray-400"
             />
@@ -88,7 +90,7 @@ const BlogSubscriptionForm = () => {
               errors={errors}
               name="email"
               render={({ message }) => (
-                <p id="blog-email-error" role="alert" className="text-red-400 text-sm mt-2 font-inter">
+                <p id={`${emailId}-error`} role="alert" className="text-red-400 text-sm mt-2 font-inter">
                   {message}
                 </p>
               )}

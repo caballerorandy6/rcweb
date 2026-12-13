@@ -10,8 +10,6 @@ tags: ["Gestión de flotas", "Desarrollo full stack", "Next.js", "Node.js", "Cas
 
 Hace poco construí un sistema completo de gestión de vehículos para una plataforma de renta de limusinas y quería compartir por qué estas funciones importan para el éxito de un negocio.
 
-**Demo en vivo:** [https://limo-rental-frontend.vercel.app/](https://limo-rental-frontend.vercel.app/)
-
 ---
 
 ## El reto

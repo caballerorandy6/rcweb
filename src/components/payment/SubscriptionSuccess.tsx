@@ -81,9 +81,9 @@ export default function SubscriptionSuccess({
           <div className="text-red-500 mb-4">
             <ExclamationTriangleIcon className="w-16 h-16 mx-auto" />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-2">
+          <h1 className="text-2xl font-bold text-white mb-2">
             {t("subscription.errorTitle")}
-          </h2>
+          </h1>
           <p className="text-gray-300 mb-6">{error}</p>
           <p className="text-sm text-gray-400 mb-6">{t("subscription.errorText")}</p>
           <Button href={`mailto:${COMPANY.contactEmail}`}>{t("support")}</Button>
@@ -170,7 +170,7 @@ export default function SubscriptionSuccess({
 
           {/* What's Included */}
           <div className="bg-blue-900/20 rounded-lg p-4 mb-8 border border-blue-500/30 font-inter">
-            <h3 className="text-blue-400 font-semibold mb-3">{t("subscription.includedTitle")}</h3>
+            <h2 className="text-blue-400 font-semibold mb-3">{t("subscription.includedTitle")}</h2>
             <ul className="text-sm text-gray-300 space-y-2">
               {features.map((item) => (
                 <li key={item} className="flex items-center gap-2">
