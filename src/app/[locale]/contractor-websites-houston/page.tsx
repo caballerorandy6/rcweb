@@ -313,7 +313,7 @@ export default async function ContractorWebsitesPage({ params }: Props) {
               </div>
               <p className="mt-6 text-sm text-gray-400 font-inter">
                 {common("orCall")}{" "}
-                <a href={COMPANY.phoneHref} className="text-gold hover:underline">
+                <a href={COMPANY.phoneHref} className="text-gold underline hover:text-gold/80">
                   {COMPANY.phoneDisplay}
                 </a>
               </p>

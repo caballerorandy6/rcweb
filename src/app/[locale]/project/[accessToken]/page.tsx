@@ -69,7 +69,7 @@ export default async function ProjectPage({ params }: Props) {
                 <CodeBracketIcon className="w-5 h-5 text-gold" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-inter">{t("code")}</p>
+                <p className="text-xs text-gray-400 font-inter">{t("code")}</p>
                 <p className="font-mono text-gold font-semibold">
                   {project.projectCode}
                 </p>
@@ -82,7 +82,7 @@ export default async function ProjectPage({ params }: Props) {
                 <UserIcon className="w-5 h-5 text-blue-400" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-inter">{t("client")}</p>
+                <p className="text-xs text-gray-400 font-inter">{t("client")}</p>
                 <p className="text-white font-inter">{project.name}</p>
               </div>
             </div>
@@ -93,7 +93,7 @@ export default async function ProjectPage({ params }: Props) {
                 <DocumentTextIcon className="w-5 h-5 text-purple-400" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-inter">{t("plan")}</p>
+                <p className="text-xs text-gray-400 font-inter">{t("plan")}</p>
                 <p className="text-white font-inter">{project.planName}</p>
               </div>
             </div>
@@ -137,9 +137,9 @@ export default async function ProjectPage({ params }: Props) {
 
         {/* Footer */}
         <div className="text-center mt-8">
-          <p className="text-gray-500 text-sm font-inter mx-auto">
+          <p className="text-gray-400 text-sm font-inter mx-auto">
             {t("questions")}{" "}
-            <a href={`mailto:${COMPANY.contactEmail}`} className="text-gold hover:underline">
+            <a href={`mailto:${COMPANY.contactEmail}`} className="text-gold underline hover:text-gold/80">
               {t("contact")}
             </a>
           </p>

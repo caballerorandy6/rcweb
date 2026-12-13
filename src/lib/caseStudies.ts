@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { Href } from "@/i18n/navigation";
 import type { AppPathname, Locale } from "@/i18n/routing";
+import { translateServiceSlug } from "@/i18n/serviceSlugs";
 import type en from "@/messages/en.json";
 import type { CaseStudyData } from "@/components/sections/CaseStudyTemplate";
 import { AL_BARRIL_URL } from "@/lib/data";
@@ -23,11 +24,18 @@ type CaseStudyShape = {
   challengeIcons: string[];
   resultIcons: string[];
   testimonialAuthor?: string;
-  ctaHrefs: Href[];
+  /** A function when the destination's slug changes with the language */
+  ctaHrefs: (Href | ((locale: Locale) => Href))[];
 };
 
-const webDesignService: Href = { pathname: "/services/[slug]", params: { slug: "web-design-houston" } };
-const storeService: Href = { pathname: "/services/[slug]", params: { slug: "ecommerce-houston" } };
+const service =
+  (slug: string) =>
+  (locale: Locale): Href => ({
+    pathname: "/services/[slug]",
+    params: { slug: translateServiceSlug(slug, locale) },
+  });
+const webDesignService = service("web-design-houston");
+const storeService = service("ecommerce-houston");
 
 export const caseStudyShapes: Record<CaseStudyKey, CaseStudyShape> = {
   alBarril: {
@@ -156,7 +164,10 @@ export async function getCaseStudy(key: CaseStudyKey, locale: Locale) {
     ctaTitle: copy.ctaTitle,
     ctaTitleHighlight: copy.ctaTitleHighlight,
     ctaDescription: copy.ctaDescription,
-    ctaLinks: copy.ctaLinks.map((label, i) => ({ label, href: shape.ctaHrefs[i], primary: i === 0 })),
+    ctaLinks: copy.ctaLinks.map((label, i) => {
+      const href = shape.ctaHrefs[i];
+      return { label, href: typeof href === "function" ? href(locale) : href, primary: i === 0 };
+    }),
   };
 
   return {

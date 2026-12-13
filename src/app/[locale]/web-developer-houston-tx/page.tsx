@@ -6,7 +6,8 @@ import { genPageMetadata } from "@/utils/genPageMetadata";
 import { JsonLdForBreadcrumb } from "@/components/seo/JsonLdForBreadcrumb";
 import { JsonLdForLocalBusiness } from "@/components/seo/JsonLdForLocalBusiness";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import type { Locale } from "@/i18n/routing";
+import { localizePathname } from "@/i18n/paths";
+import type { AppPathname, Locale } from "@/i18n/routing";
 import { localizedBreadcrumbs } from "@/lib/seo/breadcrumbs";
 import BackLink from "@/components/ui/BackLink";
 import { Link } from "@/i18n/navigation";
@@ -71,10 +72,10 @@ const serviceIcons = [
 ];
 
 // Names and links of the featured Houston clients; result and industry come from the dictionaries
-const caseStudyLinks = [
+const caseStudyLinks: { name: string; url: `https://${string}` | { internal: AppPathname } }[] = [
   { name: "Clínica Hispana Nueva Salud Gessner", url: "https://www.clinicagessner.com/" },
   { name: "Clínica Hispana Airline", url: "https://www.clinicahispanaairline.com/" },
-  { name: "GSM A/C & General Contractor", url: "/case-study/gsmactx" },
+  { name: "GSM A/C & General Contractor", url: { internal: "/case-study/gsmactx" } },
   { name: "Leo's Home Experts", url: "https://www.ac-remodelingservice.com/" },
   { name: "Dulce Antojo Snack Carts", url: "https://dulce-antojo-snack-carts.vercel.app/" },
 ];
@@ -190,9 +191,9 @@ export default async function WebDeveloperHoustonPage({ params }: Props) {
               {caseStudies.map((study) => (
                 <a
                   key={study.name}
-                  href={study.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...(typeof study.url === "string"
+                    ? { href: study.url, target: "_blank", rel: "noopener noreferrer" }
+                    : { href: localizePathname(study.url.internal, locale) })}
                   className="group rounded-2xl border border-gold/20 bg-gray-900/50 p-6 lg:p-8 shadow-lg shadow-black/20 transition duration-200 hover:border-gold/50 hover:bg-gold/5"
                 >
                   <span className="text-sm font-medium text-gold/70 font-inter">
@@ -274,9 +275,9 @@ export default async function WebDeveloperHoustonPage({ params }: Props) {
                   {t("scheduleCta")}
                 </Button>
               </div>
-              <p className="mt-6 text-sm text-gray-500 font-inter">
+              <p className="mt-6 text-sm text-gray-400 font-inter">
                 {common("orCall")}{" "}
-                <a href={COMPANY.phoneHref} className="text-gold hover:underline">
+                <a href={COMPANY.phoneHref} className="text-gold underline hover:text-gold/80">
                   {COMPANY.phoneDisplay}
                 </a>
               </p>

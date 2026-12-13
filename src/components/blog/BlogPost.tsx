@@ -204,8 +204,9 @@ export default async function BlogPost({ post }: BlogPostProps) {
                         {children}
                       </code>
                     ),
+                    // Focusable so the keyboard can scroll long lines
                     pre: ({ children }) => (
-                      <pre className="bg-gray-800 p-4 rounded-lg overflow-x-auto mb-4 border border-gray-700">
+                      <pre tabIndex={0} className="bg-gray-800 p-4 rounded-lg overflow-x-auto mb-4 border border-gray-700">
                         {children}
                       </pre>
                     ),
@@ -221,7 +222,7 @@ export default async function BlogPost({ post }: BlogPostProps) {
                     ),
                     hr: () => <hr className="border-gray-700 my-8" />,
                     table: ({ children }) => (
-                      <div className="overflow-x-auto my-6">
+                      <div tabIndex={0} className="overflow-x-auto my-6">
                         <table className="min-w-full border border-gray-700 rounded-lg overflow-hidden">
                           {children}
                         </table>

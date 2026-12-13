@@ -125,7 +125,7 @@ export default async function ThankYouPage({ params }: PageProps<"/[locale]/than
 
         {/* Trust Indicators */}
         <div className="mt-6 sm:mt-8 text-center px-4">
-          <p className="text-gray-500 text-xs sm:text-sm font-inter">
+          <p className="text-gray-400 text-xs sm:text-sm font-inter">
             {t("secure")}
           </p>
         </div>

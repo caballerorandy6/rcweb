@@ -81,9 +81,9 @@ export default function PaymentSuccess({
           <div className="text-gold mb-4">
             <ArrowPathIcon className="w-16 h-16 mx-auto animate-spin [animation-duration:3s]" />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-2">
+          <h1 className="text-2xl font-bold text-white mb-2">
             {t("processing.title")}
-          </h2>
+          </h1>
           <p className="text-gray-300 mb-6 font-inter">{t("processing.text")}</p>
           {projectCode && (
             <p className="text-sm text-gray-400 mb-6 font-inter">
@@ -102,7 +102,7 @@ export default function PaymentSuccess({
               {t("support")}
             </Button>
           </div>
-          <p className="text-xs text-gray-500 mt-6 font-inter">{t("processing.invoice")}</p>
+          <p className="text-xs text-gray-400 mt-6 font-inter">{t("processing.invoice")}</p>
         </div>
       </div>
     );
@@ -117,9 +117,9 @@ export default function PaymentSuccess({
           <div className="text-red-500 mb-4">
             <ExclamationTriangleIcon className="w-16 h-16 mx-auto" />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-2">
+          <h1 className="text-2xl font-bold text-white mb-2">
             {t("error.title")}
-          </h2>
+          </h1>
           <p className="text-gray-300 mb-6">{error}</p>
           <p className="text-sm text-gray-400 mb-6">{t("error.text")}</p>
           <Button href={`mailto:${COMPANY.contactEmail}`}>{t("support")}</Button>
@@ -205,7 +205,7 @@ export default function PaymentSuccess({
 
           {/* Next Steps */}
           <div className="bg-blue-900/20 rounded-lg p-4 mb-8 border border-blue-500/30 font-inter">
-            <h3 className="text-blue-400 font-semibold mb-2">{t("next.title")}</h3>
+            <h2 className="text-blue-400 font-semibold mb-2">{t("next.title")}</h2>
             <ul className="text-sm text-gray-300 space-y-1">
               {(t.raw("next.items") as string[]).map((item) => (
                 <li key={item}>• {item}</li>

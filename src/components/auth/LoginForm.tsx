@@ -224,11 +224,11 @@ export default function LoginForm({
             {footerText && (
               <div className="text-center">
                 {typeof footerText === "string" ? (
-                  <p className="text-gray-500 text-xs font-inter">
+                  <p className="text-gray-400 text-xs font-inter">
                     {footerText}
                   </p>
                 ) : (
-                  <div className="text-gray-500 text-xs font-inter">
+                  <div className="text-gray-400 text-xs font-inter">
                     {footerText}
                   </div>
                 )}

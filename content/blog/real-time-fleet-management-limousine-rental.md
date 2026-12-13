@@ -12,8 +12,6 @@ tags: ["Fleet Management", "Full Stack Development", "Next.js", "Node.js", "Case
 
 I recently built a full vehicle management system for a limousine rental platform and wanted to share why these features matter for business success.
 
-**Live Demo:** [https://limo-rental-frontend.vercel.app/](https://limo-rental-frontend.vercel.app/)
-
 ---
 
 ## The Challenge

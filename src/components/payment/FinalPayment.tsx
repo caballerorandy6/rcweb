@@ -114,7 +114,7 @@ export default function FinalPayment({ notice }: FinalPaymentProps) {
                   placeholder="ABC123"
                   maxLength={6}
                 />
-                <p className="text-xs text-gray-500 mt-1">{t("codeHint")}</p>
+                <p className="text-xs text-gray-400 mt-1">{t("codeHint")}</p>
               </div>
             </div>
 
