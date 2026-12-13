@@ -4,6 +4,15 @@ import { prisma } from "@/lib/prisma";
 import twilio from "twilio";
 import { deleteFailedPhonesAction } from "@/actions/contacts/deleteFailedPhonesAction";
 import { requireAdmin } from "@/lib/authGuard";
+import { isBadRecipientError } from "@/lib/sms/twilioErrors";
+import { z } from "zod";
+
+// Three SMS segments, the same cap as the textarea
+const SmsMessageSchema = z
+  .string()
+  .trim()
+  .min(1, "Please enter a message")
+  .max(480, "The message is longer than 3 SMS segments (480 characters)");
 
 // Inicializar cliente Twilio
 const twilioClient = twilio(
@@ -58,8 +67,7 @@ function isWithinAllowedHours(): { allowed: boolean; message?: string } {
 
 export const sendSmsCampaignAction = async (
   messageContent: string,
-  testMode = false,
-  skipTimeValidation = false // For admin override or scheduled campaigns
+  testMode = false
 ): Promise<SmsActionResponse> => {
   try {
     const authCheck = await requireAdmin();
@@ -67,8 +75,15 @@ export const sendSmsCampaignAction = async (
       return { success: false, message: authCheck.error };
     }
 
-    // 1. Check if within allowed hours (skip for test mode or if explicitly allowed)
-    if (!testMode && !skipTimeValidation) {
+    const parsedMessage = SmsMessageSchema.safeParse(messageContent);
+    if (!parsedMessage.success) {
+      return { success: false, message: parsedMessage.error.issues[0].message };
+    }
+    messageContent = parsedMessage.data;
+
+    // 1. Only between 9 AM and 8 PM in Houston (the test send goes to our own numbers).
+    // There is no override: a request cannot ask the server to skip it
+    if (!testMode) {
       const timeCheck = isWithinAllowedHours();
       if (!timeCheck.allowed) {
         return {
@@ -116,15 +131,6 @@ export const sendSmsCampaignAction = async (
       return { success: false, message: "No valid phone numbers to send." };
     }
 
-    // 3. Crear registro de campaña
-    const smsCampaign = await prisma.smsCampaign.create({
-      data: {
-        name: `SMS Campaign - ${new Date().toLocaleDateString()}`,
-        sentAt: new Date(),
-        smsSent: 0,
-      },
-    });
-
     // 4. Modo de prueba - enviar a los números de SMS_TEST_NUMBERS (E.164, separados por comas)
     if (testMode) {
       const TEST_NUMBERS = (process.env.SMS_TEST_NUMBERS ?? "")
@@ -138,6 +144,15 @@ export const sendSmsCampaignAction = async (
           message: "SMS_TEST_NUMBERS is not configured; add at least one E.164 number to send a test campaign.",
         };
       }
+
+    // 3. Crear registro de campaña (solo cuando de verdad se va a enviar)
+    const smsCampaign = await prisma.smsCampaign.create({
+      data: {
+        name: `SMS Campaign - ${new Date().toLocaleDateString()}`,
+        sentAt: new Date(),
+        smsSent: 0,
+      },
+    });
 
       let successCount = 0;
       let failedCount = 0;
@@ -221,7 +236,15 @@ export const sendSmsCampaignAction = async (
       };
     }
 
-    // 5. Envío masivo con manejo de errores individual
+    // 5. Crear registro de campaña y envío masivo con manejo de errores individual
+    const smsCampaign = await prisma.smsCampaign.create({
+      data: {
+        name: `SMS Campaign - ${new Date().toLocaleDateString()}`,
+        sentAt: new Date(),
+        smsSent: 0,
+      },
+    });
+
     let successCount = 0;
     let failedCount = 0;
     const errors: string[] = [];
@@ -252,7 +275,6 @@ export const sendSmsCampaignAction = async (
         if (message.status === "failed" || message.status === "undelivered") {
           console.error(`  ⚠️ SMS not delivered: ${message.errorMessage || "Unknown reason"}`);
           errors.push(`${sms.to}: ${message.errorMessage || "Failed to deliver"}`);
-          failedPhones.push(sms.to);
           failedCount++;
         } else {
           successCount++;
@@ -290,7 +312,11 @@ export const sendSmsCampaignAction = async (
           errors.push(`${sms.to}: ${errorMessage} (Code: ${errorCode})`);
         }
 
-        failedPhones.push(sms.to);
+        // Only a number Twilio rejects as invalid is removed; an outage or
+        // bad credentials must not wipe the customers' phones
+        if (isBadRecipientError(errorCode)) {
+          failedPhones.push(sms.to);
+        }
         failedCount++;
       }
     }
@@ -309,7 +335,11 @@ export const sendSmsCampaignAction = async (
     // 8. Preparar mensaje de respuesta
     let responseMessage = `Campaign sent: ${successCount} successful`;
     if (failedCount > 0) {
-      responseMessage += `, ${failedCount} failed (deleted from contacts)`;
+      responseMessage += `, ${failedCount} failed`;
+      if (failedPhones.length > 0) {
+        responseMessage += ` (${failedPhones.length} invalid number${failedPhones.length === 1 ? "" : "s"} deleted from contacts)`;
+      }
+      responseMessage += `. ${errors.slice(0, 3).join("; ")}`;
     }
 
     return {
