@@ -11,6 +11,8 @@ loadEnv({ path: ".env.test" });
 
 export default defineConfig({
   testDir: "./e2e",
+  // Compiles every route the suite visits before the first test (see the file)
+  globalSetup: "./e2e/support/warmup.ts",
   // Each test gets a fresh browser context: no cookies or storage shared
   fullyParallel: true,
   // Never leave a test.only in CI by mistake
