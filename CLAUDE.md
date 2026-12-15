@@ -35,9 +35,9 @@ The stack moves fast (Next.js 16, React 19, Prisma 7, Tailwind 4, Zod 4). Before
 
 | When you touch… | Invoke |
 |---|---|
-| Routing, Server Components/Actions, layouts, `proxy.ts`, hydration, metadata, `next/image`, fonts, scripts | `vercel:nextjs` |
+| Routing, Server Components/Actions, layouts, `proxy.ts`, hydration, metadata, `next/image`, fonts, scripts | the shipped docs in `node_modules/next/dist/docs/01-app/` (no plugin skill covers Next.js reference) |
 | Any `.tsx` component (after editing, run the review checklist) | `vercel:react-best-practices` |
-| Caching: `'use cache'`, `cacheLife`, `cacheTag`, PPR | `vercel:next-cache-components` |
+| Caching: `'use cache'`, `cacheLife`, `cacheTag`, PPR | `node_modules/next/dist/docs/01-app/01-getting-started/08-caching.md` and `02-guides/migrating-to-cache-components.md` |
 | Prisma schema, migrations, queries, relations | `prisma-expert` |
 | Stripe checkout, webhooks, invoices, API version bumps | `stripe:stripe-best-practices`, `stripe:upgrade-stripe` |
 | Auth, input validation, anything OWASP | `secure-code-guardian` |
@@ -48,7 +48,7 @@ The stack moves fast (Next.js 16, React 19, Prisma 7, Tailwind 4, Zod 4). Before
 | SEO audits, structured data | `seo-audit`, `schema-markup`, `seo-*` |
 | Vercel env vars, deployments, CLI, previews with Deployment Protection | `vercel:env-vars`, `vercel:deployments-cicd`, `vercel:vercel-cli`, `vercel:access-protected-vercel-deployment` |
 | Adding an external service (monitoring, email, search…) | `vercel:marketplace` |
-| Upgrading Next.js majors | `vercel:next-upgrade` |
+| Upgrading Next.js majors | `vercel:knowledge-update`, then `node_modules/next/dist/docs/01-app/02-guides/upgrading/` |
 
 `vercel:*` skills come from the Vercel plugin (always current). Stripe skills come from the Stripe plugin (`stripe:stripe-best-practices`, `stripe:upgrade-stripe`). The other unprefixed ones are checked in under `.claude/skills/`, so they work in any session; `.claude/settings.json` enables the `vercel`, `stripe` and `impeccable` plugins and turns off `posthog` and `frontend-design` (the site uses GA4 + Sentry, and Impeccable owns UI direction).
 

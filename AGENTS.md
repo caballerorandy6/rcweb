@@ -10,7 +10,7 @@ Next.js 16 (App Router, React Compiler, `next build --webpack`) · React 19 · T
 
 Every major dependency has changed recently. Before writing code in an area, load the matching skill (listed in [CLAUDE.md → Skills](./CLAUDE.md#skills--use-them-dont-work-from-memory)) and check current docs (`context7`, or `node_modules/next/dist/docs/` for Next.js). In particular:
 
-- `vercel:nextjs` — routing, RSC boundaries, async `params`/`cookies()`/`headers()`, `proxy.ts`, hydration, metadata, images, fonts, scripts.
+- Next.js (no skill; read `node_modules/next/dist/docs/01-app/`) — routing, RSC boundaries, async `params`/`cookies()`/`headers()`, `proxy.ts`, hydration, metadata, images, fonts, scripts.
 - `vercel:react-best-practices` — run its checklist after editing `.tsx` components.
 - `prisma-expert`, `stripe:stripe-best-practices`, `secure-code-guardian`, `e2e-testing-patterns`, `tailwind-css`, `fixing-*`, `seo-*` — see the table in CLAUDE.md.
 
