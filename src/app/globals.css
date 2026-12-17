@@ -426,4 +426,33 @@
       opacity: 1;
     }
   }
+
+  /* Mobile contact bar: on the home (the only page with #home, the hero) it
+     stays below the screen until ContactBarReveal marks it data-revealed,
+     once the hero has scrolled away. Hidden = visibility too, so it is out of
+     the tab order and the accessibility tree. Set by CSS, not JS, so the bar
+     never flashes in before hydration. */
+  [data-contact-bar] {
+    transition:
+      translate 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0.4s;
+  }
+
+  body:has(#home) [data-contact-bar]:not([data-revealed]) {
+    translate: 0 100%;
+    visibility: hidden;
+  }
+
+  /* The chat button sits above the bar (bottom 5.5rem); while the bar is
+     away it drops into the corner (1rem) instead of floating over the hero,
+     and rises with the bar. Desktop has no bar. */
+  @media (width < 64rem) {
+    [data-floating-cta] {
+      transition: translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body:has(#home):has([data-contact-bar]:not([data-revealed])) [data-floating-cta] {
+      translate: 0 4.5rem;
+    }
+  }
 }
