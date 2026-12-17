@@ -165,8 +165,9 @@ const FloatingCTA = () => {
     <>
       {/* Main Container: enters once on mount (outer), slides away while the
           contact section is in view (inner) */}
-      {/* Above the ContactBar on phones and tablets; it owns call and WhatsApp */}
-      <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 lg:bottom-6 lg:right-6 z-50 animate-enter">
+      {/* Above the ContactBar on phones and tablets; it owns call and WhatsApp.
+          While the bar waits below the home hero, globals.css drops it to the corner */}
+      <div data-floating-cta className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 lg:bottom-6 lg:right-6 z-50 animate-enter">
         <div
           inert={isContactInView}
           className={clsx(
