@@ -2,18 +2,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { localizePathname } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
 import { SITE_BASE_URL } from "@/lib/projectUrl";
+import { appSecret as secret } from "@/lib/appSecret";
 
 // The unsubscribe link of an email carries the address and a signature of it,
 // so only someone who received that email can unsubscribe that address.
 
 /** Marker a campaign's HTML uses where each recipient's own link goes */
 export const UNSUBSCRIBE_PLACEHOLDER = "{{unsubscribe_url}}";
-
-function secret(): string {
-  const value = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
-  if (!value) throw new Error("AUTH_SECRET is not set");
-  return value;
-}
 
 const normalize = (email: string) => email.trim().toLowerCase();
 

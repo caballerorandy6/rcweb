@@ -32,6 +32,11 @@ vi.mock("resend", () => ({
 }));
 
 import { createContactAction } from "./createContactAction";
+import { issueFormStartToken } from "@/lib/formTimer";
+
+vi.stubEnv("AUTH_SECRET", "test-secret");
+// The form was opened 5 seconds ago
+const started = () => issueFormStartToken(Date.now() - 5000);
 
 const form = {
   name: "Ana Visitor",
@@ -60,7 +65,7 @@ describe("createContactAction, visitor", () => {
     findFirst.mockResolvedValue(null);
     create.mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
 
-    const result = await createContactAction(form, "token", 5000);
+    const result = await createContactAction(form, "token", started());
 
     expect(result.success).toBe(true);
   });
@@ -68,7 +73,7 @@ describe("createContactAction, visitor", () => {
   it("stops a caller over the rate limit before saving anything", async () => {
     arrange({ limited: true });
 
-    expect(await createContactAction(form, "token", 5000)).toEqual({
+    expect(await createContactAction(form, "token", started())).toEqual({
       success: false,
       message: "contact.tooMany",
       errors: {},
@@ -77,11 +82,45 @@ describe("createContactAction, visitor", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it("refuses a submission that does not say how long the form was open", async () => {
+  it("tells a bot that filled the hidden field it succeeded, saving nothing", async () => {
     arrange();
 
-    expect((await createContactAction(form, "token")).message).toBe("contact.tooFast");
-    expect((await createContactAction(form, "token", 1000)).message).toBe("contact.tooFast");
+    const result = await createContactAction(form, "token", started(), "contact_form", undefined, "1 Main St");
+
+    expect(result.success).toBe(true);
+    expect(verifyRecaptcha).not.toHaveBeenCalled();
+    expect(findFirst).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("saves a submission whose hidden field is empty", async () => {
+    arrange();
+    findFirst.mockResolvedValue(null);
+    create.mockResolvedValue({});
+
+    const result = await createContactAction(form, "token", started(), "contact_form", undefined, "");
+
+    expect(result.success).toBe(true);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it("tells a caller without a real form start token it succeeded, saving nothing", async () => {
+    arrange();
+
+    for (const token of [undefined, 5000, "123.forged"]) {
+      expect((await createContactAction(form, "token", token)).success).toBe(true);
+    }
+    expect(verifyRecaptcha).not.toHaveBeenCalled();
+    expect(findFirst).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("asks a person who sent the form in under 3 seconds to try again", async () => {
+    arrange();
+
+    const result = await createContactAction(form, "token", issueFormStartToken(Date.now() - 1000));
+
+    expect(result).toEqual({ success: false, message: "contact.tooFast", errors: {} });
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -89,13 +128,13 @@ describe("createContactAction, visitor", () => {
     arrange();
     findFirst.mockResolvedValue(null);
 
-    await createContactAction(form, "token", 5000, "manual", {
+    await createContactAction(form, "token", started(), "manual", {
       utmSource: " google ",
       utmCampaign: "x".repeat(501),
     });
     expect(create.mock.calls[0][0].data).toMatchObject({ source: "contact_form", utmSource: null, utmCampaign: null });
 
-    await createContactAction(form, "token", 5000, "schedule_page", { utmSource: " google ", referrer: null });
+    await createContactAction(form, "token", started(), "schedule_page", { utmSource: " google ", referrer: null });
     expect(create.mock.calls[1][0].data).toMatchObject({ source: "schedule_page", utmSource: "google", referrer: null });
   });
 
@@ -103,7 +142,7 @@ describe("createContactAction, visitor", () => {
     arrange();
     findFirst.mockResolvedValueOnce({ id: "c1", name: "Real Name", marketingConsent: true, emails: [], phones: [] });
 
-    await createContactAction({ ...form, name: "Someone Else", marketingConsent: false }, "token", 5000);
+    await createContactAction({ ...form, name: "Someone Else", marketingConsent: false }, "token", started());
 
     const data = update.mock.calls[0][0].data;
     expect(data).not.toHaveProperty("name");
@@ -115,7 +154,7 @@ describe("createContactAction, visitor", () => {
     arrange();
     findFirst.mockResolvedValueOnce({ id: "c1", name: "Real Name", marketingConsent: false, emails: [], phones: [] });
 
-    await createContactAction({ ...form, marketingConsent: true }, "token", 5000);
+    await createContactAction({ ...form, marketingConsent: true }, "token", started());
 
     expect(update.mock.calls[0][0].data.marketingConsent).toBe(true);
     expect(update.mock.calls[0][0].data).not.toHaveProperty("name");
@@ -123,6 +162,16 @@ describe("createContactAction, visitor", () => {
 });
 
 describe("createContactAction, admin", () => {
+  it("ignores the hidden field on the admin's manual form", async () => {
+    arrange({ admin: true });
+    findFirst.mockResolvedValue(null);
+    create.mockResolvedValue({});
+
+    await createContactAction(form, undefined, undefined, "manual", undefined, "autofilled");
+
+    expect(create).toHaveBeenCalledOnce();
+  });
+
   it("saves a manual contact without bot checks nor rate limit", async () => {
     arrange({ admin: true });
     findFirst.mockResolvedValue(null);
