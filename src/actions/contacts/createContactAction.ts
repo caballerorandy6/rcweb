@@ -14,6 +14,7 @@ import { escapeHtml, sanitizeEmail, sanitizePhone } from "@/lib/sanitize";
 import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
 import { sendContactConfirmationEmail } from "@/lib/email/senders/sendContactConfirmationEmail";
 import { verifyRecaptcha } from "@/lib/recaptchaServer";
+import { checkFormStartToken } from "@/lib/formTimer";
 import { offers } from "@/lib/data";
 import { CONTACT_CHANNEL_LABELS } from "@/lib/contactChannel";
 import { checkActionRateLimit, rateLimiters } from "@/lib/rateLimit";
@@ -55,9 +56,10 @@ const UTMSchema = z.object({
 export const createContactAction = async (
   data: FormData,
   recaptchaToken?: string,
-  timeSpent?: number,
+  formStartToken?: unknown,
   requestedSource: string = "contact_form",
-  rawUtmData?: UTMData
+  rawUtmData?: UTMData,
+  honeypot?: unknown
 ): Promise<CreateContactAction> => {
   // El admin crea contactos manualmente desde el dashboard sin reCAPTCHA.
   const session = await auth();
@@ -73,6 +75,14 @@ export const createContactAction = async (
     }
   }
 
+  // The form's hidden field is empty for people. A bot that fills it is told
+  // the message went out, so it has no reason to retry, and nothing is saved
+  // or sent. Checked in development too, to be testable locally.
+  if (!isAdmin && typeof honeypot === "string" && honeypot.trim() !== "") {
+    console.warn("🚫 Bot detected: honeypot filled");
+    return { success: true, message: "Message sent successfully!", errors: {} };
+  }
+
   // Only the admin's manual form is "manual"; a visitor cannot choose a label
   const source = isAdmin
     ? "manual"
@@ -80,22 +90,25 @@ export const createContactAction = async (
   const utmData = UTMSchema.safeParse(rawUtmData ?? {}).data;
 
   if (!skipBotChecks) {
+    // A form time that is missing or forged never comes from the page: the
+    // bot hears "sent" like with the honeypot. A real one under the minimum
+    // may be a person using autofill, so they are told and can send again.
+    const formTime = checkFormStartToken(formStartToken);
+    if (formTime === "invalid") {
+      console.warn("🚫 Bot detected: missing or invalid form start token");
+      return { success: true, message: "Message sent successfully!", errors: {} };
+    }
+    if (formTime === "tooFast") {
+      console.warn("🚫 Form submitted too quickly");
+      return { success: false, message: t("contact.tooFast"), errors: {} };
+    }
+
     const isHuman = await verifyRecaptcha(recaptchaToken, RECAPTCHA_ACTION);
     if (!isHuman) {
       console.warn("🚫 Bot detected: reCAPTCHA failed");
       return {
         success: false,
         message: t("contact.verification"),
-        errors: {},
-      };
-    }
-
-    // Anti-Bot Validation: Check minimum time (3 seconds)
-    if (typeof timeSpent !== "number" || timeSpent < 3000) {
-      console.warn(`🚫 Bot detected: Form submitted too quickly (${timeSpent}ms)`);
-      return {
-        success: false,
-        message: t("contact.tooFast"),
         errors: {},
       };
     }

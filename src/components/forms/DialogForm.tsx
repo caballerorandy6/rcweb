@@ -10,6 +10,7 @@ import { ErrorMessage } from "@hookform/error-message";
 import { buildFormSchema, type FormData } from "@/lib/zod";
 import { toast } from "sonner";
 import { createContactAction } from "@/actions/contacts/createContactAction";
+import { startContactFormAction } from "@/actions/contacts/startContactFormAction";
 import { trackContactFormSubmit, trackSubmitLeadForm } from "@/lib/analytics";
 import { trackFBLead } from "@/components/tracking/FacebookPixel";
 import { trackLinkedInConversion } from "@/lib/linkedin";
@@ -68,17 +69,20 @@ const DialogForm = ({
     [v]
   );
   const [isPending, startTransition] = useTransition();
-  const formMountTime = useRef<number | null>(null);
+  // The server's signed start time, asked for on the first touch so the
+  // server can tell how long the form was open (not on every page view)
+  const formStart = useRef<Promise<string | undefined> | null>(null);
   const [honeypot, setHoneypot] = useState("");
 
-  // Se marca al montar (no durante el render) para medir cuánto tardó el usuario
-  useEffect(() => {
-    formMountTime.current = Date.now();
-  }, []);
-
+  const requestFormStart = () =>
+    (formStart.current ??= startContactFormAction().catch(() => {
+      formStart.current = null; // retried on submit
+      return undefined;
+    }));
 
   // Precarga reCAPTCHA en la primera interacción para que el envío sea rápido
   const handleFormInteraction = () => {
+    void requestFormStart();
     loadRecaptcha().catch(() => {
       // Si falla aquí, se reintenta al enviar
     });
@@ -112,28 +116,27 @@ const DialogForm = ({
   }, [serviceFromUrl, setValue]);
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
-    // Anti-Bot Protection Layer 1: Honeypot check
-    if (honeypot) {
-      console.warn("🚫 Bot detected: Honeypot filled");
-      toast.error(t("toasts.bot"));
-      return;
-    }
+    // The honeypot and the form's start time travel to the server, which
+    // decides: a visible error here would only teach a bot what to fake.
 
-    // Anti-Bot Protection Layer 2: Minimum time check (3 seconds)
-    const timeSpent = formMountTime.current ? Date.now() - formMountTime.current : 0;
-    if (timeSpent < 3000) {
-      console.warn("🚫 Bot detected: Form submitted too quickly");
-      toast.error(t("toasts.tooFast"));
-      return;
-    }
-
-    // Anti-Bot Protection Layer 3: reCAPTCHA v3 (el servidor exige el token)
+    // reCAPTCHA v3 (el servidor exige el token)
     let recaptchaToken = "";
+    let formStartToken: string | undefined;
     try {
-      recaptchaToken = await getRecaptchaToken("submit_contact_form");
+      [recaptchaToken, formStartToken] = await Promise.all([
+        getRecaptchaToken("submit_contact_form"),
+        requestFormStart(),
+      ]);
     } catch (error) {
       console.error("reCAPTCHA error:", error);
       toast.error(t("toasts.recaptcha"));
+      return;
+    }
+
+    // Without it the server takes the submission for a bot's and drops it
+    // while answering "sent": a person must see the failure instead
+    if (!formStartToken) {
+      toast.error(t("toasts.bot"));
       return;
     }
 
@@ -147,9 +150,10 @@ const DialogForm = ({
         const contact = await createContactAction(
           data,
           recaptchaToken,
-          timeSpent,
+          formStartToken,
           source,
-          utmData || undefined
+          utmData || undefined,
+          honeypot
         );
 
         if (contact.success) {

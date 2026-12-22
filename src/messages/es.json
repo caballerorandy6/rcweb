@@ -425,7 +425,6 @@
       "recaptcha": "Este sitio está protegido por reCAPTCHA y se aplican la <privacy>Política de privacidad</privacy> y los <terms>Términos de servicio</terms> de Google.",
       "toasts": {
         "bot": "Algo salió mal. Inténtalo de nuevo.",
-        "tooFast": "Tómate un momento para revisar tu mensaje.",
         "recaptcha": "No pudimos verificar tu envío. Desactiva los bloqueadores de anuncios o recarga la página e inténtalo de nuevo.",
         "sending": "Enviando mensaje…",
         "sent": "¡Mensaje enviado! Te responderé pronto.",

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 const PUBLIC_ACTIONS: Record<string, string> = {
   signOutAction: "ends the caller's own session",
   createContactAction: "contact form (reCAPTCHA); the admin branch checks the session",
+  startContactFormAction: "signs the time a visitor opened the contact form; reads nothing",
   subscribeToBlogAction: "newsletter sign-up form",
   unsubscribeFromEmailAction: "unsubscribe link in emails",
   createStripeCheckoutAction: "subscription Checkout from the pricing page",
