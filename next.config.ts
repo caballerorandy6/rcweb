@@ -36,7 +36,7 @@ const securityHeaders = [
   },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=(self)",
   },
   {
     // Static on purpose so pages stay prerendered (see src/lib/security/csp)
@@ -163,6 +163,18 @@ const nextConfig: NextConfig = {
     // Tailwind's CSS is ~18 KB gzip; shipping it inside the HTML (measured 2026-11-02: -210 ms FCP on mobile lab, about +37 KB on a first visit)
     // removes the render-blocking stylesheet round trip before first paint
     inlineCss: true,
+  },
+
+  // next/font and CSS url() bake "?dpl=<deployment id>" into the compiled CSS,
+  // but webpack's persistent cache key ignores the deployment id (checked up to
+  // Next 16.6 canary). With the build cache Vercel restores, the CSS kept the
+  // id of an older deployment while the HTML preloaded the fonts with the
+  // current one: every font downloaded twice and the preload was wasted.
+  webpack(config, { config: resolved }) {
+    if (resolved.deploymentId && config.cache && typeof config.cache === "object") {
+      config.cache.version = `${config.cache.version}|${resolved.deploymentId}`;
+    }
+    return config;
   },
 };
 
