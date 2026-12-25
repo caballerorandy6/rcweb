@@ -10,7 +10,7 @@ tags: ["Website Maintenance", "Houston", "Small Business", "Pricing"]
 
 A website is not finished the day it launches. Software gets security updates, domains and hosting renew, a form quietly stops sending, and the opening hours on the page go out of date. Website maintenance is the work that keeps all of that in order, and it is one of the first questions Houston business owners ask me after "how much does a website cost?"
 
-Here is what maintenance actually includes, what small businesses pay for it in 2026, and how my own plan works, so you can compare with a clear picture.
+Here is what maintenance actually includes, what small businesses pay for it in 2026, and how [my Houston website maintenance plan](/services/website-maintenance-houston) works, so you can compare with a clear picture.
 
 ---
 

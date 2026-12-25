@@ -45,7 +45,7 @@ Para un negocio de Houston que compite por los resultados de búsqueda locales, 
 - **Hosting (Vercel):** $0-20/mes
 - **Sin pagos por plugins** — las funciones vienen integradas
 - **Sin parches de seguridad** — no hay base de datos que hackear ni plugins que explotar
-- **Mantenimiento:** $200/mes si lo quieres — opcional
+- **Mantenimiento:** $200/mes con mi [plan de mantenimiento web](/es/servicios/mantenimiento-web-houston) si lo quieres — opcional
 
 **Costo anual: $0 - $2,400** además de la construcción inicial
 

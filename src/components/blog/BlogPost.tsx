@@ -22,6 +22,11 @@ interface BlogPostProps {
   post: BlogPostType;
 }
 
+// Every post file opens with its title as "# …". The page already renders the
+// title as its h1, so that line would only repeat it as a second heading.
+const withoutLeadingTitle = (content: string): string =>
+  content.replace(/^\s*# .+\n+/, "");
+
 // Calculate read time
 const calculateReadTime = (content: string): number => {
   const words = content.trim().split(/\s+/).length;
@@ -132,7 +137,7 @@ export default async function BlogPost({ post }: BlogPostProps) {
               <div className="mt-8 p-6 bg-gray-800/50 border border-gold/20 rounded-xl">
                 <p className="text-gold font-inter font-semibold text-lg mb-2">{t("enjoying")}</p>
                 <p className="text-gray-400 text-sm font-inter mb-4">{t("notify")}</p>
-                <BlogSubscriptionForm />
+                <BlogSubscriptionForm titleAs="p" />
               </div>
 
               {/* Article Content */}
@@ -267,7 +272,7 @@ export default async function BlogPost({ post }: BlogPostProps) {
                     },
                   }}
                 >
-                  {post.content}
+                  {withoutLeadingTitle(post.content)}
                 </ReactMarkdown>
               </div>
 

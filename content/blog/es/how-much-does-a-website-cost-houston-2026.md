@@ -102,7 +102,7 @@ Esto es lo que le digo a cada dueño de negocio en Houston que me pregunta:
 
 **Revisa su portafolio.** ¿Pueden mostrarte negocios reales de Houston con los que hayan trabajado? No solo proyectos de demostración.
 
-**Pregunta por los costos recurrentes.** Algunas agencias te amarran a costosas mensualidades. Mi enfoque: pagas por la construcción y el código es tuyo. El mantenimiento empieza en $200/mes si lo quieres, pero es opcional.
+**Pregunta por los costos recurrentes.** Algunas agencias te amarran a costosas mensualidades. Mi enfoque: pagas por la construcción y el código es tuyo. El [mantenimiento web](/es/servicios/mantenimiento-web-houston) empieza en $200/mes si lo quieres, pero es opcional.
 
 ---
 

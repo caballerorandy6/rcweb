@@ -15,7 +15,12 @@ import { trackFBLead } from "@/components/tracking/FacebookPixel";
 import { trackLinkedInConversion } from "@/lib/linkedin";
 import { trackSubmitLeadForm } from "@/lib/analytics";
 
-const BlogSubscriptionForm = () => {
+interface BlogSubscriptionFormProps {
+  /** A post shows the form twice: only one of them should be a heading */
+  titleAs?: "h2" | "p";
+}
+
+const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormProps) => {
   const t = useTranslations("BlogSubscribe");
   // The form appears twice in a post: ids must not repeat
   const emailId = useId();
@@ -60,9 +65,9 @@ const BlogSubscriptionForm = () => {
       <div className="bg-gray-900/80 border border-gray-700/50 rounded-2xl p-6">
         <div className="flex items-center gap-2 mb-4">
           <EnvelopeIcon className="w-6 h-6 text-gold" />
-          <h2 className="text-2xl text-white font-iceland">
+          <Title className="text-2xl text-white font-iceland">
             {t("title")}
-          </h2>
+          </Title>
         </div>
 
         <p className="text-gray-400 text-sm font-inter mb-6">{t("text")}</p>
