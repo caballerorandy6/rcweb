@@ -105,7 +105,7 @@ Here's what I tell every Houston business owner who asks:
 
 **Check their portfolio.** Can they show you real Houston businesses they've worked with? Not just demo projects.
 
-**Ask about ongoing costs.** Some agencies lock you into expensive monthly retainers. My approach: you pay for the build, you own the code. Maintenance starts at $200/month if you want it — but it's optional.
+**Ask about ongoing costs.** Some agencies lock you into expensive monthly retainers. My approach: you pay for the build, you own the code. [Website maintenance](/services/website-maintenance-houston) starts at $200/month if you want it — but it's optional.
 
 ---
 

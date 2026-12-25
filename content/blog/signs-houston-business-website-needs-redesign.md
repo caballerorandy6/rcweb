@@ -98,7 +98,7 @@ If updating your own website feels impossible, that's a design problem.
 - Full ownership of their code and domain
 - A private link to follow the project's progress, no account needed
 - Documentation for basic content updates
-- Optional maintenance plans starting at $200/month
+- Optional [maintenance plans](/services/website-maintenance-houston) starting at $200/month
 
 You should never be locked out of your own website.
 

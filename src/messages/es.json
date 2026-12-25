@@ -841,6 +841,10 @@
             "answer": "Cubre los sitios que yo construí, para negocios en Houston, Katy, Sugar Land, Pasadena o cualquier otro lugar, porque el trabajo es a distancia. El soporte es en inglés o en español, en horario del Centro."
           },
           {
+            "question": "¿Le das mantenimiento a sitios en WordPress o hechos por otra persona?",
+            "answer": "No con este plan. Cubre los sitios que yo construí, porque sé exactamente cómo están hechos y puedo mantenerlos seguros. Si tu sitio está en WordPress o lo hizo otra persona, el camino habitual es un rediseño web: lo reconstruyo con tecnología moderna y rápida, conservo las páginas y las URL que ya posicionan en Google y, a partir de ahí, el plan de mantenimiento lo cubre."
+          },
+          {
             "question": "¿Cómo cancelo el plan de mantenimiento?",
             "answer": "En la página de gestión de la suscripción escribes tu correo y recibes un enlace seguro para cancelar, en cualquier momento y sin llamar a nadie. El plan sigue activo hasta el final del periodo que ya pagaste."
           }

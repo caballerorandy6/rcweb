@@ -841,6 +841,10 @@
             "answer": "It covers websites I built, for businesses in Houston, Katy, Sugar Land, Pasadena or anywhere else, since the work is remote. Support is in English or Spanish, on Central Time."
           },
           {
+            "question": "Do you maintain WordPress sites or websites someone else built?",
+            "answer": "Not under this plan. It covers websites I built, because I know exactly how they are made and can keep them secure. If your site is on WordPress or was built by someone else, the usual path is a website redesign: I rebuild it on a modern, fast stack, keep the pages and URLs that already rank on Google, and from then on the maintenance plan covers it."
+          },
+          {
             "question": "How do I cancel the maintenance plan?",
             "answer": "On the Manage Subscription page, enter your email and you get a secure link to cancel, at any time and without calling anyone. The plan stays active until the end of the period you already paid."
           }

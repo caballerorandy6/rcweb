@@ -48,7 +48,7 @@ For a Houston business competing for local search results, that speed difference
 - **Hosting (Vercel):** $0-20/month
 - **No plugin fees** — features are built in
 - **No security patches** — no database to hack, no plugins to exploit
-- **Maintenance:** $200/month if you want it — optional
+- **Maintenance:** $200/month with my [website maintenance plan](/services/website-maintenance-houston) if you want it — optional
 
 **Annual cost: $0 - $2,400** beyond the initial build
 

@@ -8,7 +8,7 @@ tags: ["Mantenimiento web", "Houston", "Pequeñas empresas", "Precios"]
 
 Una página web no está terminada el día que se publica. El software recibe actualizaciones de seguridad, el dominio y el hosting se renuevan, un formulario deja de enviar sin avisar y el horario de la página se queda desactualizado. El mantenimiento web es el trabajo que mantiene todo eso en orden, y es de las primeras preguntas que me hacen los dueños de negocios en Houston después de «¿cuánto cuesta una página web?».
 
-Aquí explico qué incluye de verdad el mantenimiento, cuánto pagan las pequeñas empresas en 2026 y cómo funciona mi plan, para que puedas comparar con datos claros.
+Aquí explico qué incluye de verdad el mantenimiento, cuánto pagan las pequeñas empresas en 2026 y cómo funciona [mi plan de mantenimiento web en Houston](/es/servicios/mantenimiento-web-houston), para que puedas comparar con datos claros.
 
 ---
 

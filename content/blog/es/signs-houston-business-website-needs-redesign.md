@@ -95,7 +95,7 @@ Si actualizar tu propio sitio web te parece imposible, eso es un problema de dis
 - La propiedad total de su código y su dominio
 - Un enlace privado para seguir el avance del proyecto, sin necesidad de crear una cuenta
 - Documentación para hacer actualizaciones básicas de contenido
-- Planes de mantenimiento opcionales desde $200/mes
+- [Planes de mantenimiento](/es/servicios/mantenimiento-web-houston) opcionales desde $200/mes
 
 Nunca deberías quedarte fuera de tu propio sitio web.
 
