@@ -100,6 +100,8 @@ test.describe("payment journey", () => {
       await page.goto(`/quote/${quote.token}`);
       await expect(page.getByText(planName).first()).toBeVisible();
       await expect(page.getByRole("button", { name: "Accept and Pay $1,250.51 Deposit" })).toBeVisible();
+      // Zelle is switched off (ZELLE_PAYMENT.contact is null): card is the only way offered
+      await expect(page.getByText(/zelle/i)).toHaveCount(0);
     });
 
     await test.step("an event with a bad signature changes nothing", async () => {

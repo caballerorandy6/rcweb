@@ -13,7 +13,7 @@ footnote: "RC Web Solutions LLC - Houston, TX"
 Todos los proyectos de RC Web Solutions LLC se estructuran en un sistema de dos pagos, diseñado para proteger a ambas partes y asegurar el compromiso con el éxito del proyecto:
 
 - **Primer pago (50 %):** Necesario para iniciar el proyecto y empezar el trabajo de desarrollo
-- **Segundo pago (50 %):** Se abona al terminar el proyecto y entregarlo
+- **Segundo pago (50 %):** Se abona cuando el trabajo está terminado. Marcamos el proyecto como listo para el pago y te enviamos por correo un enlace de pago seguro; el proyecto se completa, y se hace la entrega final, cuando recibimos ese pago
 
 Una vez procesado el primer pago, tu proyecto empieza de inmediato y nos ponemos a trabajar en tus especificaciones.
 
@@ -30,6 +30,8 @@ Cuando haces el primer pago, el proyecto arranca de inmediato y empezamos a inve
 - Tiempo de desarrollo comprometido con tu proyecto
 
 Si decides no continuar con el proyecto después de haber hecho el primer pago, no se emitirá ningún reembolso, ya que habremos invertido tiempo y recursos significativos en ponerlo en marcha.
+
+Esta política trata de la cancelación de un proyecto. Un pago cobrado dos veces o por error es un error de facturación, no una cancelación: reembolsamos el importe cobrado por error.
 
 ## Cancelación antes del pago
 

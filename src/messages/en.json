@@ -246,7 +246,7 @@
       "supportItem": "{title} ({days} days)",
       "remoteClients": {
         "question": "Do you work with businesses outside Houston?",
-        "answer": "Yes. Most of my clients are in the Houston area, and I also work with small businesses anywhere in the US. We meet by video call, you follow the work on a staging site you can open at any time, and payments go through Stripe or Zelle."
+        "answer": "Yes. Most of my clients are in the Houston area, and I also work with small businesses anywhere in the US. We meet by video call, you follow the work on a staging site you can open at any time, and payments go through Stripe."
       },
       "timeline": {
         "question": "How long does a typical project take?",
@@ -262,7 +262,7 @@
       },
       "payments": {
         "question": "How does the payment process work?",
-        "answer": "Two payments: 50% to start and 50% when the project is delivered. The landing page and the maintenance plan can be paid directly on this site through Stripe. For everything else we agree on the scope and the final price first, and then you receive a secure Stripe payment link. Zelle is also accepted. Sales tax is added at checkout where it applies."
+        "answer": "Two payments: 50% to start and 50% when the project is delivered. The landing page and the maintenance plan can be paid directly on this site through Stripe. For everything else we agree on the scope and the final price first, and then you receive a secure Stripe payment link. Sales tax is added at checkout where it applies."
       },
       "progress": {
         "question": "Can I see progress during development?",

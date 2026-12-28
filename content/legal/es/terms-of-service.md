@@ -35,7 +35,7 @@ También usamos servicios de terceros para operar nuestro propio negocio, como l
 Todos los proyectos siguen una estructura de dos pagos:
 
 - **Primer pago (50 %):** Se abona antes de empezar el trabajo para reservar tu proyecto
-- **Segundo pago (50 %):** Se abona al terminar el proyecto y antes de la entrega final
+- **Segundo pago (50 %):** Se abona cuando el trabajo está terminado. Marcamos el proyecto como listo para el pago y te enviamos por correo un enlace de pago seguro; el proyecto se completa, y se hace la entrega final, cuando recibimos ese pago
 - **Impuesto sobre las ventas:** Los precios no incluyen el impuesto sobre las ventas. Donde corresponda, se calcula según tu ubicación, se suma al pagar y aparece en tu factura
 
 ### 3.2 Servicios por suscripción (pagos recurrentes)
@@ -57,7 +57,6 @@ El servicio mensual de Mantenimiento y Soporte del sitio web funciona por suscri
 Aceptamos los siguientes métodos de pago:
 
 - Tarjetas de crédito o débito (a través de Stripe)
-- Transferencia bancaria (Zelle)
 - Otros métodos acordados por escrito
 
 ### 3.4 Pagos atrasados
@@ -163,12 +162,10 @@ Consulta nuestra [Política de privacidad](/privacy-policy) para saber cómo rec
 
 La duración del soporte varía según el nivel de servicio y se incluye sin costo adicional:
 
-- **Landing pages:** 30 días
-- **Sitios web de negocio:** 30 días
-- **Rediseño de sitio web:** 45 días
-- **Paneles de administración:** 60 días
-- **Tiendas en línea:** 90 días
-- **Aplicaciones web a medida:** 6 meses (soporte prioritario)
+- **Sitio web para tu negocio (incluidas las landing pages):** 30 días
+- **Rediseño y modernización web:** 45 días
+- **Panel de administración y automatización:** 60 días
+- **Tienda en línea y aplicaciones web a medida:** 90 días
 
 ### 11.2 Cobertura del soporte
 
@@ -227,7 +224,7 @@ Cada proyecto incluye un número limitado de rondas de revisión para que el pro
 - **Fase de desarrollo:** Hasta 2 rondas de revisiones de funcionalidad y contenido
 - **Revisión final:** 1 ronda final de ajustes menores antes del lanzamiento
 
-> [!note] **Revisiones adicionales:** Las revisiones que superen las rondas incluidas, o los cambios fuera del alcance original del proyecto, se facturan a nuestra tarifa por hora de **$95/hora**. Te avisaremos antes de generar cualquier cargo adicional.
+> [!note] **Revisiones adicionales:** Las revisiones que superen las rondas incluidas, o los cambios fuera del alcance original del proyecto, se facturan a nuestra tarifa por hora de **$100/hora**. Te avisaremos antes de generar cualquier cargo adicional.
 
 ## 14. Retrasos del Cliente y abandono del proyecto
 

@@ -34,7 +34,7 @@ We also use third-party services to run our own business, such as the **RC Web S
 All projects follow a two-payment structure:
 
 - **First Payment (50%):** Due before work begins to secure your project
-- **Second Payment (50%):** Due upon project completion and before final delivery
+- **Second Payment (50%):** Due when the work is finished. We mark the project ready for payment and email you a secure payment link; the project is completed, and final delivery made, once that payment is received
 - **Sales tax:** Prices do not include sales tax. Where it applies, it is calculated from your location and added at checkout, and it appears on your invoice
 
 ### 3.2 Subscription Services (Recurring Payments)
@@ -56,7 +56,6 @@ The Monthly Website Maintenance and Support service operates on a subscription b
 We accept the following payment methods:
 
 - Credit/Debit Cards (via Stripe)
-- Bank Transfer (Zelle)
 - Other methods as agreed upon in writing
 
 ### 3.4 Late Payments
@@ -162,12 +161,10 @@ Please refer to our [Privacy Policy](/privacy-policy) for details on how we coll
 
 Support duration varies by service tier and is included at no additional cost:
 
-- **Landing Pages:** 30 days
-- **Business Websites:** 30 days
-- **Website Redesign:** 45 days
-- **Admin Dashboards:** 60 days
-- **E-Commerce Websites:** 90 days
-- **Custom Web Applications:** 6 months (priority support)
+- **Business Website (landing pages included):** 30 days
+- **Website Redesign & Modernization:** 45 days
+- **Admin Dashboard & Automation:** 60 days
+- **Online Store & Custom Web Apps:** 90 days
 
 ### 11.2 Support Coverage
 
@@ -226,7 +223,7 @@ Each project includes a limited number of revision rounds to ensure efficient pr
 - **Development Phase:** Up to 2 rounds of revisions for functionality and content
 - **Final Review:** 1 final round for minor adjustments before launch
 
-> [!note] **Additional Revisions:** Revisions beyond the included rounds, or changes outside the original project scope, will be billed at our hourly rate of **$95/hour**. We will notify you before any additional charges are incurred.
+> [!note] **Additional Revisions:** Revisions beyond the included rounds, or changes outside the original project scope, will be billed at our hourly rate of **$100/hour**. We will notify you before any additional charges are incurred.
 
 ## 14. Client Delays and Project Abandonment
 

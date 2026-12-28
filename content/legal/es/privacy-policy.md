@@ -51,7 +51,7 @@ Mientras usas nuestro Servicio, podemos pedirte cierta información de identific
 - Nombre y apellidos
 - Número de teléfono
 - Dirección física
-- Datos de pago: los pagos con tarjeta los procesa Stripe, que nunca comparte con nosotros el número completo de tu tarjeta; las transferencias por Zelle las gestiona tu banco
+- Datos de pago: los pagos con tarjeta los procesa Stripe, que nunca comparte con nosotros el número completo de tu tarjeta
 - Datos de uso
 
 #### Datos de uso
@@ -87,10 +87,8 @@ Podemos usar SMS (mensajes de texto) para comunicarnos contigo con distintos fin
 
 Puedes aceptar las comunicaciones por SMS de estas formas:
 
-- Enviando una palabra clave por mensaje de texto a nuestro número comercial (+1 346-375-7534)
-- Marcando una casilla de consentimiento en nuestro sitio web o formularios
-- Dando tu consentimiento verbalmente durante una interacción de atención al cliente
-- Aceptándolas cuando nos contratas o configuras un servicio
+- Enviando START por mensaje de texto a nuestro número comercial (+1 346-375-7534)
+- Marcando la casilla de consentimiento del formulario de contacto de nuestro sitio web
 
 ### Frecuencia de los mensajes y cargos
 
@@ -146,7 +144,7 @@ Cuando nos contratas, recopilamos y guardamos la información necesaria para ent
 - Tu nombre, tu correo electrónico y el plan que compraste
 - La información del proyecto y el estado de sus hitos
 - El historial de pagos y los registros de facturas
-- Tu aceptación de nuestros Términos de servicio
+- Tu aceptación de nuestros Términos de servicio, con su fecha y hora y la dirección IP y el navegador desde los que se hizo
 
 Puedes seguir el avance de tu proyecto a través de un enlace privado que te enviamos por correo electrónico; no hace falta cuenta ni contraseña. Estos datos se usan únicamente para darte visibilidad sobre el proyecto y mantener registros precisos de nuestra relación comercial.
 
@@ -160,7 +158,7 @@ RC Web Solutions LLC puede usar herramientas de inteligencia artificial para mej
 
 > [!note] Importante: NO compartimos tus datos personales, la información confidencial de tu negocio ni los detalles de tu proyecto con conjuntos de datos de entrenamiento de IA. La única excepción es lo que tú mismo escribes en el asistente de chat, como se explica en «API de Google Gemini» más abajo.
 
-Todo el contenido generado con IA lo revisa y aprueba nuestro equipo humano antes de la entrega. El uso de herramientas de IA no afecta a nuestro compromiso con la calidad, la seguridad y la confidencialidad de tu proyecto.
+Todo el contenido generado con IA lo revisa y aprueba una persona antes de la entrega. El uso de herramientas de IA no afecta a nuestro compromiso con la calidad, la seguridad y la confidencialidad de tu proyecto.
 
 ## Servicios de la API de YouTube {#youtube}
 
@@ -199,7 +197,7 @@ Cuando te suscribes a nuestros servicios, recopilamos y guardamos la siguiente i
 - Tu nombre y tu correo electrónico
 - Los detalles del plan de suscripción y el ciclo de facturación
 - El historial de pagos y los registros de facturas
-- El estado de la suscripción (activa, cancelada, con pago vencido)
+- El estado de la suscripción (activa, cancelada, con pago vencido, impagada)
 
 **Importante:** No almacenamos el número completo de tu tarjeta de crédito. Todo el procesamiento de pagos lo gestiona de forma segura Stripe, que guarda tus datos de pago conforme a los estándares PCI-DSS.
 
@@ -211,7 +209,7 @@ Usamos el Portal de clientes de Stripe para que puedas gestionar tu suscripción
 - Ver el historial de facturación y descargar facturas
 - Cancelar tu suscripción
 
-Puedes acceder al Portal de clientes en cualquier momento desde [rcweb.dev/es/gestionar-suscripcion](/manage-subscription).
+Puedes acceder al Portal de clientes en cualquier momento desde [rcweb.dev/es/gestionar-suscripcion](/manage-subscription): escribe el correo electrónico de tu suscripción y te enviamos un enlace privado que abre el portal.
 
 ## Uso de tus Datos personales
 
@@ -244,13 +242,14 @@ Tu información, incluidos los Datos personales, puede transferirse a servidores
 Usamos proveedores de servicios externos con sede en Estados Unidos, entre ellos:
 
 - Stripe (procesamiento de pagos) - EE. UU./UE
-- Twilio (servicios de SMS) - EE. UU.
-- Resend (servicios de correo electrónico) - EE. UU.
-- Google (analítica, reCAPTCHA) - EE. UU./global
+- Twilio (servicios de SMS y telefonía) - EE. UU.
+- Resend (envío de correo electrónico) - EE. UU.
+- Google (analítica, reCAPTCHA, correo de la empresa con Google Workspace) - EE. UU./global
 - API de Google Gemini (asistente de chat con IA) - EE. UU.
 - Sentry (monitoreo de errores) - EE. UU.
 - Calendly (agenda de citas) - EE. UU.
-- Vercel (alojamiento) - EE. UU./global
+- Vercel (alojamiento y almacenamiento de los archivos de las facturas) - EE. UU./global
+- Railway (base de datos) - EE. UU.
 
 Estos proveedores cumplen los marcos de protección de datos aplicables y aplican las salvaguardas adecuadas para las transferencias internacionales, incluidas las Cláusulas Contractuales Tipo (SCC) cuando corresponde.
 
@@ -270,11 +269,13 @@ Google Analytics es un servicio de analítica web de Google que registra e infor
 
 Puedes consultar su Política de privacidad en: [https://resend.com/legal/privacy-policy](https://resend.com/legal/privacy-policy)
 
-### Proveedores de servicios de SMS
+### Proveedores de servicios de SMS y telefonía
 
 #### Twilio
 
 Usamos Twilio como proveedor de SMS para enviarte mensajes de texto. Los servicios de Twilio están sujetos a su política de privacidad y sus términos de servicio.
+
+Nuestro número de teléfono comercial también funciona con Twilio. Las llamadas a ese número se nos desvían; si no podemos contestar, puedes dejar un mensaje de voz, que Twilio graba y transcribe y nos envía por correo electrónico. Los mensajes de texto que envías a ese número se guardan y se nos reenvían por correo electrónico para que podamos responderte.
 
 Política de privacidad de Twilio: [https://www.twilio.com/legal/privacy](https://www.twilio.com/legal/privacy)
 
@@ -283,10 +284,6 @@ Política de privacidad de Twilio: [https://www.twilio.com/legal/privacy](https:
 #### Stripe
 
 Puedes consultar su Política de privacidad en: [https://stripe.com/privacy](https://stripe.com/privacy)
-
-#### Zelle
-
-Puedes consultar su Política de privacidad en: [https://www.zellepay.com/privacy-policy](https://www.zellepay.com/privacy-policy)
 
 ### Medición publicitaria
 
@@ -308,9 +305,31 @@ Política de privacidad de Google: [https://policies.google.com/privacy](https:/
 
 #### Sentry
 
-Cuando algo falla en el sitio web, los detalles técnicos del error (página, tipo de navegador y, en algunos casos, la dirección IP de la solicitud) se envían a Sentry para que podamos corregirlo. Estos datos se conservan 90 días.
+Cuando algo falla en el sitio web o en nuestros servidores (por ejemplo, al cobrar un pago, crear una factura o enviar un correo), los detalles técnicos del error se envían a Sentry para que podamos corregirlo: la página, el tipo de navegador, en algunos casos la dirección IP de la solicitud y números de referencia internos, como el identificador de un proyecto o de una sesión de pago. No añadimos nombres, direcciones de correo, números de teléfono ni datos de tarjetas a estos informes. Estos datos se conservan 90 días.
 
 Política de privacidad de Sentry: [https://sentry.io/privacy/](https://sentry.io/privacy/)
+
+### Alojamiento, base de datos y almacenamiento de archivos
+
+#### Vercel
+
+Este sitio web funciona en Vercel. Vercel procesa las solicitudes que tu navegador hace al sitio web y guarda las facturas en PDF que emitimos en un almacén de archivos privado, que no es accesible públicamente.
+
+Política de privacidad de Vercel: [https://vercel.com/legal/privacy-policy](https://vercel.com/legal/privacy-policy)
+
+#### Railway
+
+La base de datos de este sitio web está alojada en Railway. Contiene los registros de contactos, proyectos, presupuestos, pagos y facturas que se describen en esta política.
+
+Política de privacidad de Railway: [https://railway.com/legal/privacy](https://railway.com/legal/privacy)
+
+### Correo de la empresa
+
+#### Google Workspace
+
+Nuestros buzones (como contactus@rcweb.dev) están alojados en Google Workspace. Los correos que nos envías, y los avisos que el sitio web nos manda sobre tu solicitud, tu proyecto o tu pago, se guardan allí.
+
+Política de privacidad de Google: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 
 ### Agenda de citas
 
