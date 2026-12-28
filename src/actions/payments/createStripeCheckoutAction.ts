@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import stripe from "@/lib/stripe";
 import { checkoutPlans } from "@/lib/data";
 import { CheckoutRequestSchema, type CheckoutRequest } from "@/lib/zod";
+import { checkActionRateLimit, rateLimiters } from "@/lib/rateLimit";
 import { createInitialPaymentCheckout } from "@/lib/project/initialPaymentCheckout";
 import { SITE_BASE_URL } from "@/lib/projectUrl";
 import type { SubscriptionCheckoutMetadataInput } from "@/lib/checkoutMetadata";
@@ -29,6 +30,12 @@ export async function createStripeCheckoutAction(
   const parsed = CheckoutRequestSchema.safeParse(request);
   if (!parsed.success) {
     return { success: false, error: t("checkout.invalid") };
+  }
+
+  // Every call can create a Checkout Session: cap it per IP
+  const rateCheck = await checkActionRateLimit(rateLimiters.api);
+  if (!rateCheck.success) {
+    return { success: false, error: t("tooManyRequests") };
   }
 
   const { planId, customer } = parsed.data;

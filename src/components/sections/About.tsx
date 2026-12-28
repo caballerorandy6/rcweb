@@ -8,6 +8,7 @@ import Script from "next/script";
 import { getLocale, getTranslations } from "next-intl/server";
 import { localizePathname } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
 
 const About = async () => {
   const [t, locale] = await Promise.all([getTranslations("About"), getLocale()]);
@@ -25,7 +26,7 @@ const About = async () => {
         id="about-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             "@context": "https://schema.org",
             "@type": "Person",
             name: "Randy Caballero",

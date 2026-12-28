@@ -16,6 +16,7 @@ import { offerPriceParts, offerSlug, offers } from "@/lib/data";
 import { localizedBreadcrumbs } from "@/lib/seo/breadcrumbs";
 import { offerToSchemaOffer } from "@/lib/seo/offerJsonLd";
 import { genPageMetadata } from "@/utils/genPageMetadata";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
 import {
   CalendarDaysIcon,
   PhoneIcon,
@@ -138,7 +139,7 @@ export default async function ServicePage({ params }: Props) {
       {service.faqs && service.faqs.length > 0 && <JsonLdForFaq faqs={service.faqs} />}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd) }}
       />
 
       <div className="bg-gray-950">

@@ -3,6 +3,7 @@ import { offers } from "@/lib/data";
 import { offerToSchemaOffer } from "@/lib/seo/offerJsonLd";
 import { getTranslations } from "next-intl/server";
 import { getPublicGoogleReviews } from "@/lib/googleReviews/queries";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
 
 /** Stable identifier other blocks (WebSite, Service) point at instead of repeating the company */
 export const ORGANIZATION_ID = `${siteConfig.baseUrl}/#organization`;
@@ -124,7 +125,7 @@ export async function JsonLdForLocalBusiness() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }
