@@ -49,17 +49,24 @@ export const COMPANY_POSTAL_ADDRESS = `${COMPANY.address}, ${COMPANY.city}, ${CO
  */
 export const LEGAL_LAST_UPDATED = {
   /** Se guarda en TermsAcceptance.termsVersion y se muestra formateada */
-  version: "2026-12-08",
+  version: "2026-12-28",
 } as const;
 
 /**
- * Where customers send a Zelle deposit (quote page and emails). While
- * `contact` is null the Zelle option is hidden everywhere: fill it with the
- * phone number or email enrolled in Zelle.
+ * Zelle on the website is switched off (decided 2026-12-28): a customer can no
+ * longer choose it on the quote page, and the quote email, llms.txt, the
+ * structured data and the legal pages do not mention it. A deposit or balance
+ * that arrives by Zelle is recorded by the admin from the panel ("Deposit
+ * received" on a quote, "Record payment" on a project).
+ *
+ * `contact` is where customers would send the transfer. While it is null
+ * `isZelleAvailable()` is false and `requestZellePaymentAction()` refuses
+ * the request; that code stays so the option can come back by filling it
+ * with the phone number or email enrolled in Zelle (and restoring the texts).
  */
 export const ZELLE_PAYMENT: { recipient: string; contact: string | null } = {
   recipient: COMPANY.name,
-  contact: "caballerorandy6@gmail.com",
+  contact: null,
 };
 
 /**

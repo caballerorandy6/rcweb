@@ -50,7 +50,7 @@ While using Our Service, We may ask You to provide Us with certain personally id
 - First name and last name
 - Phone number
 - Physical address
-- Payment details: card payments are processed by Stripe, which never shares Your full card number with Us; Zelle transfers are handled by Your bank
+- Payment details: card payments are processed by Stripe, which never shares Your full card number with Us
 - Usage Data
 
 #### Usage Data
@@ -86,10 +86,8 @@ We may use SMS (text messaging) to communicate with You for various purposes, in
 
 You may opt-in to SMS communications by:
 
-- Texting a keyword to our business phone number (+1 346-375-7534)
-- Checking a consent box on our website or forms
-- Verbally providing consent during customer service interactions
-- Opting in when You hire Us or set up a service
+- Texting START to our business phone number (+1 346-375-7534)
+- Checking the consent box on the contact form of our website
 
 ### Message Frequency and Charges
 
@@ -145,7 +143,7 @@ When You hire Us, We collect and store the information needed to deliver and doc
 - Your name, email address and the plan You purchased
 - Project information and milestone status
 - Payment history and invoice records
-- Your acceptance of our Terms of Service
+- Your acceptance of our Terms of Service, with its date and time and the IP address and browser it was made from
 
 You can follow Your project’s progress through a private link We send You by email; no account or password is required. This data is used solely to provide You with project visibility and maintain accurate records of our business relationship.
 
@@ -159,7 +157,7 @@ RC Web Solutions LLC may use artificial intelligence tools to enhance our develo
 
 > [!note] Important: We do NOT share your personal data, proprietary business information, or confidential project details with AI training datasets. The only exception is what You type into the chat assistant yourself, as explained under Google Gemini API below.
 
-All AI-generated content is reviewed and approved by our human team before delivery. The use of AI tools does not affect our commitment to quality, security, and confidentiality of your project.
+All AI-generated content is reviewed and approved by a person before delivery. The use of AI tools does not affect our commitment to quality, security, and confidentiality of your project.
 
 ## YouTube API Services {#youtube}
 
@@ -198,7 +196,7 @@ When You subscribe to Our services, We collect and store the following informati
 - Your name and email address
 - Subscription plan details and billing cycle
 - Payment history and invoice records
-- Subscription status (active, cancelled, past due)
+- Subscription status (active, cancelled, past due, unpaid)
 
 **Important:** We do not store your full credit card number. All payment processing is handled securely by Stripe, which stores your payment details in compliance with PCI-DSS standards.
 
@@ -210,7 +208,7 @@ We use the Stripe Customer Portal to allow You to manage Your subscription. Thro
 - View billing history and download invoices
 - Cancel Your subscription
 
-You can access the Customer Portal at any time by visiting [rcweb.dev/manage-subscription](/manage-subscription).
+You can access the Customer Portal at any time from [rcweb.dev/manage-subscription](/manage-subscription): enter the email address of Your subscription and We email You a private link that opens the portal.
 
 ## Use of Your Personal Data
 
@@ -243,13 +241,15 @@ Your information, including Personal Data, may be transferred to and maintained 
 We use third-party service providers based in the United States, including:
 
 - Stripe (payment processing) - USA/EU
-- Twilio (SMS services) - USA
-- Resend (email services) - USA
-- Google (analytics, reCAPTCHA) - USA/Global
+- Twilio (SMS and phone services) - USA
+- Resend (email delivery) - USA
+- Google (analytics, reCAPTCHA, business email through Google Workspace) - USA/Global
 - Google Gemini API (AI chat assistant) - USA
 - Sentry (error monitoring) - USA
 - Calendly (appointment scheduling) - USA
-- Vercel (hosting) - USA/Global
+- Vercel (hosting and invoice file storage) - USA/Global
+- Railway (database) - USA
+- GitHub (encrypted database backups) - USA
 
 These providers comply with applicable data protection frameworks and implement appropriate safeguards for international transfers, including Standard Contractual Clauses (SCCs) where applicable.
 
@@ -269,11 +269,13 @@ Google Analytics is a web analytics service offered by Google that tracks and re
 
 Their Privacy Policy can be viewed at: [https://resend.com/legal/privacy-policy](https://resend.com/legal/privacy-policy)
 
-### SMS Service Providers
+### SMS and Phone Service Providers
 
 #### Twilio
 
 We use Twilio as our SMS service provider to send you text messages. Twilio’s services are subject to their privacy policy and terms of service.
+
+Our business phone number also runs on Twilio. Calls to it are forwarded to Us; if We cannot answer, You can leave a voicemail, which Twilio records and transcribes and sends to Us by email. Text messages You send to that number are stored and forwarded to Us by email so We can reply.
 
 Twilio Privacy Policy: [https://www.twilio.com/legal/privacy](https://www.twilio.com/legal/privacy)
 
@@ -282,10 +284,6 @@ Twilio Privacy Policy: [https://www.twilio.com/legal/privacy](https://www.twilio
 #### Stripe
 
 Their Privacy Policy can be viewed at: [https://stripe.com/privacy](https://stripe.com/privacy)
-
-#### Zelle
-
-Their Privacy Policy can be viewed at: [https://www.zellepay.com/privacy-policy](https://www.zellepay.com/privacy-policy)
 
 ### Advertising Measurement
 
@@ -307,9 +305,37 @@ Google Privacy Policy: [https://policies.google.com/privacy](https://policies.go
 
 #### Sentry
 
-When something breaks on the website, technical details about the error (page, browser type and, in some cases, the IP address of the request) are sent to Sentry so We can fix it. This data is kept for 90 days.
+When something breaks on the website or on Our servers (for example while taking a payment, creating an invoice or sending an email), technical details about the error are sent to Sentry so We can fix it: the page, the browser type, in some cases the IP address of the request, and internal reference numbers such as a project or payment session ID. We do not deliberately include names, email addresses, phone numbers or card details in these reports. This data is kept for 90 days.
 
 Sentry Privacy Policy: [https://sentry.io/privacy/](https://sentry.io/privacy/)
+
+### Hosting, Database and File Storage
+
+#### Vercel
+
+This website runs on Vercel. Vercel processes the requests Your browser makes to the website and stores the PDF invoices We issue in a private file store that is not publicly accessible.
+
+Vercel Privacy Policy: [https://vercel.com/legal/privacy-policy](https://vercel.com/legal/privacy-policy)
+
+#### Railway
+
+The database of this website is hosted by Railway. It holds the contact, project, quote, payment and invoice records described in this policy.
+
+Railway Privacy Policy: [https://railway.com/legal/privacy](https://railway.com/legal/privacy)
+
+#### GitHub
+
+A nightly backup of the database is stored, encrypted, in a private GitHub repository.
+
+GitHub Privacy Statement: [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+
+### Business Email
+
+#### Google Workspace
+
+Our mailboxes (such as contactus@rcweb.dev) are hosted by Google Workspace. The emails You send Us, and the notifications the website sends Us about Your request, project or payment, are stored there.
+
+Google Privacy Policy: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 
 ### Appointment Scheduling
 

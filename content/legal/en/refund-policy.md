@@ -12,7 +12,7 @@ footnote: "RC Web Solutions LLC - Houston, TX"
 All projects at RC Web Solutions LLC are structured with a two-payment system designed to protect both parties and ensure commitment to project success:
 
 - **First Payment (50%):** Required to initiate the project and begin development work
-- **Second Payment (50%):** Due upon project completion and delivery
+- **Second Payment (50%):** Due when the work is finished. We mark the project ready for payment and email you a secure payment link; the project is completed, and final delivery made, once that payment is received
 
 Once the first payment is processed, your project begins immediately and we start working on your specifications.
 
@@ -29,6 +29,8 @@ When you make the first payment, the project starts immediately and we begin inv
 - Development time committed to your project
 
 If you decide not to continue with the project after the first payment has been made, no refund will be issued as we have already invested significant time and resources into initiating your project.
+
+This policy is about cancelling a project. A payment charged twice or by mistake is a billing error, not a cancellation: we refund the amount charged in error.
 
 ## Cancellation Before Payment
 
@@ -76,7 +78,7 @@ While we maintain a strict no-refund policy, we are committed to your satisfacti
 - We work closely with you throughout the project to ensure it meets your expectations
 - We provide regular updates and opportunities for feedback
 - We make revisions within the agreed scope to ensure you’re happy with the final product
-- We don’t request the final payment until you approve the completed work
+- We don’t request the final payment until the work is finished, and you can review it on the staging site before you pay
 - Post-launch support is included to address any technical issues
 
 ## Questions? Contact Us First

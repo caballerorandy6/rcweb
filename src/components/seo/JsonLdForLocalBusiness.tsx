@@ -4,6 +4,7 @@ import { offerToSchemaOffer } from "@/lib/seo/offerJsonLd";
 import { getTranslations } from "next-intl/server";
 import { getPublicGoogleReviews } from "@/lib/googleReviews/queries";
 import { serializeJsonLd } from "@/lib/seo/jsonLd";
+import { isZelleAvailable } from "@/lib/company";
 
 /** Stable identifier other blocks (WebSite, Service) point at instead of repeating the company */
 export const ORGANIZATION_ID = `${siteConfig.baseUrl}/#organization`;
@@ -35,7 +36,7 @@ export async function JsonLdForLocalBusiness() {
     logo: `${siteConfig.baseUrl}${siteConfig.logoImg}`,
     priceRange: "$$",
     currenciesAccepted: "USD",
-    paymentAccepted: ["Credit Card", "Debit Card", "Zelle"],
+    paymentAccepted: ["Credit Card", "Debit Card", ...(isZelleAvailable() ? ["Zelle"] : [])],
     areaServed: [
       {
         "@type": "City",
