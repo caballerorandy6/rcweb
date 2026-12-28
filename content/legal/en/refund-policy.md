@@ -78,7 +78,7 @@ While we maintain a strict no-refund policy, we are committed to your satisfacti
 - We work closely with you throughout the project to ensure it meets your expectations
 - We provide regular updates and opportunities for feedback
 - We make revisions within the agreed scope to ensure you’re happy with the final product
-- We don’t request the final payment until you approve the completed work
+- We don’t request the final payment until the work is finished, and you can review it on the staging site before you pay
 - Post-launch support is included to address any technical issues
 
 ## Questions? Contact Us First

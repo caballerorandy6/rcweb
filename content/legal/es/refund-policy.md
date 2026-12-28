@@ -79,7 +79,7 @@ Aunque mantenemos una política estricta de no reembolso, estamos comprometidos 
 - Trabajamos contigo de cerca durante todo el proyecto para asegurarnos de que cumple tus expectativas
 - Te damos actualizaciones periódicas y oportunidades para opinar
 - Hacemos revisiones dentro del alcance acordado para que quedes satisfecho con el producto final
-- No solicitamos el pago final hasta que apruebas el trabajo terminado
+- No solicitamos el pago final hasta que el trabajo está terminado, y puedes revisarlo en el sitio de pruebas antes de pagar
 - El soporte posterior al lanzamiento está incluido para resolver cualquier problema técnico
 
 ## ¿Dudas? Contáctanos primero

@@ -250,6 +250,7 @@ Usamos proveedores de servicios externos con sede en Estados Unidos, entre ellos
 - Calendly (agenda de citas) - EE. UU.
 - Vercel (alojamiento y almacenamiento de los archivos de las facturas) - EE. UU./global
 - Railway (base de datos) - EE. UU.
+- GitHub (copias de seguridad cifradas de la base de datos) - EE. UU.
 
 Estos proveedores cumplen los marcos de protección de datos aplicables y aplican las salvaguardas adecuadas para las transferencias internacionales, incluidas las Cláusulas Contractuales Tipo (SCC) cuando corresponde.
 
@@ -305,7 +306,7 @@ Política de privacidad de Google: [https://policies.google.com/privacy](https:/
 
 #### Sentry
 
-Cuando algo falla en el sitio web o en nuestros servidores (por ejemplo, al cobrar un pago, crear una factura o enviar un correo), los detalles técnicos del error se envían a Sentry para que podamos corregirlo: la página, el tipo de navegador, en algunos casos la dirección IP de la solicitud y números de referencia internos, como el identificador de un proyecto o de una sesión de pago. No añadimos nombres, direcciones de correo, números de teléfono ni datos de tarjetas a estos informes. Estos datos se conservan 90 días.
+Cuando algo falla en el sitio web o en nuestros servidores (por ejemplo, al cobrar un pago, crear una factura o enviar un correo), los detalles técnicos del error se envían a Sentry para que podamos corregirlo: la página, el tipo de navegador, en algunos casos la dirección IP de la solicitud y números de referencia internos, como el identificador de un proyecto o de una sesión de pago. No incluimos deliberadamente nombres, direcciones de correo, números de teléfono ni datos de tarjetas en estos informes. Estos datos se conservan 90 días.
 
 Política de privacidad de Sentry: [https://sentry.io/privacy/](https://sentry.io/privacy/)
 
@@ -322,6 +323,12 @@ Política de privacidad de Vercel: [https://vercel.com/legal/privacy-policy](htt
 La base de datos de este sitio web está alojada en Railway. Contiene los registros de contactos, proyectos, presupuestos, pagos y facturas que se describen en esta política.
 
 Política de privacidad de Railway: [https://railway.com/legal/privacy](https://railway.com/legal/privacy)
+
+#### GitHub
+
+Cada noche se guarda una copia de seguridad de la base de datos, cifrada, en un repositorio privado de GitHub.
+
+Declaración de privacidad de GitHub: [https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement)
 
 ### Correo de la empresa
 

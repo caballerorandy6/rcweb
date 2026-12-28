@@ -249,6 +249,7 @@ We use third-party service providers based in the United States, including:
 - Calendly (appointment scheduling) - USA
 - Vercel (hosting and invoice file storage) - USA/Global
 - Railway (database) - USA
+- GitHub (encrypted database backups) - USA
 
 These providers comply with applicable data protection frameworks and implement appropriate safeguards for international transfers, including Standard Contractual Clauses (SCCs) where applicable.
 
@@ -304,7 +305,7 @@ Google Privacy Policy: [https://policies.google.com/privacy](https://policies.go
 
 #### Sentry
 
-When something breaks on the website or on Our servers (for example while taking a payment, creating an invoice or sending an email), technical details about the error are sent to Sentry so We can fix it: the page, the browser type, in some cases the IP address of the request, and internal reference numbers such as a project or payment session ID. We do not add names, email addresses, phone numbers or card details to these reports. This data is kept for 90 days.
+When something breaks on the website or on Our servers (for example while taking a payment, creating an invoice or sending an email), technical details about the error are sent to Sentry so We can fix it: the page, the browser type, in some cases the IP address of the request, and internal reference numbers such as a project or payment session ID. We do not deliberately include names, email addresses, phone numbers or card details in these reports. This data is kept for 90 days.
 
 Sentry Privacy Policy: [https://sentry.io/privacy/](https://sentry.io/privacy/)
 
@@ -321,6 +322,12 @@ Vercel Privacy Policy: [https://vercel.com/legal/privacy-policy](https://vercel.
 The database of this website is hosted by Railway. It holds the contact, project, quote, payment and invoice records described in this policy.
 
 Railway Privacy Policy: [https://railway.com/legal/privacy](https://railway.com/legal/privacy)
+
+#### GitHub
+
+A nightly backup of the database is stored, encrypted, in a private GitHub repository.
+
+GitHub Privacy Statement: [https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
 ### Business Email
 
