@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import type { ProjectStats } from "@/types/stats";
@@ -35,7 +36,7 @@ export async function getProjectStatsAction(): Promise<
       },
     };
   } catch (error) {
-    console.error("Error fetching stats:", error);
+    reportError("Error fetching stats", error, { tags: { feature: "projects" } });
     return { success: false, error: "Failed to fetch statistics" };
   }
 }

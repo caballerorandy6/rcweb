@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
 import { render } from "@react-email/components";
 import { PaymentIssueAdminEmail, type PaymentIssueAdminEmailProps } from "../templates";
@@ -28,7 +29,7 @@ export async function sendAdminPaymentIssueNotification(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("❌ Error sending payment issue notification:", errorMessage);
+    reportError("Error sending payment issue notification", error, { tags: { feature: "email" } });
     return { success: false, error: errorMessage };
   }
 }

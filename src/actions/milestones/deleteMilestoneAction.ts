@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import { MilestoneIdSchema } from "@/lib/milestone/milestoneInput";
@@ -23,7 +24,7 @@ export async function deleteMilestoneAction(
     await prisma.milestone.deleteMany({ where: { id } });
     return { success: true };
   } catch (error) {
-    console.error("Error deleting milestone:", error);
+    reportError("Error deleting milestone", error, { tags: { feature: "milestones" } });
     return { success: false, error: "Failed to delete milestone" };
   }
 }

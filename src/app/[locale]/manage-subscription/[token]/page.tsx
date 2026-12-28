@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import type { Metadata, Route } from "next";
 import { redirect as redirectExternal } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
@@ -58,7 +59,7 @@ export default async function SubscriptionPortalLinkPage(props: { params: Params
     });
     portalUrl = session.url;
   } catch (error) {
-    console.error("❌ Could not create Stripe portal session:", error);
+    reportError("Could not create Stripe portal session", error, { tags: { feature: "subscriptions" } });
     fail("portal-unavailable");
   }
 

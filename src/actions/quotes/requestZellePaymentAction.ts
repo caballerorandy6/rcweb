@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { z } from "zod";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
@@ -124,7 +125,7 @@ export async function requestZellePaymentAction(
 
     return { success: true, data: { depositAmount: deposit, taxAmount: tax.taxAmount } };
   } catch (error) {
-    console.error("❌ Error requesting Zelle payment:", error);
+    reportError("Error requesting Zelle payment", error, { tags: { feature: "quotes" } });
     return { success: false, error: t("quote.failed") };
   }
 }

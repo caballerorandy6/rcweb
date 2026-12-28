@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import type { InvoiceType } from "@/generated/prisma/enums";
@@ -95,7 +96,7 @@ export async function saveInvoice({
     } catch (error) {
       // No row points at this PDF: do not leave it in the store
       await deleteInvoicePDF(pdfUrl).catch((deleteError) => {
-        console.error("Error removing the PDF of an unsaved invoice:", deleteError);
+        reportError("Error removing the PDF of an unsaved invoice", deleteError, { tags: { feature: "invoices" } });
       });
 
       if (!isUniqueConstraintError(error)) throw error;

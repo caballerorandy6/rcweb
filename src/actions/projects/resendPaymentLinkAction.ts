@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
@@ -57,7 +58,7 @@ export async function resendPaymentLinkAction(projectId: string): Promise<Action
 
     return { success: true };
   } catch (error) {
-    console.error("Error resending the payment link:", error);
+    reportError("Error resending the payment link", error, { tags: { feature: "projects" } });
     return { success: false, error: "Failed to resend the payment link" };
   }
 }

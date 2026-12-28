@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { formatCurrency } from "@/lib/utils";
 // src/lib/email/senders/sendProjectReadyEmail.tsx
 
@@ -61,7 +62,7 @@ export async function sendProjectReadyEmail(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("❌ Error sending project ready email:", errorMessage);
+    reportError("Error sending project ready email", error, { tags: { feature: "email" } });
     return { success: false, error: errorMessage };
   }
 }

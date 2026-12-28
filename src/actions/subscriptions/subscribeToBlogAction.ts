@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { BlogSubscriptionData, BlogSubscriptionSchema } from "@/lib/zod";
@@ -70,7 +71,7 @@ export const subscribeToBlogAction = async (data: BlogSubscriptionData) => {
 
     return { success: true, message: t("blog.subscribed") };
   } catch (error) {
-    console.error("Error subscribing to blog:", error);
+    reportError("Error subscribing to blog", error, { tags: { feature: "subscriptions" } });
     return { success: false, message: t("blog.failed") };
   }
 };

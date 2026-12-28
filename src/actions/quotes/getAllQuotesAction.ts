@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import { toAdminQuote } from "@/lib/quote/toAdminQuote";
@@ -26,7 +27,7 @@ export async function getAllQuotesAction(): Promise<
       data: { quotes: quotes.map((quote) => toAdminQuote(quote, now)) },
     };
   } catch (error) {
-    console.error("Error fetching quotes:", error);
+    reportError("Error fetching quotes", error, { tags: { feature: "quotes" } });
     return { success: false, error: "Failed to fetch quotes" };
   }
 }

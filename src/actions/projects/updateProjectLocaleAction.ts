@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/authGuard";
@@ -34,7 +35,7 @@ export async function updateProjectLocaleAction(input: {
     revalidatePath(`/projects/${parsed.data.projectId}`);
     return { success: true };
   } catch (error) {
-    console.error("Error updating the project language:", error);
+    reportError("Error updating the project language", error, { tags: { feature: "projects" } });
     return { success: false, error: "Failed to update the language" };
   }
 }

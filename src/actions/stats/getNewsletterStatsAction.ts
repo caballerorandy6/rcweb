@@ -1,16 +1,19 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 
+const NO_CONTACTS = { eligible: 0, total: 0, percentage: 0 };
+const NO_EMAILS = { eligibleEmails: 0, totalEmails: 0, consentPercentage: 0 };
+
 // Obtener estadísticas de contactos elegibles
 export const getNumberOfEligibleContactsAction = async () => {
-  try {
-    const authCheck = await requireAdmin();
-    if (!authCheck.authorized) {
-      throw new Error(authCheck.error);
-    }
+  // A session that ran out is not a failure: same empty answer, no report
+  const authCheck = await requireAdmin();
+  if (!authCheck.authorized) return NO_CONTACTS;
 
+  try {
     // Total de contactos con consentimiento Y que tienen email
     const eligible = await prisma.contact.count({
       where: {
@@ -32,23 +35,17 @@ export const getNumberOfEligibleContactsAction = async () => {
       percentage,
     };
   } catch (error) {
-    console.error("Error getting contact stats:", error);
-    return {
-      eligible: 0,
-      total: 0,
-      percentage: 0,
-    };
+    reportError("Error getting contact stats", error, { tags: { feature: "stats" } });
+    return NO_CONTACTS;
   }
 };
 
 // Obtener estadísticas de emails elegibles
 export const getNumberOfEligibleEmailsAction = async () => {
-  try {
-    const authCheck = await requireAdmin();
-    if (!authCheck.authorized) {
-      throw new Error(authCheck.error);
-    }
+  const authCheck = await requireAdmin();
+  if (!authCheck.authorized) return NO_EMAILS;
 
+  try {
     // Emails de contactos con consentimiento
     const eligibleEmails = await prisma.contactEmail.count({
       where: {
@@ -70,11 +67,7 @@ export const getNumberOfEligibleEmailsAction = async () => {
       consentPercentage,
     };
   } catch (error) {
-    console.error("Error getting email stats:", error);
-    return {
-      eligibleEmails: 0,
-      totalEmails: 0,
-      consentPercentage: 0,
-    };
+    reportError("Error getting email stats", error, { tags: { feature: "stats" } });
+    return NO_EMAILS;
   }
 };

@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/authGuard";
@@ -43,7 +44,7 @@ export async function sendMaintenanceReportAction(id: string): Promise<ActionRes
     const sent = await sendMaintenanceReportEmail({ customerEmail: report.customerEmail, ...report.email });
     if (!sent.success) error = sent.error ?? "Email could not be sent";
   } catch (e) {
-    console.error("Error sending a maintenance report:", e);
+    reportError("Error sending a maintenance report", e, { tags: { feature: "subscriptions" } });
     error = "Failed to send the report";
   }
 

@@ -1,16 +1,24 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 
+const EMPTY = {
+  eligibleContacts: 0,
+  totalContacts: 0,
+  totalPhones: 0,
+  estimatedCost: 0,
+  consentPercentage: 0,
+};
+
 // Función helper para obtener estadísticas de SMS
 export const getSmsStatsAction = async () => {
-  try {
-    const authCheck = await requireAdmin();
-    if (!authCheck.authorized) {
-      throw new Error(authCheck.error);
-    }
+  // A session that ran out is not a failure: same empty answer, no report
+  const authCheck = await requireAdmin();
+  if (!authCheck.authorized) return EMPTY;
 
+  try {
     // Contar teléfonos con consentimiento de marketing
     const phonesWithConsent = await prisma.contactPhone.count({
       where: {
@@ -40,13 +48,7 @@ export const getSmsStatsAction = async () => {
           : 0,
     };
   } catch (error) {
-    console.error("Error getting SMS stats:", error);
-    return {
-      eligibleContacts: 0,
-      totalContacts: 0,
-      totalPhones: 0,
-      estimatedCost: 0,
-      consentPercentage: 0,
-    };
+    reportError("Error getting SMS stats", error, { tags: { feature: "stats" } });
+    return EMPTY;
   }
 };

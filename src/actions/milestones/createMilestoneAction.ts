@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import { CreateMilestoneSchema, firstIssue } from "@/lib/milestone/milestoneInput";
@@ -37,7 +38,7 @@ export async function createMilestoneAction(
 
     return { success: true, data: { milestone: toMilestone(data) } };
   } catch (error) {
-    console.error("Error creating milestone:", error);
+    reportError("Error creating milestone", error, { tags: { feature: "milestones" } });
     return { success: false, error: "Failed to create milestone" };
   }
 }

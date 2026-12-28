@@ -1,5 +1,6 @@
 // src/lib/email/senders/sendAdminFinalPaymentNotification.tsx
 
+import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
 import { render } from "@react-email/components";
 import { AdminNotificationEmail } from "../templates";
@@ -51,10 +52,7 @@ export async function sendAdminFinalPaymentNotification(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(
-      "❌ Error sending admin final payment notification:",
-      errorMessage
-    );
+    reportError("Error sending admin final payment notification", error, { tags: { feature: "email" } });
     return { success: false, error: errorMessage };
   }
 }

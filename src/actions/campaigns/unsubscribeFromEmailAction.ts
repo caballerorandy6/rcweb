@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { optOutEmail } from "@/lib/emailOptOut";
@@ -75,11 +76,13 @@ export async function unsubscribeFromEmailAction(
         </div>
       `,
     });
-    if (sendError) console.error("Unsubscribe confirmation not sent:", sendError.message);
+    if (sendError) {
+      reportError("Unsubscribe confirmation not sent", sendError, { tags: { feature: "campaigns" } });
+    }
 
     return { success: true };
   } catch (error) {
-    console.error("Error unsubscribing:", error);
+    reportError("Error unsubscribing", error, { tags: { feature: "campaigns" } });
     return { success: false, error: t("unsubscribe.failed") };
   }
 }

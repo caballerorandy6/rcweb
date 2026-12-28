@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
@@ -72,7 +73,7 @@ export async function deleteFailedEmailsAction(
       },
     };
   } catch (error) {
-    console.error("Error deleting failed emails:", error);
+    reportError("Error deleting failed emails", error, { tags: { feature: "contacts" } });
     const errorObj = error as { message?: string };
     return {
       success: false,
@@ -125,7 +126,7 @@ export async function deleteFailedEmailsFromCampaignsAction(): Promise<
 
     return result;
   } catch (error) {
-    console.error("Error deleting failed emails from campaigns:", error);
+    reportError("Error deleting failed emails from campaigns", error, { tags: { feature: "contacts" } });
     const errorObj = error as { message?: string };
     return {
       success: false,

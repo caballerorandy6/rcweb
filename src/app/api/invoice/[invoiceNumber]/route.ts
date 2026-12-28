@@ -1,6 +1,7 @@
 // app/api/invoice/[invoiceNumber]/route.ts
 // API endpoint para descargar invoices por número
 
+import { reportError } from "@/lib/reportError";
 import { NextRequest, NextResponse } from "next/server";
 import { getInvoiceByNumber } from "@/lib/invoice/actions";
 import { validateInvoiceNumber } from "@/lib/invoice/generateInvoiceNumber";
@@ -80,7 +81,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Error fetching invoice:", error);
+    reportError("Error fetching invoice", error, { tags: { feature: "invoices" } });
     // The message stays in the logs: it can name tables or hosts
     return NextResponse.json({ error: "Failed to fetch invoice" }, { status: 500 });
   }

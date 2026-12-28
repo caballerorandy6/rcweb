@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { toMilestone } from "@/lib/milestone/toMilestone";
 import type { Milestone } from "@/types/milestone";
@@ -54,7 +55,7 @@ export async function getPublicMilestonesAction(
       },
     };
   } catch (error) {
-    console.error("Error fetching public milestones:", error);
+    reportError("Error fetching public milestones", error, { tags: { feature: "milestones" } });
     return { success: false, error: "Failed to fetch project data" };
   }
 }

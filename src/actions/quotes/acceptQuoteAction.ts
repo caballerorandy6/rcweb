@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { emailTranslator } from "@/lib/email/i18n";
 import { z } from "zod";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -63,7 +64,7 @@ export async function acceptQuoteAction(
 
     return { success: true, data: { sessionUrl: checkout.sessionUrl } };
   } catch (error) {
-    console.error("❌ Error accepting quote:", error);
+    reportError("Error accepting quote", error, { tags: { feature: "quotes" } });
     return { success: false, error: t("quote.paymentFailed") };
   }
 }

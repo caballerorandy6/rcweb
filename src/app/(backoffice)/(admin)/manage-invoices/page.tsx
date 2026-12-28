@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { Suspense } from "react";
 import Link from "next/link";
 import InvoiceManagement from "@/components/admin/InvoiceManagement";
@@ -22,7 +23,7 @@ async function InvoiceList() {
     getInvoicesAction(),
     // Revenue is a nice-to-have on this page: a failure must not hide the list
     getRevenueStatsAction().catch((error: unknown) => {
-      console.error("Error fetching revenue stats:", error);
+      reportError("Error fetching revenue stats", error, { tags: { feature: "stats" } });
       return null;
     }),
   ]);

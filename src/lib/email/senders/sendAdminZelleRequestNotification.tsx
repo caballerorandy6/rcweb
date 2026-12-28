@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
 import { render } from "@react-email/components";
 import { ZelleRequestAdminEmail, type ZelleRequestAdminEmailProps } from "../templates";
@@ -20,7 +21,7 @@ export async function sendAdminZelleRequestNotification(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("❌ Error sending Zelle request notification:", errorMessage);
+    reportError("Error sending Zelle request notification", error, { tags: { feature: "email" } });
     return { success: false, error: errorMessage };
   }
 }

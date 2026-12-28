@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/authGuard";
@@ -48,7 +49,7 @@ export async function markOnboardedAction(input: {
     revalidatePath(`/subscriptions/${parsed.data.subscriptionId}`);
     return { success: true };
   } catch (error) {
-    console.error("Error marking the subscription onboarded:", error);
+    reportError("Error marking the subscription onboarded", error, { tags: { feature: "subscriptions" } });
     return { success: false, error: "Failed to mark the subscription onboarded" };
   }
 }

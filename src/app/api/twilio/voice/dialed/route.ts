@@ -3,6 +3,7 @@
  * Handles what happens after attempting to forward the call
  */
 
+import { reportError } from "@/lib/reportError";
 import { NextRequest, NextResponse } from "next/server";
 import twilio from "twilio";
 import { readTwilioForm, validateTwilioSignature, forbiddenTwilioResponse } from "@/lib/twilioAuth";
@@ -89,7 +90,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error in dial status webhook:", error);
+    reportError("Error in dial status webhook", error, { tags: { feature: "twilio-voice" } });
 
     const errorTwiml = new VoiceResponse();
     errorTwiml.say("An error occurred. Goodbye.");

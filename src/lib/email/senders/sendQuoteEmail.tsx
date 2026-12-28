@@ -1,5 +1,6 @@
 // src/lib/email/senders/sendQuoteEmail.tsx
 
+import { reportError } from "@/lib/reportError";
 import { render } from "@react-email/components";
 import { QuoteEmail, type QuoteEmailProps } from "../templates";
 import { ADMIN_EMAIL } from "../adminEmail";
@@ -36,7 +37,7 @@ export async function sendQuoteEmail(
     return result.success ? { success: true } : { success: false, error: result.error };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("❌ Error sending quote email:", errorMessage);
+    reportError("Error sending quote email", error, { tags: { feature: "email" } });
     return { success: false, error: errorMessage };
   }
 }

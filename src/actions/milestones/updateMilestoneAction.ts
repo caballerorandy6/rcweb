@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import { MilestoneIdSchema, UpdateMilestoneSchema, firstIssue } from "@/lib/milestone/milestoneInput";
@@ -45,7 +46,7 @@ export async function updateMilestoneAction(
 
     return { success: true, data: { milestone: toMilestone(data) } };
   } catch (error) {
-    console.error("Error updating milestone:", error);
+    reportError("Error updating milestone", error, { tags: { feature: "milestones" } });
     return { success: false, error: "Failed to update milestone" };
   }
 }

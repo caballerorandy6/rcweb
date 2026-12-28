@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { redirect as redirectExternal } from "next/navigation";
 import type { Metadata, Route } from "next";
@@ -63,7 +64,7 @@ export default async function MagicLinkPaymentPage(props: { params: Params }) {
   try {
     checkout = await openFinalPaymentCheckout(project, "magic-link", locale);
   } catch (error) {
-    console.error("❌ Error creating final payment from magic link:", error);
+    reportError("Error creating final payment from magic link", error, { tags: { feature: "payments" } });
     fail("payment-failed");
   }
 

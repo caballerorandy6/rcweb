@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
+import { reportError } from "@/lib/reportError";
 import stripe from "@/lib/stripe";
 import { Resend } from "resend";
 import { createInvoiceAndSendEmail } from "@/lib/invoice/createInvoiceAndSendEmail";
@@ -58,6 +59,7 @@ export async function POST(req: Request) {
   try {
     event = stripe.webhooks.constructEvent(body, signature, endpointSecret);
   } catch (err) {
+    // Expected from anyone who posts here without Stripe's secret: logs only
     console.error("❌ Error verifying webhook signature:", err);
     return NextResponse.json(
       { error: `Webhook Error: ${err}` },
@@ -82,9 +84,9 @@ export async function POST(req: Request) {
     // failed in the Stripe dashboard instead of being silently acknowledged.
     const parsed = parseCheckoutMetadata(session.metadata);
     if (!parsed.success) {
-      console.error("❌ Invalid Checkout Session metadata:", {
-        sessionId: session.id,
-        issues: parsed.error.issues,
+      reportError("Invalid Checkout Session metadata", undefined, {
+        tags: { feature: "stripe-webhook" },
+        extra: { sessionId: session.id, issues: parsed.error.issues },
       });
       return NextResponse.json(
         { error: "Invalid checkout metadata" },
@@ -316,7 +318,10 @@ export async function POST(req: Request) {
         });
       } catch (err: unknown) {
         if (err instanceof Error && err.message === "PROJECT_NOT_FOUND") {
-          console.error("❌ Project not found:", projectId);
+          reportError("Final payment for a project that does not exist", undefined, {
+            tags: { feature: "stripe-webhook" },
+            extra: { projectId, sessionId: session.id },
+          });
           return NextResponse.json(
             { received: true, error: "Project not found" },
             { status: 404 }

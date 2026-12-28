@@ -54,6 +54,7 @@ export async function sendSubscriptionConfirmation(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
+    // Logs only: the caller reports the failed result to Sentry with its context
     console.error("❌ Error sending subscription confirmation:", errorMessage);
     return { success: false, error: errorMessage };
   }

@@ -3,6 +3,7 @@
  * Handles incoming calls to +1 346 375 7534 and forwards them to your personal number
  */
 
+import { reportError } from "@/lib/reportError";
 import { NextRequest, NextResponse } from "next/server";
 import twilio from "twilio";
 import { readTwilioForm, validateTwilioSignature, forbiddenTwilioResponse } from "@/lib/twilioAuth";
@@ -34,8 +35,10 @@ export async function POST(request: NextRequest) {
 
     // Without a forwarding number we cannot dial anyone: go straight to voicemail
     if (!FORWARD_TO_NUMBER || !TWILIO_PHONE_NUMBER) {
-      console.error(
-        "TWILIO_FORWARD_TO_NUMBER or TWILIO_PHONE_NUMBER is not set; sending caller to voicemail"
+      reportError(
+        "TWILIO_FORWARD_TO_NUMBER or TWILIO_PHONE_NUMBER is not set; sending caller to voicemail",
+        undefined,
+        { tags: { feature: "twilio-voice" } }
       );
       twiml.redirect({ method: "POST" }, "/api/twilio/voice/dialed");
       return new NextResponse(twiml.toString(), {
@@ -69,7 +72,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Error handling voice call:", error);
+    reportError("Error handling voice call", error, { tags: { feature: "twilio-voice" } });
 
     // Return error TwiML
     const errorTwiml = new VoiceResponse();

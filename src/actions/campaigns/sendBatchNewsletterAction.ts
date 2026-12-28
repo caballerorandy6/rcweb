@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { Resend } from "resend";
 import {
@@ -311,7 +312,7 @@ export const createAndSendBatchCampaign = async (
       failedCount,
     };
   } catch (error: unknown) {
-    console.error("Error creating batch campaign:", error);
+    reportError("Error creating batch campaign", error, { tags: { feature: "campaigns" } });
     let message = "An unexpected server error occurred.";
     if (error && typeof error === "object" && "message" in error) {
       message = (error as { message: string }).message;
@@ -587,7 +588,7 @@ export const continueBatchCampaign = async (
       failedCount,
     };
   } catch (error: unknown) {
-    console.error("Error continuing batch campaign:", error);
+    reportError("Error continuing batch campaign", error, { tags: { feature: "campaigns" } });
     let message = "An unexpected server error occurred.";
     if (error && typeof error === "object" && "message" in error) {
       message = (error as { message: string }).message;
@@ -618,7 +619,7 @@ export const getAllCampaigns = async () => {
       campaigns,
     };
   } catch (error) {
-    console.error("Error fetching campaigns:", error);
+    reportError("Error fetching campaigns", error, { tags: { feature: "campaigns" } });
     return {
       success: false,
       campaigns: [],

@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { ADMIN_LOGIN_ROUTE } from "@/config/adminRoutes";
@@ -27,7 +28,7 @@ export async function requireAdmin(): Promise<AuthResult> {
 
     return { authorized: true, userId: session.user.id };
   } catch (error) {
-    console.error("Auth check failed:", error);
+    reportError("Auth check failed", error, { tags: { feature: "auth" } });
     return { authorized: false, error: "Authentication failed" };
   }
 }

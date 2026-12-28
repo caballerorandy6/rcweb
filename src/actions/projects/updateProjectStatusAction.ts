@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
 import { sendProjectReadyEmail } from "@/lib/email/senders";
@@ -103,7 +104,7 @@ export async function updateProjectStatusAction(
       },
     };
   } catch (error) {
-    console.error("Error updating project status:", error);
+    reportError("Error updating project status", error, { tags: { feature: "projects" } });
     return { success: false, error: "Failed to update status" };
   }
 }
