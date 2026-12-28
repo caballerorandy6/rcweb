@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
@@ -67,7 +68,7 @@ export async function deleteFailedPhonesAction(
       },
     };
   } catch (error) {
-    console.error("Error deleting failed phones:", error);
+    reportError("Error deleting failed phones", error, { tags: { feature: "contacts" } });
     const errorObj = error as { message?: string };
     return {
       success: false,

@@ -1,5 +1,6 @@
 // src/lib/email/senders/sendMilestoneCompletedEmail.tsx
 
+import { reportError } from "@/lib/reportError";
 import { emailTranslator } from "../i18n";
 import { render } from "@react-email/components";
 import { MilestoneCompletedEmail, type MilestoneCompletedEmailProps } from "../templates";
@@ -36,7 +37,7 @@ export async function sendMilestoneCompletedEmail(
     return result.success ? { success: true } : { success: false, error: result.error };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("❌ Error sending milestone completed email:", errorMessage);
+    reportError("Error sending milestone completed email", error, { tags: { feature: "email" } });
     return { success: false, error: errorMessage };
   }
 }

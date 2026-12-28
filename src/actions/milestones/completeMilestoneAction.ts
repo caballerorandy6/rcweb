@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import { notifyMilestoneCompleted } from "@/lib/milestone/notifyMilestoneCompleted";
@@ -66,7 +67,7 @@ export async function completeMilestoneAction(
 
     return { success: true, data: { milestone: notified.milestone, notification: { sent: true } } };
   } catch (error) {
-    console.error("Error completing milestone:", error);
+    reportError("Error completing milestone", error, { tags: { feature: "milestones" } });
     return { success: false, error: "Failed to complete milestone" };
   }
 }

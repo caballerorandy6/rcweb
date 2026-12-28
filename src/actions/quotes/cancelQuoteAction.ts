@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
@@ -51,7 +52,7 @@ export async function cancelQuoteAction(
 
     return { success: true, data: { quote: toAdminQuote(quote) } };
   } catch (error) {
-    console.error("Error cancelling quote:", error);
+    reportError("Error cancelling quote", error, { tags: { feature: "quotes" } });
     return { success: false, error: "Failed to cancel quote" };
   }
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import twilio from "twilio";
 import { deleteFailedPhonesAction } from "@/actions/contacts/deleteFailedPhonesAction";
@@ -365,7 +366,7 @@ export const sendSmsCampaignAction = async (
       failedCount: failedCount > 0 ? failedCount : undefined,
     };
   } catch (error) {
-    console.error("Error sending SMS campaign:", error);
+    reportError("Error sending SMS campaign", error, { tags: { feature: "campaigns" } });
     const errorObj = error as { message?: string };
     return {
       success: false,

@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { openFinalPaymentCheckout } from "@/lib/project/finalPaymentCheckout";
@@ -32,7 +33,7 @@ export async function createFinalPaymentSessionAction(
 
     return { success: true, data: { sessionUrl: checkout.sessionUrl } };
   } catch (error) {
-    console.error("❌ Error creating final payment:", error);
+    reportError("Error creating final payment", error, { tags: { feature: "payments" } });
     return { success: false, error: t("project.sessionFailed") };
   }
 }

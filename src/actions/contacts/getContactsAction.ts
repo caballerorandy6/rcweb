@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
 import { requireAdmin } from "@/lib/authGuard";
@@ -46,7 +47,7 @@ export async function getContactsAction(): Promise<
 
     return { success: true, data: { contacts } };
   } catch (error) {
-    console.error("Error fetching contacts:", error);
+    reportError("Error fetching contacts", error, { tags: { feature: "contacts" } });
     return { success: false, error: "Failed to fetch contacts" };
   }
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { randomBytes } from "node:crypto";
 import { getLocale, getTranslations } from "next-intl/server";
 import { localizePathname } from "@/i18n/paths";
@@ -105,7 +106,7 @@ export async function sendPortalLinkAction(
 
     return { success: true };
   } catch (error) {
-    console.error("❌ Error sending portal link:", error);
+    reportError("Error sending portal link", error, { tags: { feature: "subscriptions" } });
     return { success: false, error: t("portal.failed") };
   }
 }

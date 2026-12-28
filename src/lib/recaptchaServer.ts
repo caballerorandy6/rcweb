@@ -1,3 +1,5 @@
+import { reportError } from "@/lib/reportError";
+
 const RECAPTCHA_MIN_SCORE = 0.5;
 
 /**
@@ -45,7 +47,7 @@ export async function verifyRecaptcha(
   } catch (error) {
     // Si Google no responde se deja pasar para no bloquear clientes reales;
     // un atacante no puede provocar esta falla desde el navegador.
-    console.error("❌ reCAPTCHA verification error:", error);
+    reportError("reCAPTCHA verification error", error, { tags: { feature: "recaptcha" } });
     return true;
   }
 }

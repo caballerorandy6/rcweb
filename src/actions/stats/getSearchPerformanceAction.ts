@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import type { SearchConsoleDimension } from "@/generated/prisma/enums";
@@ -120,12 +121,11 @@ async function topItems(
  * frente a los 28 anteriores, serie diaria y top 10 de consultas y páginas.
  */
 export async function getSearchPerformanceAction(): Promise<SearchPerformanceResult> {
-  try {
-    const authCheck = await requireAdmin();
-    if (!authCheck.authorized) {
-      throw new Error(authCheck.error);
-    }
+  // A session that ran out is not a failure: same empty answer, no report
+  const authCheck = await requireAdmin();
+  if (!authCheck.authorized) return EMPTY;
 
+  try {
     const configured = getSearchConsoleConfig() !== null;
 
     const latest = await prisma.searchConsoleDaily.findFirst({
@@ -182,7 +182,7 @@ export async function getSearchPerformanceAction(): Promise<SearchPerformanceRes
       topPages,
     };
   } catch (error) {
-    console.error("Error getting search performance:", error);
+    reportError("Error getting search performance", error, { tags: { feature: "stats" } });
     return EMPTY;
   }
 }

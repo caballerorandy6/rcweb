@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { getLocale, getTranslations } from "next-intl/server";
 import { localizePathname } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
@@ -96,7 +97,7 @@ export async function createStripeCheckoutAction(
 
     return { success: true, sessionUrl, projectCode };
   } catch (error) {
-    console.error("❌ Error creating Stripe session:", error);
+    reportError("Error creating Stripe session", error, { tags: { feature: "payments" } });
     return {
       success: false,
       error: t("checkout.failed"),

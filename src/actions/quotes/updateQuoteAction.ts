@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
@@ -79,7 +80,7 @@ export async function updateQuoteAction(
 
     return { success: true, data: { quote: toAdminQuote(quote) } };
   } catch (error) {
-    console.error("Error updating quote:", error);
+    reportError("Error updating quote", error, { tags: { feature: "quotes" } });
     return { success: false, error: "Failed to update quote" };
   }
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
@@ -354,7 +355,9 @@ export const createContactAction = async (
         locale,
       });
       if (!confirmation.success) {
-        console.error("⚠️ Contact confirmation email failed:", confirmation.error);
+        reportError("Contact confirmation email failed", confirmation.error, {
+          tags: { feature: "contact-form" },
+        });
       }
     }
 
@@ -364,7 +367,7 @@ export const createContactAction = async (
       errors: {},
     };
   } catch (error) {
-    console.error("Error in createContactAction:", error);
+    reportError("Error in createContactAction", error, { tags: { feature: "contacts" } });
     return {
       success: false,
       message: t("contact.failed"),

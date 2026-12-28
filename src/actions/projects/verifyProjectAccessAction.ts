@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/types/common";
 import type { VerifiedProjectAccess } from "@/types/project";
@@ -30,7 +31,7 @@ export async function verifyProjectAccessAction(
     const { projectCode: code, planName, finalAmount } = found.project;
     return { success: true, data: { project: { projectCode: code, planName, finalAmount } } };
   } catch (error) {
-    console.error("Error verifying project:", error);
+    reportError("Error verifying project", error, { tags: { feature: "projects" } });
     return { success: false, error: t("project.verificationFailed") };
   }
 }

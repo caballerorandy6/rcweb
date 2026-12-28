@@ -1,5 +1,6 @@
 // src/lib/email/senders/sendSubscriptionPortalLink.tsx
 
+import { reportError } from "@/lib/reportError";
 import { emailTranslator } from "../i18n";
 import { Resend } from "resend";
 import { render } from "@react-email/components";
@@ -47,7 +48,7 @@ export async function sendSubscriptionPortalLink(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("❌ Error sending subscription portal link:", errorMessage);
+    reportError("Error sending subscription portal link", error, { tags: { feature: "email" } });
     return { success: false, error: errorMessage };
   }
 }

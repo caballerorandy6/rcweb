@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { NextRequest, NextResponse } from "next/server";
 import twilio from "twilio";
 
@@ -15,6 +16,7 @@ export async function validateTwilioSignature(
     const signature = request.headers.get("x-twilio-signature");
 
     if (!signature) {
+      // Unsigned calls are bots probing the URL: logs only, not Sentry
       console.error("Missing Twilio signature header");
       return false;
     }
@@ -36,7 +38,7 @@ export async function validateTwilioSignature(
 
     return isValid;
   } catch (error) {
-    console.error("Error validating Twilio signature:", error);
+    reportError("Error validating Twilio signature", error, { tags: { feature: "twilio" } });
     return false;
   }
 }

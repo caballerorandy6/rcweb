@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
 import type { ActionResult } from "@/types/common";
@@ -54,7 +55,7 @@ export async function getInvoicesAction(): Promise<
 
     return { success: true, data: { invoices } };
   } catch (error) {
-    console.error("Error fetching invoices:", error);
+    reportError("Error fetching invoices", error, { tags: { feature: "invoices" } });
     return { success: false, error: "Failed to fetch invoices" };
   }
 }

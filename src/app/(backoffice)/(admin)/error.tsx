@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import Link from "next/link";
 import type { Route } from "next";
@@ -13,6 +14,7 @@ export default function AdminError({
 }) {
   useEffect(() => {
     console.error("Admin dashboard error:", error);
+    Sentry.captureException(error);
   }, [error]);
 
   return (

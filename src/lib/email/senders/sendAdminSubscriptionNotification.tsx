@@ -88,6 +88,7 @@ export async function sendAdminSubscriptionNotification(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
+    // Logs only: the caller reports the failed result to Sentry with its context
     console.error(
       "❌ Error sending admin subscription notification:",
       errorMessage

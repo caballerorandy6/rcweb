@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
 import { requireAdmin } from "@/lib/authGuard";
@@ -56,7 +57,7 @@ export async function getAllSubscriptionsAction(): Promise<
       },
     };
   } catch (error) {
-    console.error("❌ Error fetching subscriptions:", error);
+    reportError("Error fetching subscriptions", error, { tags: { feature: "subscriptions" } });
     return {
       success: false,
       error:

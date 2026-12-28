@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/authGuard";
@@ -57,7 +58,7 @@ export async function updateMaintenanceReportAction(
     if (report) revalidatePath(`/subscriptions/${report.subscriptionId}`);
     return { success: true };
   } catch (error) {
-    console.error("Error saving a maintenance report:", error);
+    reportError("Error saving a maintenance report", error, { tags: { feature: "subscriptions" } });
     return { success: false, error: "Failed to save the report" };
   }
 }

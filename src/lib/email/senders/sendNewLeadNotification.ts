@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
 import { render } from "@react-email/render";
 import NewLeadNotificationEmail from "../templates/NewLeadNotificationEmail";
@@ -61,13 +62,13 @@ export async function sendNewLeadNotification({
     });
 
     if (error) {
-      console.error("Error sending lead notification:", error);
+      reportError("Error sending lead notification", error, { tags: { feature: "email" } });
       return { success: false, error: error.message };
     }
 
     return { success: true };
   } catch (error) {
-    console.error("Error in sendNewLeadNotification:", error);
+    reportError("Error in sendNewLeadNotification", error, { tags: { feature: "email" } });
     return {
       success: false,
       error: error instanceof Error ? error.message : "Unknown error",

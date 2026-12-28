@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import type { AdminProject } from "@/types/project";
 import type { ActionResult } from "@/types/common";
@@ -43,7 +44,7 @@ export async function getAllProjectsAction(): Promise<
       },
     };
   } catch (error) {
-    console.error("Error fetching projects:", error);
+    reportError("Error fetching projects", error, { tags: { feature: "projects" } });
     return { success: false, error: "Failed to fetch projects" };
   }
 }

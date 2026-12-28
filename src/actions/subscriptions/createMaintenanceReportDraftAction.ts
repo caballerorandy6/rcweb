@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/authGuard";
@@ -48,7 +49,7 @@ export async function createMaintenanceReportDraftAction(input: {
     revalidatePath(`/subscriptions/${subscriptionId}`);
     return { success: true };
   } catch (error) {
-    console.error("Error drafting a maintenance report:", error);
+    reportError("Error drafting a maintenance report", error, { tags: { feature: "subscriptions" } });
     return { success: false, error: "Failed to draft the report" };
   }
 }

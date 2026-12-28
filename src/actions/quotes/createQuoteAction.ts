@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
@@ -81,7 +82,7 @@ export async function createQuoteAction(
       data: { quote: toAdminQuote({ ...quote, project: null }), emailError },
     };
   } catch (error) {
-    console.error("Error creating quote:", error);
+    reportError("Error creating quote", error, { tags: { feature: "quotes" } });
     return { success: false, error: "Failed to create quote" };
   }
 }

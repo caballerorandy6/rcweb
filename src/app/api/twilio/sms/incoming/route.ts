@@ -1,6 +1,7 @@
 // API Route to handle incoming SMS messages from Twilio
 // Twilio will POST to this endpoint when someone sends an SMS to your number
 
+import { reportError } from "@/lib/reportError";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import twilio from "twilio";
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("❌ Error processing incoming SMS:", error);
+    reportError("Error processing incoming SMS", error, { tags: { feature: "twilio-sms" } });
 
     // Return error response in TwiML format
     const twiml = new twilio.twiml.MessagingResponse();
@@ -243,7 +244,7 @@ async function logSmsInteraction(
       },
     });
   } catch (error) {
-    console.error("❌ Error logging SMS interaction:", error);
+    reportError("Error logging SMS interaction", error, { tags: { feature: "twilio-sms" } });
     // Don't throw - logging shouldn't break the flow
   }
 }

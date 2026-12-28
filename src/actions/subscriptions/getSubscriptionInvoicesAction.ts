@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import stripe from "@/lib/stripe";
@@ -65,7 +66,7 @@ export async function getSubscriptionInvoicesAction(
 
     return { success: true, data: { invoices: invoiceData } };
   } catch (error) {
-    console.error("❌ Error fetching invoices:", error);
+    reportError("Error fetching invoices", error, { tags: { feature: "subscriptions" } });
     return {
       success: false,
       error:

@@ -1,3 +1,4 @@
+import { reportError } from "@/lib/reportError";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import { rateLimiters } from "@/lib/rateLimit";
 import Credentials from "next-auth/providers/credentials";
@@ -76,7 +77,7 @@ export const authConfig: NextAuthConfig = {
           };
         } catch (error) {
           if (error instanceof AccountLockedError) throw error;
-          console.error("Auth error:", error);
+          reportError("Auth error", error, { tags: { feature: "auth" } });
           return null;
         }
       },

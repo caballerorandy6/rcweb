@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import twilio from "twilio";
 import type { ActionResult } from "@/types/common";
 import { requireAdmin } from "@/lib/authGuard";
@@ -138,7 +139,7 @@ export async function getSmsDeliveryStatsAction(
       data: stats,
     };
   } catch (error) {
-    console.error("Error fetching SMS delivery stats:", error);
+    reportError("Error fetching SMS delivery stats", error, { tags: { feature: "campaigns" } });
     const errorObj = error as { message?: string };
     return {
       success: false,

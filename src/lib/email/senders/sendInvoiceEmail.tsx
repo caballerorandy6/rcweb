@@ -87,6 +87,7 @@ export async function sendInvoiceEmail(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
+    // Logs only: the caller reports the failed result to Sentry with its context
     console.error(`❌ Error sending invoice email (${type}):`, errorMessage);
     return { success: false, error: errorMessage };
   }

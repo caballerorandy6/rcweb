@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/authGuard";
@@ -67,7 +68,7 @@ export async function addMaintenanceLogAction(
     revalidatePath(`/subscriptions/${subscriptionId}`);
     return { success: true };
   } catch (error) {
-    console.error("Error adding a maintenance log entry:", error);
+    reportError("Error adding a maintenance log entry", error, { tags: { feature: "subscriptions" } });
     return { success: false, error: "Failed to save the entry" };
   }
 }

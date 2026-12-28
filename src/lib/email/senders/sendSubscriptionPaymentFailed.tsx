@@ -52,6 +52,7 @@ export async function sendSubscriptionPaymentFailed(
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
+    // Logs only: the caller reports the failed result to Sentry with its context
     console.error("❌ Error sending payment failed email:", errorMessage);
     return { success: false, error: errorMessage };
   }

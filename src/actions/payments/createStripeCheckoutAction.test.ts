@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // vi.mock is hoisted above the imports, so the mocks it uses must be too
-const { sessionsCreate, createInitialPaymentCheckout, checkActionRateLimit } = vi.hoisted(() => {
+const { sessionsCreate, createInitialPaymentCheckout, checkActionRateLimit, captureException } = vi.hoisted(() => {
   process.env.STRIPE_MAINTENANCE_PRICE_ID = "price_test_maintenance";
   return {
     sessionsCreate: vi.fn(),
     createInitialPaymentCheckout: vi.fn(),
     checkActionRateLimit: vi.fn(),
+    captureException: vi.fn(),
   };
 });
 
@@ -14,6 +15,7 @@ vi.mock("next-intl/server", () => ({
   getLocale: vi.fn().mockResolvedValue("en"),
   getTranslations: vi.fn().mockResolvedValue((key: string) => key),
 }));
+vi.mock("@sentry/nextjs", () => ({ captureException }));
 vi.mock("@/lib/stripe", () => ({ default: { checkout: { sessions: { create: sessionsCreate } } } }));
 vi.mock("@/lib/project/initialPaymentCheckout", () => ({ createInitialPaymentCheckout }));
 vi.mock("@/lib/rateLimit", () => ({ rateLimiters: { api: { name: "api" } }, checkActionRateLimit }));
@@ -40,6 +42,8 @@ beforeEach(() => {
 function expectNothingOpened() {
   expect(sessionsCreate).not.toHaveBeenCalled();
   expect(createInitialPaymentCheckout).not.toHaveBeenCalled();
+  // A refused request is an expected outcome, not an incident
+  expect(captureException).not.toHaveBeenCalled();
 }
 
 describe("createStripeCheckoutAction: what the browser sends", () => {
@@ -158,5 +162,38 @@ describe("createStripeCheckoutAction: monthly plan", () => {
     const result = await createStripeCheckoutAction({ planId: monthly.id, customer });
 
     expect(result).toEqual({ success: false, error: "checkout.failed" });
+  });
+});
+
+describe("createStripeCheckoutAction: a failure reaches Sentry", () => {
+  it("reports the Stripe error of the monthly plan, which the customer never sees", async () => {
+    const stripeError = new Error("No such price: 'price_test_maintenance'");
+    sessionsCreate.mockRejectedValue(stripeError);
+
+    const result = await createStripeCheckoutAction({ planId: monthly.id, customer });
+
+    expect(result).toEqual({ success: false, error: "checkout.failed" });
+    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(captureException).toHaveBeenCalledWith(
+      stripeError,
+      expect.objectContaining({ tags: { feature: "payments" } })
+    );
+  });
+
+  it("reports a deposit Checkout that could not be opened", async () => {
+    const stripeError = new Error("Invalid API Key provided");
+    createInitialPaymentCheckout.mockRejectedValue(stripeError);
+
+    const result = await createStripeCheckoutAction({ planId: oneTime.id, customer });
+
+    expect(result).toEqual({ success: false, error: "checkout.failed" });
+    expect(captureException).toHaveBeenCalledTimes(1);
+    expect(captureException.mock.calls[0][0]).toBe(stripeError);
+  });
+
+  it("stays silent when the session opens", async () => {
+    await createStripeCheckoutAction({ planId: monthly.id, customer });
+
+    expect(captureException).not.toHaveBeenCalled();
   });
 });

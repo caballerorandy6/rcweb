@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
@@ -24,7 +25,7 @@ export async function deleteContactAction(
 
     return { success: true };
   } catch (error) {
-    console.error("Error deleting contact:", error);
+    reportError("Error deleting contact", error, { tags: { feature: "contacts" } });
     return { success: false, error: "Failed to delete contact" };
   }
 }

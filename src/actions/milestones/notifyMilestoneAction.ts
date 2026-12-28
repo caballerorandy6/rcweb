@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { requireAdmin } from "@/lib/authGuard";
 import { notifyMilestoneCompleted } from "@/lib/milestone/notifyMilestoneCompleted";
 import { MilestoneIdSchema } from "@/lib/milestone/milestoneInput";
@@ -37,7 +38,7 @@ export async function notifyMilestoneAction(
     }
     return { success: true, data: { milestone: result.milestone } };
   } catch (error) {
-    console.error("Error notifying milestone:", error);
+    reportError("Error notifying milestone", error, { tags: { feature: "milestones" } });
     return { success: false, error: "Failed to email the customer" };
   }
 }

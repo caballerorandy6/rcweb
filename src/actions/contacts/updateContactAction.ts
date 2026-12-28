@@ -1,5 +1,6 @@
 "use server";
 
+import { reportError } from "@/lib/reportError";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { ActionResultSimple } from "@/types/common";
@@ -39,7 +40,7 @@ export async function updateContactAction(
 
     return { success: true };
   } catch (error) {
-    console.error("Error updating contact:", error);
+    reportError("Error updating contact", error, { tags: { feature: "contacts" } });
     return { success: false, error: "Failed to update contact" };
   }
 }

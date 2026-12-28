@@ -1,5 +1,6 @@
 // src/lib/email/senders/sendMaintenanceReportEmail.tsx
 
+import { reportError } from "@/lib/reportError";
 import { emailTranslator, formatMonth } from "../i18n";
 import { render } from "@react-email/components";
 import { MaintenanceReportEmail, type MaintenanceReportEmailProps } from "../templates";
@@ -35,7 +36,7 @@ export async function sendMaintenanceReportEmail(
     return result.success ? { success: true } : { success: false, error: result.error };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("❌ Error sending maintenance report email:", errorMessage);
+    reportError("Error sending maintenance report email", error, { tags: { feature: "email" } });
     return { success: false, error: errorMessage };
   }
 }
