@@ -129,7 +129,7 @@ Redesign pricing depends on the scope:
 
 I offer a 50/50 payment structure: half upfront, half on delivery. No paying 100% before seeing results.
 
-[Check detailed pricing here](/services/web-design-houston).
+[Check detailed pricing here](/services/website-redesign-houston).
 
 ---
 
@@ -143,4 +143,4 @@ Or call: [+1 (346) 375-7534](tel:+13463757534)
 
 ---
 
-*Randy Caballero is a full-stack web developer in Houston, TX. [View website redesign services](/services/web-design-houston).*
+*Randy Caballero is a full-stack web developer in Houston, TX. [View website redesign services](/services/website-redesign-houston).*

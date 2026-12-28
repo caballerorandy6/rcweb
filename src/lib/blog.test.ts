@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAllPosts, getAllSlugs, getPostBySlug } from "./blog";
+import { getAllPosts, getAllSlugs, getPostBySlug, latestPostDate } from "./blog";
 import { siteConfig } from "@/config/site";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -91,5 +91,29 @@ describe("blog content", () => {
       expect(english.locale).toBe("en");
       expect(english.translations).toContain("en");
     });
+  });
+});
+
+describe("latestPostDate", () => {
+  it("returns the most recent publication or revision date", () => {
+    expect(
+      latestPostDate([
+        { date: "2026-03-24", updated: "2026-10-18" },
+        { date: "2026-12-09" },
+        { date: "2026-03-30", updated: "2026-10-25" },
+      ])
+    ).toBe("2026-12-09");
+  });
+
+  it("counts a revision that is newer than every publication", () => {
+    expect(
+      latestPostDate([{ date: "2026-12-09" }, { date: "2026-03-24", updated: "2026-12-20" }])
+    ).toBe("2026-12-20");
+  });
+
+  it("ignores posts without a date and returns undefined when none has one", () => {
+    expect(latestPostDate([{ date: "" }, { date: "2026-03-24" }])).toBe("2026-03-24");
+    expect(latestPostDate([{ date: "" }])).toBeUndefined();
+    expect(latestPostDate([])).toBeUndefined();
   });
 });

@@ -9,8 +9,6 @@ type Crumb = {
   name?: string;
   pathname?: AppPathname;
   params?: Record<string, string | number>;
-  /** A node without its own page (e.g. "Case Studies"): keeps the old URL */
-  href?: string;
 };
 
 /** BreadcrumbList items with translated labels and the URLs of the current language */
@@ -19,7 +17,7 @@ export async function localizedBreadcrumbs(locale: Locale, crumbs: Crumb[]) {
   return crumbs.map((crumb) => ({
     name: crumb.key ? t(crumb.key) : (crumb.name ?? ""),
     item: `${siteConfig.baseUrl}${
-      crumb.pathname ? localizePathname(crumb.pathname, locale, crumb.params) : (crumb.href ?? "")
+      crumb.pathname ? localizePathname(crumb.pathname, locale, crumb.params) : ""
     }`,
   }));
 }

@@ -19,7 +19,7 @@ export default async function CaseStudyPage({ caseKey, locale }: { caseKey: Case
   const { data, meta, pathname } = await getCaseStudy(caseKey, locale);
   const crumbs = await localizedBreadcrumbs(locale, [
     { key: "home", pathname: "/" },
-    { key: "caseStudies", href: "/case-study" },
+    { key: "caseStudies", pathname: "/projects-portfolio" },
     { name: meta.crumb, pathname },
   ]);
 

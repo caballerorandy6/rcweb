@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "./sitemap";
-import { getAllPosts } from "@/lib/blog";
+import { getAllPosts, latestPostDate } from "@/lib/blog";
 import { siteConfig } from "@/config/site";
 
 describe("sitemap", () => {
@@ -40,6 +40,14 @@ describe("sitemap", () => {
       const entry = entries.find((item) => item.url === english);
       expect(Boolean(entry?.alternates), post.slug).toBe(translated);
     }
+  });
+
+  it("dates the blog index by its newest post in each language", () => {
+    const english = entries.find((entry) => entry.url === `${siteConfig.baseUrl}/blog`);
+    const spanish = entries.find((entry) => entry.url === `${siteConfig.baseUrl}/es/blog`);
+    expect(english?.lastModified).toBe(latestPostDate(getAllPosts("en")));
+    expect(spanish?.lastModified).toBe(latestPostDate(getAllPosts("es")));
+    expect(english?.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it("never emits a URL twice or a relative date", () => {

@@ -40,7 +40,6 @@ const storeService = service("ecommerce-houston");
 export const caseStudyShapes: Record<CaseStudyKey, CaseStudyShape> = {
   alBarril: {
     pathname: "/case-study/al-barril",
-    // Railway address until albarril.com switches over (one constant in data.ts)
     siteUrl: AL_BARRIL_URL,
     image: "/al-barril.avif",
     stats: [

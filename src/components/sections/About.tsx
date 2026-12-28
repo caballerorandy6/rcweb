@@ -4,7 +4,6 @@ import Image from "next/image";
 import Heading from "@/components/ui/Heading";
 import Button from "@/components/ui/Button";
 import { UserPlusIcon, MapPinIcon } from "@heroicons/react/24/outline";
-import Script from "next/script";
 import { getLocale, getTranslations } from "next-intl/server";
 import { localizePathname } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
@@ -21,9 +20,8 @@ const About = async () => {
 
   return (
     <>
-      {/* Schema Markup para SEO */}
-      <Script
-        id="about-schema"
+      {/* Person schema: a plain <script> so it ships in the initial HTML */}
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd({
