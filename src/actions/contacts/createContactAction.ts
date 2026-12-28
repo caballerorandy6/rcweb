@@ -18,6 +18,7 @@ import { checkFormStartToken } from "@/lib/formTimer";
 import { offers } from "@/lib/data";
 import { CONTACT_CHANNEL_LABELS } from "@/lib/contactChannel";
 import { checkActionRateLimit, rateLimiters } from "@/lib/rateLimit";
+import { findContactEmails } from "@/lib/contactEmail";
 
 export interface CreateContactAction {
   success: boolean;
@@ -144,19 +145,16 @@ export const createContactAction = async (
     const safePhone = sanitizePhone(phone);
     const safeMessage = escapeHtml(message);
 
-    // 1. Buscar contacto por email
-    let contact = email
-      ? await prisma.contact.findFirst({
-          where: { emails: { some: { email } } },
-          include: { emails: true, phones: true },
-        })
-      : null;
+    // 1. Buscar contacto por email. The form lowercases it, but a contact
+    // saved before that rule may hold the same mailbox with capitals
+    const [knownEmail] = email ? await findContactEmails(email) : [];
+    let contact: { id: string } | null = knownEmail?.contact ?? null;
 
     // 2. Si no existe por email, buscar por teléfono
     if (!contact && phone) {
       contact = await prisma.contact.findFirst({
         where: { phones: { some: { phone } } },
-        include: { emails: true, phones: true },
+        select: { id: true },
       });
     }
 
@@ -179,7 +177,9 @@ export const createContactAction = async (
                 ...(serviceInterest && { serviceInterest }),
                 ...(preferredChannel && { preferredChannel }),
               }),
-          emails: email
+          // A mailbox the contact already has (maybe with capitals) is not
+          // saved again in lowercase: it would get every campaign twice
+          emails: email && !knownEmail
             ? {
                 connectOrCreate: {
                   where: { email },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CheckoutRequestSchema, FormSchema, LoginSchema, QuoteInputSchema } from "./zod";
+import { BlogSubscriptionSchema, CheckoutRequestSchema, FormSchema, LoginSchema, QuoteInputSchema } from "./zod";
 
 describe("FormSchema (contact form)", () => {
   const valid = {
@@ -16,6 +16,17 @@ describe("FormSchema (contact form)", () => {
   it("rejects an invalid email", () => {
     const result = FormSchema.safeParse({ ...valid, email: "ana@" });
     expect(result.success).toBe(false);
+  });
+
+  it("stores the email lowercased and without surrounding spaces", () => {
+    const result = FormSchema.parse({ ...valid, email: "  John.Doe@Gmail.com " });
+    expect(result.email).toBe("john.doe@gmail.com");
+  });
+
+  it("answers a missing email with the form's own message", () => {
+    const result = FormSchema.safeParse({ ...valid, email: undefined });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toBe("Invalid email address");
   });
 
   it("rejects a message over 500 characters", () => {
@@ -58,6 +69,13 @@ describe("CheckoutRequestSchema", () => {
     });
     expect(result.success).toBe(true);
     expect(result.data).not.toHaveProperty("amount");
+  });
+});
+
+describe("BlogSubscriptionSchema", () => {
+  it("lowercases and trims the email", () => {
+    expect(BlogSubscriptionSchema.parse({ email: " Ana@Example.com " })).toEqual({ email: "ana@example.com" });
+    expect(BlogSubscriptionSchema.safeParse({ email: "ana@" }).success).toBe(false);
   });
 });
 

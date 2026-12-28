@@ -1,20 +1,21 @@
 import { prisma } from "@/lib/prisma";
+import { findContactEmails } from "@/lib/contactEmail";
 
 /**
- * Stops marketing to the contact that owns this address. Returns the contact
- * when it was subscribed (so the caller may confirm by email), null when the
- * address is unknown or already out.
+ * Stops marketing to every contact that owns this address, however it was
+ * capitalized when saved. Returns the first contact that was subscribed (so
+ * the caller may confirm by email), null when the address is unknown or
+ * already out.
  */
 export async function optOutEmail(address: string) {
-  const contact = await prisma.contact.findFirst({
-    where: { emails: { some: { email: address } } },
-    select: { id: true, name: true, locale: true, marketingConsent: true },
-  });
-  if (!contact || !contact.marketingConsent) return null;
+  const subscribed = (await findContactEmails(address))
+    .map((row) => row.contact)
+    .filter((contact) => contact.marketingConsent);
+  if (subscribed.length === 0) return null;
 
-  await prisma.contact.update({
-    where: { id: contact.id },
+  await prisma.contact.updateMany({
+    where: { id: { in: [...new Set(subscribed.map((contact) => contact.id))] } },
     data: { marketingConsent: false },
   });
-  return contact;
+  return subscribed[0];
 }
