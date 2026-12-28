@@ -46,4 +46,18 @@ describe("deleteFailedEmailsAction", () => {
     });
     expect(contact.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ["c1"] } } });
   });
+
+  it("deletes an address that was saved with capitals", async () => {
+    contactEmail.findMany.mockResolvedValue([{ id: "e1", email: "Bad@X.com", contactId: "c1" }]);
+    contactEmail.deleteMany.mockResolvedValue({ count: 1 });
+    contact.findMany.mockResolvedValue([]);
+
+    const result = await deleteFailedEmailsAction(["bad@x.com"]);
+
+    expect(contactEmail.findMany.mock.calls[0][0].where).toEqual({
+      OR: [{ email: { equals: "bad@x.com", mode: "insensitive" } }],
+    });
+    expect(contactEmail.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ["e1"] } } });
+    expect(result).toEqual({ success: true, data: { deletedCount: 1, cleanedContactsCount: 0 } });
+  });
 });

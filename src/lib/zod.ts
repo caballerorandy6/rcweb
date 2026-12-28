@@ -20,6 +20,10 @@ export type ContactValidationMessages = {
   messageShort: string;
 };
 
+/** An email trimmed and lowercased before it is validated, as it is stored */
+const normalizedEmail = (message: string) =>
+  z.string({ message }).trim().toLowerCase().pipe(z.email({ message }));
+
 /**
  * Contact form schema with messages in the visitor's language. The client
  * builds it from `useTranslations("Forms.validation")`; the server validates
@@ -28,7 +32,8 @@ export type ContactValidationMessages = {
 export function buildFormSchema(m: ContactValidationMessages) {
   return z.object({
     name: z.string().min(2, { message: m.nameShort }),
-    email: z.email({ message: m.emailInvalid }),
+    // Lowercased: the unsubscribe link and every lookup use the address that way
+    email: normalizedEmail(m.emailInvalid),
     phone: z
       .string()
       .min(10, { message: m.phoneShort })
@@ -133,7 +138,7 @@ export type LoginData = z.infer<typeof LoginSchema>;
 
 /** Single-email forms (manage subscription, blog) with the message in the visitor's language */
 export function buildEmailSchema(message: string) {
-  return z.object({ email: z.email({ message }) });
+  return z.object({ email: normalizedEmail(message) });
 }
 
 // Manage Subscription Schema

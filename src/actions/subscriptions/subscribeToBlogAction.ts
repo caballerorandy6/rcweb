@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { BlogSubscriptionData, BlogSubscriptionSchema } from "@/lib/zod";
 import { sendNewLeadNotification } from "@/lib/email/senders/sendNewLeadNotification";
 import { checkActionRateLimit, rateLimiters } from "@/lib/rateLimit";
+import { findContactEmails } from "@/lib/contactEmail";
 
 const SOURCE = "blog_subscription";
 
@@ -28,23 +29,23 @@ export const subscribeToBlogAction = async (data: BlogSubscriptionData) => {
     return { success: false, message: t("blog.invalid") };
   }
 
-  const email = parsedData.data.email.toLowerCase();
+  // Already lowercased by the schema
+  const { email } = parsedData.data;
 
   try {
-    const existingEmail = await prisma.contactEmail.findUnique({
-      where: { email },
-      select: { contact: { select: { id: true, marketingConsent: true } } },
-    });
+    // Also finds the mailbox saved with capitals before emails were lowercased
+    const existing = await findContactEmails(email);
 
-    if (existingEmail) {
+    if (existing.length > 0) {
       // Same answer as a new sign-up: the form must not tell who is on the list
-      if (existingEmail.contact.marketingConsent) {
+      if (existing.some((row) => row.contact.marketingConsent)) {
         return { success: true, message: t("blog.subscribed") };
       }
 
-      // Known lead (or someone who unsubscribed) opting back in
+      // Known lead (or someone who unsubscribed) opting back in. Only one
+      // contact when the mailbox is saved twice: one copy of each campaign
       await prisma.contact.update({
-        where: { id: existingEmail.contact.id },
+        where: { id: existing[0].contact.id },
         data: { marketingConsent: true },
       });
 

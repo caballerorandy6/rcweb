@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
 import { requireAdmin } from "@/lib/authGuard";
+import { findContactEmails } from "@/lib/contactEmail";
 
 const EmailListSchema = z.array(z.string().trim().min(3).max(320)).min(1).max(5000);
 
@@ -29,22 +30,8 @@ export async function deleteFailedEmailsAction(
       };
     }
 
-    // Normalize email addresses to lowercase
-    const normalizedEmails = parsed.data.map((email) => email.toLowerCase());
-
-    // Get all ContactEmail records that match
-    const contactEmailsToDelete = await prisma.contactEmail.findMany({
-      where: {
-        email: {
-          in: normalizedEmails,
-        },
-      },
-      select: {
-        id: true,
-        email: true,
-        contactId: true,
-      },
-    });
+    // Get all ContactEmail records that match, also those saved with capitals
+    const contactEmailsToDelete = await findContactEmails(parsed.data);
 
     // Delete ContactEmail records
     const result = await prisma.contactEmail.deleteMany({

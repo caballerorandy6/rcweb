@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 
-const { findFirst, update, create, auth, checkActionRateLimit, verifyRecaptcha } = vi.hoisted(() => ({
+const { findEmails, findFirst, update, create, auth, checkActionRateLimit, verifyRecaptcha } = vi.hoisted(() => ({
+  // Lookup by email (ContactEmail rows); findFirst is the lookup by phone
+  findEmails: vi.fn(),
   findFirst: vi.fn(),
   update: vi.fn(),
   create: vi.fn(),
@@ -15,7 +17,9 @@ vi.mock("next-intl/server", () => ({
   getMessages: async () => en,
   getTranslations: async () => (key: string) => key,
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { contact: { findFirst, update, create } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { contactEmail: { findMany: findEmails }, contact: { findFirst, update, create } },
+}));
 vi.mock("@/lib/auth", () => ({ auth }));
 vi.mock("@/lib/rateLimit", () => ({ checkActionRateLimit, rateLimiters: { contact: {} } }));
 vi.mock("@/lib/recaptchaServer", () => ({ verifyRecaptcha }));
@@ -47,7 +51,11 @@ const form = {
   service: "" as const,
 };
 
+/** The contact that already holds the form's mailbox, saved as `email` */
+const known = (email = form.email) => [{ id: "e1", email, contactId: "c1", contact: { id: "c1" } }];
+
 function arrange({ admin = false, limited = false } = {}) {
+  findEmails.mockResolvedValue([]);
   auth.mockResolvedValue(admin ? { user: { role: "ADMIN" } } : null);
   checkActionRateLimit.mockResolvedValue({ success: !limited });
   verifyRecaptcha.mockResolvedValue(true);
@@ -89,7 +97,7 @@ describe("createContactAction, visitor", () => {
 
     expect(result.success).toBe(true);
     expect(verifyRecaptcha).not.toHaveBeenCalled();
-    expect(findFirst).not.toHaveBeenCalled();
+    expect(findEmails).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -111,7 +119,7 @@ describe("createContactAction, visitor", () => {
       expect((await createContactAction(form, "token", token)).success).toBe(true);
     }
     expect(verifyRecaptcha).not.toHaveBeenCalled();
-    expect(findFirst).not.toHaveBeenCalled();
+    expect(findEmails).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -140,7 +148,7 @@ describe("createContactAction, visitor", () => {
 
   it("cannot rename an existing contact nor withdraw its marketing consent", async () => {
     arrange();
-    findFirst.mockResolvedValueOnce({ id: "c1", name: "Real Name", marketingConsent: true, emails: [], phones: [] });
+    findEmails.mockResolvedValue(known());
 
     await createContactAction({ ...form, name: "Someone Else", marketingConsent: false }, "token", started());
 
@@ -152,12 +160,50 @@ describe("createContactAction, visitor", () => {
 
   it("can give marketing consent to an existing contact", async () => {
     arrange();
-    findFirst.mockResolvedValueOnce({ id: "c1", name: "Real Name", marketingConsent: false, emails: [], phones: [] });
+    findEmails.mockResolvedValue(known());
 
     await createContactAction({ ...form, marketingConsent: true }, "token", started());
 
     expect(update.mock.calls[0][0].data.marketingConsent).toBe(true);
     expect(update.mock.calls[0][0].data).not.toHaveProperty("name");
+  });
+});
+
+describe("createContactAction, email capitals", () => {
+  it("saves a new contact's email lowercased and without spaces", async () => {
+    arrange();
+    findFirst.mockResolvedValue(null);
+
+    await createContactAction({ ...form, email: "  John.Doe@Gmail.com " }, "token", started());
+
+    expect(findEmails.mock.calls[0][0].where).toEqual({
+      OR: [{ email: { equals: "john.doe@gmail.com", mode: "insensitive" } }],
+    });
+    expect(create.mock.calls[0][0].data.emails).toEqual({ create: { email: "john.doe@gmail.com" } });
+  });
+
+  it("does not save a second email for a contact that holds the mailbox with capitals", async () => {
+    arrange();
+    findEmails.mockResolvedValue(known("John.Doe@Gmail.com"));
+
+    await createContactAction({ ...form, email: "john.doe@gmail.com" }, "token", started());
+
+    expect(create).not.toHaveBeenCalled();
+    expect(findFirst).not.toHaveBeenCalled();
+    expect(update.mock.calls[0][0].where).toEqual({ id: "c1" });
+    expect(update.mock.calls[0][0].data.emails).toBeUndefined();
+  });
+
+  it("adds the lowercased email to a contact found by phone", async () => {
+    arrange();
+    findFirst.mockResolvedValue({ id: "c2" });
+
+    await createContactAction({ ...form, email: "New@Example.com" }, "token", started());
+
+    expect(update.mock.calls[0][0].where).toEqual({ id: "c2" });
+    expect(update.mock.calls[0][0].data.emails).toEqual({
+      connectOrCreate: { where: { email: "new@example.com" }, create: { email: "new@example.com" } },
+    });
   });
 });
 
@@ -188,7 +234,7 @@ describe("createContactAction, admin", () => {
 
   it("edits the name and consent of an existing contact", async () => {
     arrange({ admin: true });
-    findFirst.mockResolvedValueOnce({ id: "c1", name: "Old", marketingConsent: true, emails: [], phones: [] });
+    findEmails.mockResolvedValue(known());
 
     await createContactAction({ ...form, name: "New Name" }, undefined, undefined, "manual");
 
