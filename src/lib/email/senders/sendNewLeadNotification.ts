@@ -48,6 +48,7 @@ export async function sendNewLeadNotification({
       contact_form: "Contact Form",
       guide_download: "Guide Download",
       blog_subscription: "Blog Subscription",
+      blog_resubscribe_request: "Asked to rejoin the newsletter",
       sms_opt_in: "SMS",
       exit_intent: "Exit Intent",
     };

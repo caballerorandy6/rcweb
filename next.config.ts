@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import createNextIntlPlugin from "next-intl/plugin";
 import { buildContentSecurityPolicy } from "./src/lib/security/csp";
+import { privateRouteSources } from "./src/config/privateRoutes";
 
 // Points the server at the per-request i18n config (locale + messages)
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -99,6 +100,14 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // Pages whose URL is the customer's credential (config/privateRoutes):
+      // the address is never sent as a referrer, to Stripe or anyone else, nor
+      // left in document.referrer for the next page. Listed after the general
+      // rule because the last matching header wins.
+      ...privateRouteSources().map((source) => ({
+        source,
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      })),
       {
         // Randy's résumé is linked from About for visitors, not for search
         // results (a PDF cannot carry a robots meta tag)

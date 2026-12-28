@@ -43,11 +43,6 @@ export const trackManualContact = () => {
   sendEvent("manual_event_CONTACT");
 };
 
-/** Google Ads conversion "close_convert_lead": a lead became a customer. */
-export const trackLeadConversion = () => {
-  sendEvent("close_convert_lead");
-};
-
 /** E.164 as Google expects it for user-provided data; US numbers get +1. */
 const toE164 = (phone: string): string | undefined => {
   const digits = phone.replace(/\D/g, "");
@@ -72,15 +67,6 @@ export const trackSubmitLeadForm = (email?: string, phone?: string) => {
     window.gtag("set", "user_data", userData);
   }
   sendEvent("SUBMIT_LEAD_FORM");
-};
-
-/** GA4 `purchase` event, also the Ads purchase conversion. */
-export const trackPurchase = (
-  value: number,
-  currency: string = "USD",
-  transactionId?: string
-) => {
-  sendEvent("purchase", { value, currency, transaction_id: transactionId });
 };
 
 /** A click on a phone, WhatsApp or email link, wherever it is on the site */

@@ -26,6 +26,7 @@ const sourceLabels: Record<string, string> = {
   google_places: "Google Places Import",
   sms_opt_in: "SMS Opt-In",
   blog_subscription: "Blog Subscription",
+  blog_resubscribe_request: "Asked to rejoin the newsletter",
   whatsapp: "WhatsApp",
   schedule_call: "Schedule Call",
   manual: "Manual Entry",

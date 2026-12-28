@@ -30,6 +30,8 @@ const publicPaths = [
   "/project/00000000-0000-4000-8000-000000000000",
   "/final-payment",
   "/payment-complete",
+  "/unsubscribe",
+  "/es/presupuesto/00000000-0000-4000-8000-000000000000",
   "/admin/login",
 ];
 

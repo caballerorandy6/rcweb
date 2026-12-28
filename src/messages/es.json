@@ -2074,6 +2074,7 @@
       "invalid": "Escribe un correo electrónico válido",
       "subscribed": "Te has suscrito al blog correctamente.",
       "failed": "Ocurrió un error al suscribirte al blog.",
+      "tooFast": "Eso fue muy rápido. Revisa tu correo electrónico e inténtalo de nuevo.",
       "tooMany": "Demasiados intentos. Vuelve a intentarlo en un minuto."
     },
     "unsubscribe": {

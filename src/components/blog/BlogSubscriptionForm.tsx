@@ -6,11 +6,12 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ErrorMessage } from "@hookform/error-message";
 import { buildEmailSchema, type BlogSubscriptionData } from "@/lib/zod";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { EnvelopeIcon } from "@heroicons/react/24/outline";
 import { subscribeToBlogAction } from "@/actions/subscriptions/subscribeToBlogAction";
+import { startContactFormAction } from "@/actions/contacts/startContactFormAction";
 import { trackFBLead } from "@/components/tracking/FacebookPixel";
 import { trackLinkedInConversion } from "@/lib/linkedin";
 import { trackSubmitLeadForm } from "@/lib/analytics";
@@ -25,6 +26,16 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
   // The form appears twice in a post: ids must not repeat
   const emailId = useId();
   const schema = useMemo(() => buildEmailSchema(t("invalidEmail")), [t]);
+  // The server's signed start time, asked for on the first touch so the
+  // server can tell how long the form was open (same check as the contact form)
+  const formStart = useRef<Promise<string | undefined> | null>(null);
+  const [honeypot, setHoneypot] = useState("");
+
+  const requestFormStart = () =>
+    (formStart.current ??= startContactFormAction().catch(() => {
+      formStart.current = null; // retried on submit
+      return undefined;
+    }));
   const {
     register,
     handleSubmit,
@@ -41,7 +52,17 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
     const toastId = toast.loading(t("toasts.subscribing"));
 
     try {
-      const result = await subscribeToBlogAction(data);
+      // Without it the server takes the submission for a bot's and drops it
+      // while answering "subscribed": a person must see the failure instead
+      const formStartToken = await requestFormStart();
+      if (!formStartToken) {
+        toast.error(t("toasts.failed"), { id: toastId });
+        return;
+      }
+
+      // The honeypot travels to the server, which decides: an error here
+      // would only teach a bot what to fake
+      const result = await subscribeToBlogAction(data, formStartToken, honeypot);
 
       if (result.success) {
         // Track conversions
@@ -72,7 +93,23 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
 
         <p className="text-gray-400 text-sm font-inter mb-6">{t("text")}</p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          onFocus={() => void requestFormStart()}
+          className="relative space-y-4"
+        >
+          {/* Honeypot field - hidden from users, visible to bots */}
+          <input
+            type="text"
+            name="address_confirm"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            autoComplete="new-password"
+            tabIndex={-1}
+            className="absolute left-[-9999px] opacity-0 h-0 w-0 pointer-events-none"
+            aria-hidden="true"
+          />
+
           {/* Email Field */}
           <div>
             <label htmlFor={emailId} className="sr-only">

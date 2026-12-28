@@ -73,7 +73,6 @@ async function findPaidDeposit(sessionId: string): Promise<PaymentSuccessData | 
     depositAmount: deposit.amount,
     depositTax: deposit.taxAmount,
     finalAmount: final.amount,
-    stripeSessionId: sessionId,
   };
 }
 

@@ -14,10 +14,7 @@ import {
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import type { PaymentSuccessData } from "@/types/project";
-import { trackLeadConversion, trackPurchase } from "@/lib/analytics";
 import { formatCurrency } from "@/lib/utils";
-import { trackFBPurchase } from "@/components/tracking/FacebookPixel";
-import { trackLinkedInConversion } from "@/lib/linkedin";
 
 interface PaymentSuccessClientProps {
   project?: PaymentSuccessData | null;
@@ -45,23 +42,9 @@ export default function PaymentSuccess({
         origin: { y: 0.6 },
       });
 
-      // Track purchase conversion (deposit paid)
-      const paymentAmount = project.depositAmount;
-
-      trackPurchase(
-        paymentAmount / 100, // Convert cents to dollars
-        'USD',
-        project.stripeSessionId ?? undefined
-      );
-
-      // Track Facebook Pixel Purchase
-      trackFBPurchase(paymentAmount / 100, 'USD');
-
-      // Track LinkedIn Conversion
-      trackLinkedInConversion();
-
-      // Track lead conversion (payment completed = lead converted to customer)
-      trackLeadConversion();
+      // No purchase event is sent to Google, Meta or LinkedIn from here: this
+      // page's address carries the Checkout Session id, so it loads no
+      // analytics at all (see config/privateRoutes)
     }
   }, [project, error]);
 

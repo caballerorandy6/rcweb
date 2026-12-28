@@ -264,6 +264,8 @@ Estos proveedores cumplen los marcos de protección de datos aplicables y aplica
 
 Google Analytics es un servicio de analítica web de Google que registra e informa del tráfico de un sitio web. Para más información sobre las prácticas de privacidad de Google, visita: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 
+Google Analytics no se carga en las páginas a las que te enviamos un enlace privado: presupuestos, avance del proyecto, enlaces de pago y confirmaciones de pago, gestión de la suscripción y la página de baja del boletín. Por eso el enlace privado, la sesión de pago y la dirección de correo que van en esas direcciones no se envían a Google, y esas páginas no cuentan en nuestras estadísticas de tráfico.
+
 ### Marketing por correo electrónico
 
 #### Resend
@@ -288,7 +290,7 @@ Puedes consultar su Política de privacidad en: [https://stripe.com/privacy](htt
 
 ### Medición publicitaria
 
-Por ahora no hacemos publicidad de pago, así que no se carga ningún píxel publicitario. Si en el futuro hacemos campañas, podríamos cargar Google Ads, el píxel de Meta o la Insight Tag de LinkedIn para medir si esos anuncios generan contactos o compras; actualizaríamos esta política, y el interruptor de medición de la sección «Cookies», más abajo, los desactiva junto con Analytics. Sus políticas de privacidad:
+Por ahora no hacemos publicidad de pago, así que no se carga ningún píxel publicitario. Si en el futuro hacemos campañas, podríamos cargar Google Ads, el píxel de Meta o la Insight Tag de LinkedIn para medir si esos anuncios generan contactos; actualizaríamos esta política, y el interruptor de medición de la sección «Cookies», más abajo, los desactiva junto con Analytics. Igual que Analytics, no se cargarían en las páginas de enlace privado indicadas más arriba. Sus políticas de privacidad:
 
 - Google Ads: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 - Meta: [https://www.facebook.com/privacy/policy](https://www.facebook.com/privacy/policy)
@@ -306,7 +308,7 @@ Política de privacidad de Google: [https://policies.google.com/privacy](https:/
 
 #### Sentry
 
-Cuando algo falla en el sitio web o en nuestros servidores (por ejemplo, al cobrar un pago, crear una factura o enviar un correo), los detalles técnicos del error se envían a Sentry para que podamos corregirlo: la página, el tipo de navegador, en algunos casos la dirección IP de la solicitud y números de referencia internos, como el identificador de un proyecto o de una sesión de pago. No incluimos deliberadamente nombres, direcciones de correo, números de teléfono ni datos de tarjetas en estos informes. Estos datos se conservan 90 días.
+Cuando algo falla en el sitio web o en nuestros servidores (por ejemplo, al cobrar un pago, crear una factura o enviar un correo), los detalles técnicos del error se envían a Sentry para que podamos corregirlo: la página, el tipo de navegador, en algunos casos la dirección IP de la solicitud y números de referencia internos, como el identificador de un proyecto o de una sesión de pago. De una página de enlace privado solo se envía el tipo de página: la parte privada de la dirección, y cualquier correo electrónico que contenga, se elimina antes de que salga el informe. No incluimos deliberadamente nombres, direcciones de correo, números de teléfono ni datos de tarjetas en estos informes. Estos datos se conservan 90 días.
 
 Política de privacidad de Sentry: [https://sentry.io/privacy/](https://sentry.io/privacy/)
 
