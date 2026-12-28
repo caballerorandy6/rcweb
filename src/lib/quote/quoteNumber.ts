@@ -1,3 +1,4 @@
+import { businessYear } from "@/lib/businessCalendar";
 import { prisma } from "@/lib/prisma";
 
 const QUOTE_NUMBER_PATTERN = /^Q-(\d{4})-(\d{3,})$/;
@@ -18,12 +19,13 @@ export function nextQuoteNumber(existing: readonly string[], year: number): stri
 }
 
 /**
- * Sequential per year, like invoice numbers. There is one admin, so the
+ * Sequential per year, like invoice numbers; the year is the one of the
+ * business day in Houston, not of the server clock. There is one admin, so the
  * read-then-write race is theoretical; the unique index turns it into an
  * error rather than a duplicate.
  */
 export async function generateQuoteNumber(now: Date = new Date()): Promise<string> {
-  const year = now.getFullYear();
+  const year = businessYear(now);
   const existing = await prisma.quote.findMany({
     where: { quoteNumber: { startsWith: `Q-${year}-` } },
     select: { quoteNumber: true },

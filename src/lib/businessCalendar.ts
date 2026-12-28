@@ -16,6 +16,11 @@ export function businessDayKey(instant: Date): string {
   return businessToday(instant);
 }
 
+/** The Houston calendar year an instant falls in: 7 pm on Dec 31 is still the old year */
+export function businessYear(instant: Date): number {
+  return Number(businessToday(instant).slice(0, 4));
+}
+
 /** A calendar day (midnight UTC) `delta` days away */
 export function shiftDays(day: Date, delta: number): Date {
   return new Date(day.getTime() + delta * DAY_MS);

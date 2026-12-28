@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { nextInvoiceNumber, validateInvoiceNumber } from "./generateInvoiceNumber";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const findMany = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/prisma", () => ({ prisma: { invoice: { findMany } } }));
+
+import {
+  generateInvoiceNumber,
+  nextInvoiceNumber,
+  validateInvoiceNumber,
+} from "./generateInvoiceNumber";
 
 describe("nextInvoiceNumber", () => {
   it("starts the year at 001", () => {
@@ -23,6 +31,33 @@ describe("nextInvoiceNumber", () => {
     // Sorted as text, "999" comes after "1000": the highest number must win
     expect(nextInvoiceNumber(["INV-2026-999", "INV-2026-1000"], 2026)).toBe(
       "INV-2026-1001"
+    );
+  });
+});
+
+describe("generateInvoiceNumber", () => {
+  beforeEach(() => {
+    findMany.mockReset().mockResolvedValue([]);
+  });
+
+  it("takes the year from the Houston day, not from the UTC clock", async () => {
+    // 7 pm on Dec 31, 2026 in Houston: the server clock is already in 2027
+    findMany.mockResolvedValue([{ invoiceNumber: "INV-2026-004" }]);
+
+    await expect(generateInvoiceNumber(new Date("2027-01-01T01:00:00Z"))).resolves.toBe(
+      "INV-2026-005"
+    );
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { invoiceNumber: { startsWith: "INV-2026-" } } })
+    );
+  });
+
+  it("starts the new year at Houston midnight", async () => {
+    await expect(generateInvoiceNumber(new Date("2027-01-01T06:00:00Z"))).resolves.toBe(
+      "INV-2027-001"
+    );
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { invoiceNumber: { startsWith: "INV-2027-" } } })
     );
   });
 });

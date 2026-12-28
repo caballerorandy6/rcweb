@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   businessDay,
   businessDayKey,
+  businessYear,
   dayStartInstant,
   startOfBusinessMonth,
   startOfBusinessWeek,
@@ -13,6 +14,13 @@ describe("businessCalendar", () => {
     const evening = new Date("2026-12-01T02:00:00Z");
     expect(businessDayKey(evening)).toBe("2026-11-30");
     expect(businessDay(evening).toISOString()).toBe("2026-11-30T00:00:00.000Z");
+  });
+
+  it("reads the year in Houston, not in UTC", () => {
+    // 7 pm on Dec 31 in Houston is already Jan 1 in UTC
+    expect(businessYear(new Date("2027-01-01T01:00:00Z"))).toBe(2026);
+    // Midnight in Houston: the new year begins
+    expect(businessYear(new Date("2027-01-01T06:00:00Z"))).toBe(2027);
   });
 
   it("starts a day at Houston midnight in and out of daylight time", () => {

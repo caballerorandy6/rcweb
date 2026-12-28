@@ -1,6 +1,7 @@
 // lib/invoice/generateInvoiceNumber.ts
 // Sequential invoice numbers: INV-YYYY-NNN, restarting every year
 
+import { businessYear } from "@/lib/businessCalendar";
 import { prisma } from "@/lib/prisma";
 
 /** INV-2026-001 … INV-2026-999, INV-2026-1000: three digits or more */
@@ -22,13 +23,14 @@ export function nextInvoiceNumber(existing: string[], year: number): string {
 }
 
 /**
- * Proposes the next invoice number of the current year. It reserves nothing:
+ * Proposes the next invoice number of the current year, the one of the
+ * business day in Houston and not of the server clock. It reserves nothing:
  * two invoices created at once get the same proposal, and the unique
  * `invoiceNumber` decides who keeps it. Call it through saveInvoice(), which
  * asks for another number when it loses.
  */
-export async function generateInvoiceNumber(): Promise<string> {
-  const year = new Date().getFullYear();
+export async function generateInvoiceNumber(now: Date = new Date()): Promise<string> {
+  const year = businessYear(now);
   const invoices = await prisma.invoice.findMany({
     where: { invoiceNumber: { startsWith: `INV-${year}-` } },
     select: { invoiceNumber: true },
