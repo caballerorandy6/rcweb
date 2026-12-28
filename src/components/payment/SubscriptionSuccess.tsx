@@ -24,10 +24,7 @@ export type SubscriptionSuccessData = Pick<
   | "email"
   | "stripeSubscriptionId"
 >;
-import { trackLeadConversion, trackPurchase } from "@/lib/analytics";
 import { formatCurrency, formatDate as formatDateUtil } from "@/lib/utils";
-import { trackFBPurchase } from "@/components/tracking/FacebookPixel";
-import { trackLinkedInConversion } from "@/lib/linkedin";
 
 interface SubscriptionSuccessProps {
   subscription?: SubscriptionSuccessData | null;
@@ -50,20 +47,8 @@ export default function SubscriptionSuccess({
         spread: 70,
         origin: { y: 0.6 },
       });
-
-      trackPurchase(
-        subscription.amount / 100,
-        subscription.currency,
-        subscription.stripeSubscriptionId
-      );
-
-      // Track Facebook Pixel Purchase
-      trackFBPurchase(subscription.amount / 100, subscription.currency);
-
-      // Track LinkedIn Conversion
-      trackLinkedInConversion();
-
-      trackLeadConversion();
+      // No purchase event for Google, Meta or LinkedIn: this page loads no
+      // analytics (its address carries the Checkout Session id)
     }
   }, [subscription, error]);
 

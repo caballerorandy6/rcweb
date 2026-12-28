@@ -55,7 +55,8 @@
 ```
 src/
   app/
-    [locale]/        public pages (en/es)
+    [locale]/        public pages (en/es), with analytics
+    (private)/       customer links (quote, project, payment, unsubscribe): no analytics
     (backoffice)/    admin login and dashboard
     api/             chat, auth, Stripe webhook, Twilio, cron jobs, invoices
   actions/           server actions

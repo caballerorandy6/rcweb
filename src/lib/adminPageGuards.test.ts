@@ -25,10 +25,10 @@ const prismaComponents = [join(SRC, "app"), join(SRC, "components")]
 
 // Customer pages: the unguessable token in the URL is the credential
 const PUBLIC_PRISMA_COMPONENTS: Record<string, string> = {
-  "app/[locale]/quote/[token]/page.tsx": "quote, by its token",
-  "app/[locale]/pay/[token]/page.tsx": "final payment, by the project's payment token",
-  "app/[locale]/manage-subscription/[token]/page.tsx": "billing portal, by the subscription's token",
-  "app/[locale]/payment-success/page.tsx": "receipt, by the Checkout Session id Stripe returns",
+  "app/(private)/[locale]/quote/[token]/page.tsx": "quote, by its token",
+  "app/(private)/[locale]/pay/[token]/page.tsx": "final payment, by the project's payment token",
+  "app/(private)/[locale]/manage-subscription/[token]/page.tsx": "billing portal, by the subscription's token",
+  "app/(private)/[locale]/payment-success/page.tsx": "receipt, by the Checkout Session id Stripe returns",
 };
 
 describe("Server Components that read the database", () => {

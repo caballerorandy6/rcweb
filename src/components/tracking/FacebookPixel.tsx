@@ -45,10 +45,6 @@ export const trackFBEvent = (
 };
 
 // Specific event trackers
-export const trackFBPurchase = (value: number, currency = "USD") => {
-  trackFBEvent("Purchase", { value, currency });
-};
-
 export const trackFBLead = () => {
   trackFBEvent("Lead");
 };

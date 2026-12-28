@@ -122,5 +122,4 @@ export type PaymentSuccessData = {
   /** Sales tax paid with the deposit, in cents */
   depositTax: number;
   finalAmount: number;
-  stripeSessionId: string | null;
 };

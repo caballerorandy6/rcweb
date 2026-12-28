@@ -12,7 +12,7 @@ import { useSyncExternalStore } from "react";
  * always "not opted out", so there is no hydration mismatch.
  */
 
-/** Keep in sync with the inline Consent Mode script in app/layout.tsx. */
+/** Keep in sync with the inline Consent Mode script in app/[locale]/layout.tsx. */
 export const ANALYTICS_OPT_OUT_KEY = "analytics-opt-out";
 
 let hydrated = false;

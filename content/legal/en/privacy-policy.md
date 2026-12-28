@@ -263,6 +263,8 @@ These providers comply with applicable data protection frameworks and implement 
 
 Google Analytics is a web analytics service offered by Google that tracks and reports website traffic. For more information on the privacy practices of Google, please visit: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 
+Google Analytics is not loaded on the pages We send You a private link to: quotes, project progress, payment links and payment confirmations, subscription management and the newsletter unsubscribe page. The private link, the payment session and the email address in those addresses are therefore not sent to Google, and those pages are not counted in Our traffic statistics.
+
 ### Email Marketing
 
 #### Resend
@@ -287,7 +289,7 @@ Their Privacy Policy can be viewed at: [https://stripe.com/privacy](https://stri
 
 ### Advertising Measurement
 
-We are not running paid advertising at the moment, so no ad pixel is loaded. If We run campaigns in the future, We may load Google Ads, the Meta Pixel or the LinkedIn Insight Tag to measure whether those ads lead to contacts or purchases; this policy will be updated, and the measurement switch in the Cookies section below turns them off together with Analytics. Their privacy policies:
+We are not running paid advertising at the moment, so no ad pixel is loaded. If We run campaigns in the future, We may load Google Ads, the Meta Pixel or the LinkedIn Insight Tag to measure whether those ads lead to contacts; this policy will be updated, and the measurement switch in the Cookies section below turns them off together with Analytics. Like Analytics, they would not be loaded on the private-link pages listed above. Their privacy policies:
 
 - Google Ads: [https://policies.google.com/privacy](https://policies.google.com/privacy)
 - Meta: [https://www.facebook.com/privacy/policy](https://www.facebook.com/privacy/policy)
@@ -305,7 +307,7 @@ Google Privacy Policy: [https://policies.google.com/privacy](https://policies.go
 
 #### Sentry
 
-When something breaks on the website or on Our servers (for example while taking a payment, creating an invoice or sending an email), technical details about the error are sent to Sentry so We can fix it: the page, the browser type, in some cases the IP address of the request, and internal reference numbers such as a project or payment session ID. We do not deliberately include names, email addresses, phone numbers or card details in these reports. This data is kept for 90 days.
+When something breaks on the website or on Our servers (for example while taking a payment, creating an invoice or sending an email), technical details about the error are sent to Sentry so We can fix it: the page, the browser type, in some cases the IP address of the request, and internal reference numbers such as a project or payment session ID. For a private-link page only the kind of page is sent: the private part of the address, and any email address in it, is removed before the report leaves. We do not deliberately include names, email addresses, phone numbers or card details in these reports. This data is kept for 90 days.
 
 Sentry Privacy Policy: [https://sentry.io/privacy/](https://sentry.io/privacy/)
 
