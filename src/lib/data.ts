@@ -63,11 +63,8 @@ export const experience: ExperienceProps[] = experienceShapes.map((shape) => ({
 
 export { experienceShapes };
 
-/**
- * Al Barril runs on its Railway address until its own domain goes live; then
- * this is the only line to change.
- */
-export const AL_BARRIL_URL = "https://web-production-7bc02.up.railway.app/";
+/** Al Barril's own domain (the old Railway address redirects here) */
+export const AL_BARRIL_URL = "https://albarril.com/";
 
 export const projects: ProjectProps[] = [
   // Clients, current and past, first, then demos (`demo: true`, labelled on the card and never

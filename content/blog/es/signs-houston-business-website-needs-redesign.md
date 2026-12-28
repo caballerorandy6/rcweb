@@ -126,7 +126,7 @@ El precio de un rediseño depende del alcance:
 
 Trabajo con un esquema de pago 50/50: la mitad al inicio y la otra mitad a la entrega. Nada de pagar el 100% antes de ver resultados.
 
-[Consulta los precios detallados aquí](/es/servicios/diseno-web-houston).
+[Consulta los precios detallados aquí](/es/servicios/rediseno-web-houston).
 
 ---
 

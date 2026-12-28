@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { getAllPosts } from "@/lib/blog";
+import { getAllPosts, latestPostDate } from "@/lib/blog";
 import { offers, offerSlug } from "@/lib/data";
 import { LEGAL_LAST_UPDATED } from "@/lib/company";
 import { languageAlternates, localizePathname } from "@/i18n/paths";
@@ -12,8 +12,11 @@ type LocalizedParams = Params | ((locale: Locale) => Params);
 type StaticRoute = {
   pathname: AppPathname;
   params?: LocalizedParams;
-  /** Date of the last content change (YYYY-MM-DD). Bump it when the page changes. */
-  lastModified: string;
+  /**
+   * Date of the last content change (YYYY-MM-DD). Bump it when the page
+   * changes, or derive it per language when the content decides it.
+   */
+  lastModified: string | ((locale: Locale) => string | undefined);
   changeFrequency: "weekly" | "monthly";
   priority: number;
 };
@@ -26,7 +29,8 @@ type StaticRoute = {
 const STATIC_ROUTES: StaticRoute[] = [
   { pathname: "/", lastModified: "2026-11-02", changeFrequency: "weekly", priority: 1.0 },
   { pathname: "/about", lastModified: "2026-11-02", changeFrequency: "monthly", priority: 0.8 },
-  { pathname: "/blog", lastModified: "2026-10-22", changeFrequency: "weekly", priority: 0.8 },
+  // The index changes when a post is published or revised, in each language
+  { pathname: "/blog", lastModified: (locale) => latestPostDate(getAllPosts(locale)), changeFrequency: "weekly", priority: 0.8 },
   { pathname: "/schedule", lastModified: "2026-10-25", changeFrequency: "monthly", priority: 0.9 },
   { pathname: "/projects-portfolio", lastModified: "2026-10-25", changeFrequency: "monthly", priority: 0.8 },
   { pathname: "/case-study/al-barril", lastModified: "2026-12-09", changeFrequency: "monthly", priority: 0.7 },
@@ -51,7 +55,9 @@ const STATIC_ROUTES: StaticRoute[] = [
   { pathname: "/refund-policy", lastModified: LEGAL_LAST_UPDATED.version, changeFrequency: "monthly", priority: 0.5 },
 ];
 
-type EntryFields = Pick<MetadataRoute.Sitemap[number], "lastModified" | "changeFrequency" | "priority">;
+type EntryFields = Pick<MetadataRoute.Sitemap[number], "changeFrequency" | "priority"> & {
+  lastModified?: StaticRoute["lastModified"];
+};
 
 /**
  * One `<url>` per language for a page that exists in both, each listing the
@@ -64,6 +70,7 @@ function localizedEntries(pathname: AppPathname, params: LocalizedParams | undef
     url: `${siteConfig.baseUrl}${localizePathname(pathname, locale, typeof params === "function" ? params(locale) : params)}`,
     alternates: { languages },
     ...fields,
+    lastModified: typeof fields.lastModified === "function" ? fields.lastModified(locale) : fields.lastModified,
   }));
 }
 
@@ -75,9 +82,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // English posts define the list; a post appears in Spanish (and with
   // alternates) only once its translation exists in content/blog/es.
   const postEntries = getAllPosts().flatMap((post) => {
-    const fields: EntryFields = {
+    const fields = {
       lastModified: post.updated || post.date || undefined,
-      changeFrequency: "monthly",
+      changeFrequency: "monthly" as const,
       priority: 0.7,
     };
     const params = { slug: post.slug };

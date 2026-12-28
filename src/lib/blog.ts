@@ -126,6 +126,16 @@ export const getAllPosts = cache((locale: Locale = routing.defaultLocale): BlogP
   return posts.sort((a, b) => (a.date < b.date ? 1 : -1));
 });
 
+/**
+ * Newest date among the posts (revision when there is one, else publication),
+ * YYYY-MM-DD: the last time the blog index really changed. Undefined when no
+ * post has a date.
+ */
+export function latestPostDate(posts: Pick<BlogPost, "date" | "updated">[]): string | undefined {
+  const dates = posts.map((post) => post.updated || post.date).filter(Boolean);
+  return dates.length > 0 ? dates.reduce((latest, date) => (date > latest ? date : latest)) : undefined;
+}
+
 /** One post in `locale`, or null when it does not exist in that language */
 export const getPostBySlug = cache(
   (slug: string, locale: Locale = routing.defaultLocale): BlogPost | null => {
