@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // vi.mock is hoisted above the imports, so the mocks it uses must be too
-const { sessionsCreate, createInitialPaymentCheckout } = vi.hoisted(() => {
+const { sessionsCreate, createInitialPaymentCheckout, checkActionRateLimit } = vi.hoisted(() => {
   process.env.STRIPE_MAINTENANCE_PRICE_ID = "price_test_maintenance";
-  return { sessionsCreate: vi.fn(), createInitialPaymentCheckout: vi.fn() };
+  return {
+    sessionsCreate: vi.fn(),
+    createInitialPaymentCheckout: vi.fn(),
+    checkActionRateLimit: vi.fn(),
+  };
 });
 
 vi.mock("next-intl/server", () => ({
@@ -12,6 +16,7 @@ vi.mock("next-intl/server", () => ({
 }));
 vi.mock("@/lib/stripe", () => ({ default: { checkout: { sessions: { create: sessionsCreate } } } }));
 vi.mock("@/lib/project/initialPaymentCheckout", () => ({ createInitialPaymentCheckout }));
+vi.mock("@/lib/rateLimit", () => ({ rateLimiters: { api: { name: "api" } }, checkActionRateLimit }));
 vi.mock("@/lib/projectUrl", () => ({ SITE_BASE_URL: "https://example.test" }));
 
 import { checkoutPlans } from "@/lib/data";
@@ -24,6 +29,7 @@ const monthly = checkoutPlans.find((plan) => plan.mode === "subscription")!;
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
+  checkActionRateLimit.mockResolvedValue({ success: true });
   sessionsCreate.mockResolvedValue({ url: "https://checkout.stripe.test/sub" });
   createInitialPaymentCheckout.mockResolvedValue({
     sessionUrl: "https://checkout.stripe.test/dep",
@@ -86,6 +92,33 @@ describe("createStripeCheckoutAction: what the browser sends", () => {
       locale: "en",
     });
     expect(sessionsCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe("createStripeCheckoutAction: request limit", () => {
+  it.each([
+    ["the one-time plan", oneTime.id],
+    ["the monthly plan", monthly.id],
+  ])("refuses %s over the limit without calling Stripe", async (_name, planId) => {
+    checkActionRateLimit.mockResolvedValue({ success: false, error: "Too many requests" });
+
+    const result = await createStripeCheckoutAction({ planId, customer });
+
+    expect(result).toEqual({ success: false, error: "tooManyRequests" });
+    expectNothingOpened();
+  });
+
+  it("counts every valid request against the api limiter", async () => {
+    await createStripeCheckoutAction({ planId: oneTime.id, customer });
+
+    expect(checkActionRateLimit).toHaveBeenCalledTimes(1);
+    expect(checkActionRateLimit).toHaveBeenCalledWith({ name: "api" });
+  });
+
+  it("does not spend the limit on a request that fails validation", async () => {
+    await createStripeCheckoutAction({ planId: "", customer });
+
+    expect(checkActionRateLimit).not.toHaveBeenCalled();
   });
 });
 

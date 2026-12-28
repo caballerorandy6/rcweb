@@ -26,6 +26,7 @@ import {
 } from "@heroicons/react/24/outline";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
 
 type Props = PageProps<"/[locale]/restaurant-websites-houston">;
 
@@ -106,7 +107,7 @@ export default async function RestaurantWebsitesPage({ params }: Props) {
       <JsonLdForFaq faqs={faqs} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd) }}
       />
 
       <div className="bg-gray-950">

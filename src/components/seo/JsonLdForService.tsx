@@ -1,6 +1,7 @@
 import type { Offer } from "@/lib/data";
 import { offerToSchemaOffer } from "@/lib/seo/offerJsonLd";
 import { ORGANIZATION_ID } from "@/components/seo/JsonLdForLocalBusiness";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
 
 /** One Service entity per catalogue offer, on the home page */
 export function JsonLdForService({ offer }: { offer: Offer }) {
@@ -22,7 +23,7 @@ export function JsonLdForService({ offer }: { offer: Offer }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }

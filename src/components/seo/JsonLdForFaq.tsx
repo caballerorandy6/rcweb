@@ -1,3 +1,5 @@
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
+
 /**
  * Generate JSON-LD structured data for a FAQ page in Next.js
  *
@@ -42,7 +44,7 @@ export function JsonLdForFaq({ faqs }: JsonLdForFaqProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }

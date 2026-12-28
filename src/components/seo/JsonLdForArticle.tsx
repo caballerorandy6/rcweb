@@ -20,6 +20,7 @@
  */
 
 import { ORGANIZATION_ID } from "@/components/seo/JsonLdForLocalBusiness";
+import { serializeJsonLd } from "@/lib/seo/jsonLd";
 
 type JsonLdForArticleProps = {
   url: string;
@@ -73,7 +74,7 @@ export function JsonLdForArticle({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
   );
 }
