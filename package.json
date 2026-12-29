@@ -31,7 +31,7 @@
     "@react-pdf/renderer": "^4.9.0",
     "@sentry/nextjs": "^11.8.0",
     "@vercel/blob": "^3.0.1",
-    "@vercel/oidc": "^4.0.4",
+    "@vercel/oidc": "^6.0.1",
     "ai": "^7.0.184",
     "bcryptjs": "^3.0.3",
     "canvas-confetti": "^1.9.4",
