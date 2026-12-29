@@ -31,12 +31,13 @@ $$;
 -- 1. The last opt-in or opt-out word each number texted decides. The word is
 -- read from the message, as smsCommand() in src/lib/sms/keywords.ts does:
 -- until 2026-12-13 "command" missed UNSTOP, STOPALL, REVOKE, OPTOUT and "Stop."
+-- YES does not count: people text it to confirm an appointment
 WITH words AS (
   SELECT
     pg_temp.ran275_e164("phoneNumber") AS number,
     "createdAt" AS at,
     CASE
-      WHEN word IN ('START', 'UNSTOP', 'YES', 'SUBSCRIBE') THEN 'granted'
+      WHEN word IN ('START', 'UNSTOP', 'SUBSCRIBE') THEN 'granted'
       WHEN word IN ('STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'REVOKE', 'OPTOUT') THEN 'stopped'
     END AS consent
   FROM "SmsLog",
@@ -59,7 +60,8 @@ WHERE pg_temp.ran275_e164(p.phone) = latest.number;
 -- 2. Contacts the SMS webhook created whose text is missing from SmsLog (a
 -- failed log write was swallowed). Only the webhook writes type 'mobile', so
 -- the row itself proves the START or the STOP. With an email on the contact,
--- marketingConsent may come from the newsletter: those get no permission.
+-- marketingConsent may come from the newsletter, and with a YES in the log it
+-- may come from that YES: those get no permission.
 UPDATE "ContactPhone" p
 SET "smsConsent" = (CASE WHEN c."marketingConsent" THEN 'granted' ELSE 'stopped' END)::"SmsConsent",
     "smsConsentAt" = CASE WHEN c."marketingConsent" THEN c."createdAt" ELSE c."updatedAt" END,
@@ -69,6 +71,12 @@ WHERE c.id = p."contactId"
   AND p."smsConsentAt" IS NULL
   AND p.type = 'mobile'
   AND (c.source = 'sms_opt_in' OR (c.source = 'sms_opt_out' AND NOT c."marketingConsent"))
+  AND NOT (c."marketingConsent" AND EXISTS (
+    SELECT 1 FROM "SmsLog" l
+    WHERE l.direction = 'received'
+      AND regexp_replace(upper(l.message), '^[^A-Z]+|[^A-Z]+$', '', 'g') = 'YES'
+      AND pg_temp.ran275_e164(l."phoneNumber") = pg_temp.ran275_e164(p.phone)
+  ))
   AND NOT EXISTS (SELECT 1 FROM "ContactEmail" e WHERE e."contactId" = c.id);
 
 -- 3. E.164, except numbers that two rows share in different formats

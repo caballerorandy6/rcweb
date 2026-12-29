@@ -11,9 +11,13 @@ describe("smsCommand", () => {
   it("reads the opt-in and help words", () => {
     expect(smsCommand("start")).toBe("OPT_IN");
     expect(smsCommand("UNSTOP")).toBe("OPT_IN");
-    expect(smsCommand("Yes")).toBe("OPT_IN");
     expect(smsCommand("help?")).toBe("HELP");
     expect(smsCommand("info")).toBe("HELP");
+  });
+
+  it("treats YES as a message: it confirms an appointment, not marketing texts", () => {
+    expect(smsCommand("YES")).toBeNull();
+    expect(smsCommand("Yes!")).toBeNull();
   });
 
   it("treats a sentence as a message, not a command", () => {

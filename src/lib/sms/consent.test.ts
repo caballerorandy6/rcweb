@@ -98,6 +98,13 @@ describe("grantSms", () => {
     expect(db.rows[0]).toMatchObject({ smsConsent: "stopped", smsConsentAt: new Date(Date.UTC(2026, 5, 2)) });
   });
 
+  it("does not take a YES as the end of a STOP", async () => {
+    text("STOP", 1);
+    text("YES", 2);
+    db.rows = [row("a", NUMBER)];
+    expect(await grantSms(NUMBER, "admin")).toBe("stopped");
+  });
+
   it("can grant again once the number texted START after the STOP", async () => {
     text("STOP", 1);
     text("START", 2);

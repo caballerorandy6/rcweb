@@ -230,6 +230,17 @@ describe("incoming SMS", () => {
     expect(prisma.smsLog.create.mock.calls[0][0].data).toMatchObject({ message: "Hi, I need a <b>website</b>", command: null });
   });
 
+  it("passes a YES on to the admin and changes no permission", async () => {
+    prisma.contactPhone.findMany.mockResolvedValue([saved()]);
+    const xml = await (await sms(signed("/sms/incoming", { From: "+17135550123", Body: "YES" }))).text();
+    expect(sendEmail.mock.calls[0][0].subject).toBe("New text from Ana (+17135550123)");
+    expect(xml).toContain("Thanks for your message");
+    expect(xml).not.toContain("You are now subscribed");
+    expect(prisma.contactPhone.updateMany).not.toHaveBeenCalled();
+    expect(prisma.contact.create).not.toHaveBeenCalled();
+    expect(prisma.smsLog.create.mock.calls[0][0].data).toMatchObject({ message: "YES", command: null });
+  });
+
   it("stops forwarding a number that texts in a loop", async () => {
     limit.mockResolvedValue({ success: false });
     const xml = await (await sms(signed("/sms/incoming", { From: "+17135550123", Body: "spam" }))).text();

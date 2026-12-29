@@ -1,13 +1,13 @@
-// Keywords of a text to the business number. The opt-out and opt-in lists
-// are Twilio's default ones: Twilio blocks or unblocks the number on its
-// side for exactly these words, so the database must follow the same list.
+// Keywords of a text to the business number. They are Twilio's default lists,
+// which it applies on its side, except YES: Twilio unblocks the number with it,
+// but here it is a normal message. People answer YES to confirm an appointment,
+// and that is not agreeing to marketing texts.
 
 export type SmsCommand = "OPT_IN" | "OPT_OUT" | "HELP";
 
 const COMMANDS: Record<string, SmsCommand> = {
   START: "OPT_IN",
   UNSTOP: "OPT_IN",
-  YES: "OPT_IN",
   SUBSCRIBE: "OPT_IN",
   STOP: "OPT_OUT",
   STOPALL: "OPT_OUT",
