@@ -23,7 +23,7 @@ async function SMSContent() {
   const stats = await getSmsStatsAction();
   return (
     <SmsTabs>
-      <SendSmsCampaign initialStats={stats} />
+      <SendSmsCampaign initialStats={stats} renderedAt={new Date().toISOString()} />
       <SmsDeliveryStats />
     </SmsTabs>
   );

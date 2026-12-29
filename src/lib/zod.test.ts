@@ -7,7 +7,15 @@ describe("FormSchema (contact form)", () => {
     email: "ana@example.com",
     phone: "3463757534",
     marketingConsent: false,
+    smsConsent: false,
   };
+
+  it("stores the phone in E.164 and rejects one that is not valid", () => {
+    expect(FormSchema.parse({ ...valid, phone: "(346) 375-7534" }).phone).toBe("+13463757534");
+    expect(FormSchema.safeParse({ ...valid, phone: "346375753" }).error?.issues[0].message).toBe(
+      "Enter a valid phone number: 10 digits in the US, or + and the country code"
+    );
+  });
 
   it("accepts a contact without a message", () => {
     expect(FormSchema.safeParse(valid).success).toBe(true);

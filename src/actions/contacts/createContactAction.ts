@@ -20,6 +20,7 @@ import { offers } from "@/lib/data";
 import { CONTACT_CHANNEL_LABELS } from "@/lib/contactChannel";
 import { checkActionRateLimit, rateLimiters } from "@/lib/rateLimit";
 import { findContactEmails } from "@/lib/contactEmail";
+import { findPhoneRows, grantSms } from "@/lib/sms/consent";
 
 export interface CreateContactAction {
   success: boolean;
@@ -132,6 +133,7 @@ export const createContactAction = async (
       email,
       phone,
       marketingConsent,
+      smsConsent,
       message,
       service,
       preferredChannel,
@@ -151,16 +153,18 @@ export const createContactAction = async (
     const [knownEmail] = email ? await findContactEmails(email) : [];
     let contact: { id: string } | null = knownEmail?.contact ?? null;
 
-    // 2. Si no existe por email, buscar por teléfono
-    if (!contact && phone) {
-      contact = await prisma.contact.findFirst({
-        where: { phones: { some: { phone } } },
-        select: { id: true },
-      });
+    // 2. Si no existe por email, buscar por teléfono (en cualquier formato)
+    const phoneRows = await findPhoneRows(phone);
+    if (!contact && phoneRows.length > 0) {
+      contact = { id: phoneRows[0].contactId };
     }
 
     // 3. Si existe contacto, actualizar y agregar nuevos emails/phones
     if (contact) {
+      const contactId = contact.id;
+      const ownsPhone = phoneRows.some((row) => row.contactId === contactId);
+      // The row to move here when another contact has the number
+      const savedPhone = phoneRows.find((row) => row.phone === phone)?.phone ?? phoneRows[0]?.phone ?? phone;
       await prisma.contact.update({
         where: { id: contact.id },
         data: {
@@ -188,14 +192,14 @@ export const createContactAction = async (
                 },
               }
             : undefined,
-          phones: phone
-            ? {
+          phones: ownsPhone
+            ? undefined
+            : {
                 connectOrCreate: {
-                  where: { phone },
+                  where: { phone: savedPhone },
                   create: { phone },
                 },
-              }
-            : undefined,
+              },
         },
       });
     } else {
@@ -212,7 +216,7 @@ export const createContactAction = async (
             serviceInterest,
             preferredChannel: preferredChannel ?? null,
             emails: email ? { create: { email } } : undefined,
-            phones: phone ? { create: { phone } } : undefined,
+            phones: { create: { phone } },
             // UTM tracking data
             utmSource: utmData?.utmSource || null,
             utmMedium: utmData?.utmMedium || null,
@@ -228,10 +232,22 @@ export const createContactAction = async (
       }
     }
 
+    // The SMS permission belongs to the number. An empty box never takes it
+    // away, and a number that texted STOP stays out whoever ticks it; the
+    // visitor is not told, or the form would reveal who texted STOP
+    const sms = smsConsent ? await grantSms(phone, isAdmin ? "admin" : "contact_form") : null;
+
     // The admin adding a lead by hand needs no "new message" email nor a
     // confirmation to the customer: the contact is saved, nothing else.
     if (isAdmin) {
-      return { success: true, message: "Contact saved", errors: {} };
+      return {
+        success: true,
+        message:
+          sms === "stopped"
+            ? "Contact saved without SMS: this number texted STOP and only a START from it turns texts on"
+            : "Contact saved",
+        errors: {},
+      };
     }
 
     // 5. Verificar y reservar cuota para el email al admin

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { formatDollars } from "@/lib/utils";
 import { sendSmsCampaignAction } from "@/actions/campaigns/sendSMSCampaignAction";
 import { getSmsStatsAction } from "@/actions/stats/getSmsStatsAction";
+import { closedWindowMessage, SMS_HOURS_TEXT, smsSendWindow } from "@/lib/sms/sendWindow";
 
 interface SmsStats {
   eligibleContacts: number;
@@ -15,9 +16,18 @@ interface SmsStats {
 
 interface SendSmsCampaignProps {
   initialStats: SmsStats;
+  /** Server time of the render, so the first paint matches */
+  renderedAt: string;
 }
 
-export default function SendSmsCampaign({ initialStats }: SendSmsCampaignProps) {
+export default function SendSmsCampaign({ initialStats, renderedAt }: SendSmsCampaignProps) {
+  // The server checks the hours again; this only explains them in advance
+  const [now, setNow] = useState(() => new Date(renderedAt));
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  const sendWindow = smsSendWindow(now);
   const [message, setMessage] = useState("");
   const [testMode, setTestMode] = useState(true);
   const [stats, setStats] = useState<SmsStats>(initialStats);
@@ -27,6 +37,9 @@ export default function SendSmsCampaign({ initialStats }: SendSmsCampaignProps) 
   } | null>(null);
   const [isPending, startTransition] = useTransition();
   const charCount = message.length;
+  const outsideHours = !testMode && !sendWindow.open;
+  const nobodyToText = !testMode && stats.eligibleContacts === 0;
+  const cannotSend = isPending || !message || outsideHours || nobodyToText;
 
   const handleSend = async () => {
     if (!message) {
@@ -81,7 +94,7 @@ export default function SendSmsCampaign({ initialStats }: SendSmsCampaignProps) 
           <span className="text-gold font-bold">
             {stats.eligibleContacts}
           </span>{" "}
-          phone numbers will receive this SMS
+          phone numbers gave permission and will receive this SMS
         </p>
         <div className="grid grid-cols-2 gap-4 mt-3 text-sm">
           <div>
@@ -89,7 +102,7 @@ export default function SendSmsCampaign({ initialStats }: SendSmsCampaignProps) 
             <span className="text-white ml-2">{stats.totalPhones}</span>
           </div>
           <div>
-            <span className="text-gray-400">With consent:</span>
+            <span className="text-gray-400">With SMS permission:</span>
             <span className="text-green-400 ml-2">
               {stats.consentPercentage}%
             </span>
@@ -171,10 +184,19 @@ export default function SendSmsCampaign({ initialStats }: SendSmsCampaignProps) 
             <label htmlFor="testMode" className="text-white font-inter">
               Test Mode
               <span className="text-gray-400 text-sm ml-2">
-                (Send only to first contact - Cost: ${segmentCost.toFixed(4)})
+                (Send only to our own test numbers, at any hour)
               </span>
             </label>
           </div>
+
+          {/* Why a real campaign cannot go out now */}
+          {outsideHours || nobodyToText ? (
+            <p id="sms-blocked" className="max-w-none p-4 rounded-lg font-inter text-sm bg-yellow-500/10 text-yellow-200 border border-yellow-500/40">
+              {!sendWindow.open && outsideHours
+                ? closedWindowMessage(sendWindow.opensAt)
+                : "No phone number has permission to receive texts yet. A number gets it by texting START, with the SMS box of the contact form, or from Contacts."}
+            </p>
+          ) : null}
 
           {/* Result Message */}
           {result && (
@@ -193,18 +215,19 @@ export default function SendSmsCampaign({ initialStats }: SendSmsCampaignProps) 
           <div className="flex gap-4">
             <button
               onClick={handleSend}
-              disabled={isPending || !message}
+              disabled={cannotSend}
+              aria-describedby={outsideHours || nobodyToText ? "sms-blocked" : undefined}
               className={`flex-1 py-3 rounded-lg font-semibold transition-colors font-inter ${
                 testMode
                   ? "bg-blue-500 hover:bg-blue-600 text-white"
                   : "bg-blue-400 hover:bg-blue-500 text-black"
-              } ${isPending || !message ? "opacity-50 cursor-not-allowed" : ""}`}
+              } ${cannotSend ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               {isPending
                 ? "Sending…"
                 : testMode
                   ? `Send Test SMS ($${segmentCost.toFixed(4)})`
-                  : `Send to ${stats.eligibleContacts} Contacts (${formatDollars(segmentCost * stats.eligibleContacts)})`}
+                  : `Send to ${stats.eligibleContacts} Numbers (${formatDollars(segmentCost * stats.eligibleContacts)})`}
             </button>
           </div>
         </div>
@@ -229,7 +252,7 @@ export default function SendSmsCampaign({ initialStats }: SendSmsCampaignProps) 
             </h3>
             <ul className="text-sm text-gray-400 space-y-1 font-inter">
               <li>• Always include &quot;Reply STOP&quot;</li>
-              <li>• Send only 8 AM - 9 PM local time</li>
+              <li>• Hours: {SMS_HOURS_TEXT}</li>
               <li>• Identify your business</li>
               <li>• Honor opt-outs immediately</li>
             </ul>

@@ -61,8 +61,7 @@ const DialogForm = ({
       buildFormSchema({
         nameShort: v("nameShort"),
         emailInvalid: v("emailInvalid"),
-        phoneShort: v("phoneShort"),
-        phoneLong: v("phoneLong"),
+        phoneInvalid: v("phoneInvalid"),
         messageLong: v("messageLong"),
         messageShort: v("messageShort"),
       }),
@@ -102,6 +101,7 @@ const DialogForm = ({
       phone: "",
       message: "",
       marketingConsent: false,
+      smsConsent: false,
       service: "",
       preferredChannel: "call",
     },
@@ -399,23 +399,39 @@ const DialogForm = ({
             />
           </div>
 
-          {/** Marketing Consent Checkbox */}
-          <div className="group">
-            <label className="flex items-start space-x-3 cursor-pointer hover:bg-gray-800/30 p-3 rounded-lg transition duration-200">
-              <div className="flex items-center h-5 mt-1">
+          {/** Consent: email and SMS are separate permissions, both optional */}
+          <div className="space-y-2">
+            {(
+              [
+                ["marketingConsent", "emailConsent", "emailConsentNote"],
+                ["smsConsent", "smsConsent", "smsConsentNote"],
+              ] as const
+            ).map(([field, label, note]) => (
+              <div
+                key={field}
+                className="relative flex items-start gap-3 p-3 rounded-lg transition duration-200 hover:bg-gray-800/30"
+              >
                 <input
-                  {...register("marketingConsent")}
+                  {...register(field)}
+                  id={field}
                   type="checkbox"
-                  className="w-5 h-5 bg-gray-800/80 border-2 border-gray-700/60 rounded-sm text-gold focus:ring-2 focus:ring-gold/20 focus:ring-offset-0 focus:ring-offset-gray-900 checked:bg-gold checked:border-gold cursor-pointer transition duration-200 hover:border-gold/50"
+                  aria-describedby={`${field}-note`}
+                  className="relative z-10 mt-1 h-5 w-5 shrink-0 accent-gold cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                 />
+                <div className="flex-1 font-inter">
+                  {/* The label covers the whole block: a tap on the note counts too */}
+                  <label
+                    htmlFor={field}
+                    className="text-sm text-gray-300 leading-relaxed cursor-pointer after:absolute after:inset-0"
+                  >
+                    {t(label)}
+                  </label>
+                  <p id={`${field}-note`} className="mt-1 text-xs text-gray-400 leading-relaxed">
+                    {t(note)}
+                  </p>
+                </div>
               </div>
-              <div className="flex-1">
-                <span className="text-sm text-gray-300 font-inter leading-relaxed">
-                  {t("consent")}
-                  <span className="text-gray-400 block mt-1 text-xs">{t("consentNote")}</span>
-                </span>
-              </div>
-            </label>
+            ))}
           </div>
 
           {/** Submit Button */}

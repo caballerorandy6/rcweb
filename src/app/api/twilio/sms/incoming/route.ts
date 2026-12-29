@@ -9,6 +9,8 @@ import { readTwilioForm, validateTwilioSignature, forbiddenTwilioSmsResponse } f
 import { sendNewLeadNotification } from "@/lib/email/senders/sendNewLeadNotification";
 import { sendInboundSmsNotification } from "@/lib/email/senders/sendAdminPhoneNotification";
 import { smsCommand, type SmsCommand } from "@/lib/sms/keywords";
+import { findPhoneRows, startSms, stopSms } from "@/lib/sms/consent";
+import { toE164 } from "@/lib/phone";
 import * as Sentry from "@sentry/nextjs";
 import { rateLimiters } from "@/lib/rateLimit";
 
@@ -38,8 +40,8 @@ export async function POST(request: NextRequest) {
     // Initialize TwiML response
     const twiml = new twilio.twiml.MessagingResponse();
 
-    // Normalize phone number to E.164 format
-    const normalizedPhone = from.startsWith("+") ? from : `+1${from}`;
+    // Twilio sends E.164; a short code is not a phone number and stays as it is
+    const normalizedPhone = toE164(from) ?? from;
 
     // Handle different commands
     switch (command) {
@@ -54,7 +56,7 @@ export async function POST(request: NextRequest) {
         await handleOptOut(normalizedPhone);
         // Twilio automatically handles STOP, but we log it
         twiml.message(
-          "RC Web Solutions: You have been unsubscribed. You will not receive any more messages from us. Reply START to resubscribe."
+          "RC Web Solutions: You have been unsubscribed. You will not receive any more texts from us. Reply START to resubscribe."
         );
         break;
 
@@ -100,98 +102,69 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * Handle user opting in to SMS marketing
+ * START: this number, and only it, can be texted. The email consent of the
+ * contact does not change.
  */
 async function handleOptIn(phoneNumber: string) {
-  try {
-        // Check if contact exists with this phone number
-    const existingPhone = await prisma.contactPhone.findFirst({
-      where: { phone: phoneNumber },
-      include: { contact: true },
-    });
+  const rows = await findPhoneRows(phoneNumber);
 
-    if (existingPhone) {
-      // Update existing contact to opt-in
+  if (rows.length > 0) {
+    await startSms(rows);
+    // A number that once texted STOP was saved under that label
+    for (const { contactId, contact } of rows) {
+      if (!contact.name.startsWith("SMS Unsubscribed")) continue;
       await prisma.contact.update({
-        where: { id: existingPhone.contactId },
-        data: {
-          marketingConsent: true,
-          // A number that once texted STOP was saved under that label
-          ...(existingPhone.contact.name.startsWith("SMS Unsubscribed") && {
-            name: existingPhone.contact.name.replace("SMS Unsubscribed", "SMS Subscriber"),
-          }),
-          updatedAt: new Date(),
-        },
+        where: { id: contactId },
+        data: { name: contact.name.replace("SMS Unsubscribed", "SMS Subscriber") },
       });
-          } else {
-      // Create new contact with opt-in
-      await prisma.contact.create({
-        data: {
-          name: `SMS Subscriber ${phoneNumber.slice(-4)}`,
-          marketingConsent: true,
-          source: "sms_opt_in",
-          phones: {
-            create: {
-              phone: phoneNumber,
-              type: "mobile",
-            },
-          },
-        },
-      });
-
-      // Send notification to admin
-      sendNewLeadNotification({
-        leadName: `SMS Subscriber ${phoneNumber.slice(-4)}`,
-        leadPhone: phoneNumber,
-        source: "sms_opt_in",
-      }).catch(console.error);
     }
-  } catch (error) {
-    console.error("❌ Error handling opt-in:", error);
-    throw error;
+    return;
   }
+
+  const name = `SMS Subscriber ${phoneNumber.slice(-4)}`;
+  await prisma.contact.create({
+    data: {
+      name,
+      source: "sms_opt_in",
+      phones: {
+        create: {
+          phone: phoneNumber,
+          type: "mobile",
+          smsConsent: "granted",
+          smsConsentAt: new Date(),
+          smsConsentSource: "start_sms",
+        },
+      },
+    },
+  });
+  sendNewLeadNotification({ leadName: name, leadPhone: phoneNumber, source: "sms_opt_in" }).catch(console.error);
 }
 
-/**
- * Handle user opting out of SMS marketing
- */
+/** STOP: no more texts to this number. The contact keeps its email consent */
 async function handleOptOut(phoneNumber: string) {
-  try {
-        // Find contact with this phone number
-    const existingPhone = await prisma.contactPhone.findFirst({
-      where: { phone: phoneNumber },
-      include: { contact: true },
-    });
+  const rows = await findPhoneRows(phoneNumber);
 
-    if (existingPhone) {
-      // Update contact to opt-out
-      await prisma.contact.update({
-        where: { id: existingPhone.contactId },
-        data: {
-          marketingConsent: false,
-          updatedAt: new Date(),
-        },
-      });
-          } else {
-      // Create contact record with opt-out to prevent future messages
-      await prisma.contact.create({
-        data: {
-          name: `SMS Unsubscribed ${phoneNumber.slice(-4)}`,
-          marketingConsent: false,
-          source: "sms_opt_out",
-          phones: {
-            create: {
-              phone: phoneNumber,
-              type: "mobile",
-            },
-          },
-        },
-      });
-          }
-  } catch (error) {
-    console.error("❌ Error handling opt-out:", error);
-    throw error;
+  if (rows.length > 0) {
+    await stopSms(rows, "stop_sms");
+    return;
   }
+
+  // Saved so that nobody texts it later
+  await prisma.contact.create({
+    data: {
+      name: `SMS Unsubscribed ${phoneNumber.slice(-4)}`,
+      source: "sms_opt_out",
+      phones: {
+        create: {
+          phone: phoneNumber,
+          type: "mobile",
+          smsConsent: "stopped",
+          smsConsentAt: new Date(),
+          smsConsentSource: "stop_sms",
+        },
+      },
+    },
+  });
 }
 
 /**
@@ -202,10 +175,7 @@ async function forwardToAdmin(phoneNumber: string, text: string) {
   try {
     const { success } = await rateLimiters.inboundSms.limit(phoneNumber);
     if (!success) return;
-    const known = await prisma.contactPhone.findFirst({
-      where: { phone: phoneNumber },
-      select: { contact: { select: { name: true } } },
-    });
+    const [known] = await findPhoneRows(phoneNumber);
     const sent = await sendInboundSmsNotification({
       from: phoneNumber,
       text,

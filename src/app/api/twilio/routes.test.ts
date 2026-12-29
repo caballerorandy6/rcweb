@@ -8,7 +8,7 @@ const { sendEmail, prisma, limit } = vi.hoisted(() => {
     sendEmail: vi.fn(),
     limit: vi.fn(),
     prisma: {
-      contactPhone: { findFirst: vi.fn() },
+      contactPhone: { findMany: vi.fn(), updateMany: vi.fn() },
       contact: { update: vi.fn(), create: vi.fn() },
       smsLog: { create: vi.fn() },
     },
@@ -45,7 +45,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   sendEmail.mockResolvedValue({ success: true });
   limit.mockResolvedValue({ success: true });
-  prisma.contactPhone.findFirst.mockResolvedValue(null);
+  prisma.contactPhone.findMany.mockResolvedValue([]);
 });
 
 describe("Twilio signature", () => {
@@ -183,20 +183,46 @@ describe("voicemail emails", () => {
 });
 
 describe("incoming SMS", () => {
-  it("unsubscribes a known number on 'Stop.' and logs what was typed", async () => {
-    prisma.contactPhone.findFirst.mockResolvedValue({ contactId: "c1" });
+  /** A saved phone as the lookup returns it */
+  const saved = (name = "Ana") => ({ id: "p1", phone: "+17135550123", contactId: "c1", contact: { name } });
+
+  it("stops the texts of a known number on 'Stop.', not its emails, and logs what was typed", async () => {
+    prisma.contactPhone.findMany.mockResolvedValue([saved()]);
     const xml = await (await sms(signed("/sms/incoming", { From: "+17135550123", Body: "Stop.", MessageSid: "SM1" }))).text();
-    expect(prisma.contact.update).toHaveBeenCalledWith({
-      where: { id: "c1" },
-      data: expect.objectContaining({ marketingConsent: false }),
+    expect(prisma.contactPhone.updateMany).toHaveBeenCalledExactlyOnceWith({
+      where: { id: { in: ["p1"] }, smsConsent: { not: "stopped" } },
+      data: { smsConsent: "stopped", smsConsentAt: expect.any(Date), smsConsentSource: "stop_sms" },
     });
+    expect(prisma.contact.update).not.toHaveBeenCalled();
     expect(xml).toContain("You have been unsubscribed");
     expect(prisma.smsLog.create.mock.calls[0][0].data).toMatchObject({ message: "Stop.", command: "OPT_OUT" });
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
+  it("gives a known number its SMS permission back on START, without touching its emails", async () => {
+    prisma.contactPhone.findMany.mockResolvedValue([saved("SMS Unsubscribed 0123")]);
+    await sms(signed("/sms/incoming", { From: "+17135550123", Body: "START" }));
+    expect(prisma.contactPhone.updateMany).toHaveBeenCalledExactlyOnceWith({
+      where: { id: { in: ["p1"] } },
+      data: { smsConsent: "granted", smsConsentAt: expect.any(Date), smsConsentSource: "start_sms" },
+    });
+    expect(prisma.contact.update.mock.calls).toEqual([
+      [{ where: { id: "c1" }, data: { name: "SMS Subscriber 0123" } }],
+    ]);
+  });
+
+  it.each([
+    ["START", "granted", "start_sms"],
+    ["STOP", "stopped", "stop_sms"],
+  ])("saves an unknown number that texts %s, with no email consent", async (Body, smsConsent, smsConsentSource) => {
+    await sms(signed("/sms/incoming", { From: "+17135550123", Body }));
+    const { data } = prisma.contact.create.mock.calls[0][0];
+    expect(data).not.toHaveProperty("marketingConsent");
+    expect(data.phones.create).toMatchObject({ phone: "+17135550123", smsConsent, smsConsentSource });
+  });
+
   it("forwards a normal text to the admin and keeps its case in the log", async () => {
-    prisma.contactPhone.findFirst.mockResolvedValue({ contact: { name: "Ana" } });
+    prisma.contactPhone.findMany.mockResolvedValue([saved()]);
     await sms(signed("/sms/incoming", { From: "+17135550123", Body: "Hi, I need a <b>website</b>", MessageSid: "SM2" }));
     const email = sendEmail.mock.calls[0][0];
     expect(email.subject).toBe("New text from Ana (+17135550123)");

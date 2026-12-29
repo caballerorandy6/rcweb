@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/types/common";
 import { requireAdmin } from "@/lib/authGuard";
+import { toE164 } from "@/lib/phone";
 
 const PhoneListSchema = z.array(z.string().trim().min(7).max(32)).min(1).max(5000);
 
@@ -24,17 +25,9 @@ export async function deleteFailedPhonesAction(
       };
     }
 
-    // Función para normalizar números (quitar espacios, guiones, paréntesis)
-    const normalize = (phone: string) => {
-      let cleaned = phone.replace(/[\s\-\(\)]/g, "");
-      if (!cleaned.startsWith("+")) {
-        cleaned = `+${cleaned}`;
-      }
-      return cleaned;
-    };
-
-    // Normalizar números recibidos
-    const normalizedNumbers = phoneNumbers.map(normalize);
+    // Same number whatever its format; one that cannot be read matches as typed
+    const sameNumber = (phone: string) => toE164(phone) ?? phone.trim();
+    const failedNumbers = new Set(phoneNumbers.map(sameNumber));
 
     // Obtener TODOS los teléfonos de la BD y buscar coincidencias normalizadas
     const allPhones = await prisma.contactPhone.findMany({
@@ -46,10 +39,7 @@ export async function deleteFailedPhonesAction(
 
     // Encontrar IDs de teléfonos que coinciden después de normalizar
     const phoneIdsToDelete = allPhones
-      .filter((dbPhone) => {
-        const normalizedDbPhone = normalize(dbPhone.phone);
-        return normalizedNumbers.includes(normalizedDbPhone);
-      })
+      .filter((dbPhone) => failedNumbers.has(sameNumber(dbPhone.phone)))
       .map((p) => p.id);
 
     // Eliminar teléfonos por ID

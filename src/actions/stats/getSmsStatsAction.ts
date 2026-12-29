@@ -3,6 +3,7 @@
 import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
+import { getSmsRecipients } from "@/lib/sms/consent";
 
 const EMPTY = {
   eligibleContacts: 0,
@@ -19,26 +20,19 @@ export const getSmsStatsAction = async () => {
   if (!authCheck.authorized) return EMPTY;
 
   try {
-    // Contar teléfonos con consentimiento de marketing
-    const phonesWithConsent = await prisma.contactPhone.count({
-      where: {
-        contact: {
-          marketingConsent: true,
-        },
-      },
-    });
-
-    // Total de teléfonos en la base de datos
-    const totalPhones = await prisma.contactPhone.count();
-
-    // Total de contactos
-    const totalContacts = await prisma.contact.count();
+    // The same list the campaign sends to, so the count is what goes out
+    const [recipients, totalPhones, totalContacts] = await Promise.all([
+      getSmsRecipients(),
+      prisma.contactPhone.count(),
+      prisma.contact.count(),
+    ]);
+    const phonesWithConsent = recipients.length;
 
     const costPerSms = 0.0079; // Costo por SMS en USA con Twilio
     const estimatedCost = phonesWithConsent * costPerSms;
 
     return {
-      eligibleContacts: phonesWithConsent, // Número de teléfonos con consentimiento
+      eligibleContacts: phonesWithConsent, // Números con permiso de SMS
       totalContacts,
       totalPhones,
       estimatedCost,

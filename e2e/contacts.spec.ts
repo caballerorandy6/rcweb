@@ -23,7 +23,7 @@ test.describe("admin contacts", () => {
     const name = `E2E Lead ${stamp}`;
     const contactEmail = `lead-e2e-${stamp}@rcweb.test`;
     // Phones are unique in the database: one per run
-    const phone = `346${stamp.slice(-7)}`;
+    const phone = `3465${stamp.slice(-6)}`;
 
     await signIn(page);
 
@@ -39,6 +39,7 @@ test.describe("admin contacts", () => {
       await page.getByLabel("Email", { exact: true }).fill(contactEmail);
       await page.getByLabel("Phone", { exact: true }).fill(phone);
       await page.getByLabel("Interested in").selectOption("website-redesign");
+      await page.getByLabel(/Marketing texts/).check();
       await page.getByRole("button", { name: "Save contact" }).click();
 
       await expect(page.getByRole("heading", { level: 2, name: "New contact" })).toBeHidden({ timeout: 15_000 });
@@ -51,6 +52,17 @@ test.describe("admin contacts", () => {
       await expect(row).toContainText("Manual entry");
       await expect(row).toContainText("Website Redesign");
       await expect(row.getByLabel(`Lead status for ${name}`)).toHaveValue("NEW");
+    });
+
+    await test.step("email and SMS permissions change separately", async () => {
+      await expect(row).toContainText("EmailNo");
+      await expect(row).toContainText("SMS Yes");
+      await row.getByRole("button", { name: "Edit" }).click();
+      await row.getByLabel("Email", { exact: true }).check();
+      await row.getByLabel(`SMS +1${phone}`).uncheck();
+      await row.getByRole("button", { name: "Save" }).click();
+      await expect(row).toContainText("EmailYes", { timeout: 15_000 });
+      await expect(row).toContainText("SMS No");
     });
 
     await test.step("change the lead status", async () => {
