@@ -1,6 +1,6 @@
 import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
-import { render } from "@react-email/render";
+import { render } from "@react-email/components";
 import NewLeadNotificationEmail from "../templates/NewLeadNotificationEmail";
 import { ADMIN_EMAIL } from "../adminEmail";
 
