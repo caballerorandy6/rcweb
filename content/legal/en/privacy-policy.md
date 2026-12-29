@@ -52,7 +52,6 @@ While using Our Service, We may ask You to provide Us with certain personally id
 - Physical address
 - Payment details: card payments are processed by Stripe, which never shares Your full card number with Us
 - Usage Data
-
 #### Usage Data
 
 Usage Data is collected automatically when using the Service. Usage Data may include information such as Your Device’s Internet Protocol address (e.g. IP address), browser type, browser version, the pages of our Service that You visit, the time and date of Your visit, the time spent on those pages, unique device identifiers and other diagnostic data.
@@ -90,7 +89,7 @@ You may opt-in to SMS communications by:
 - Checking the text message (SMS) box on the contact form of our website
 - Asking us directly, in which case We record Your permission
 
-Text messages and marketing emails are two separate permissions. The contact form has one box for each; both are optional and unchecked by default. Agreeing to receive emails does not allow us to text You, and the permission to text applies only to the phone number for which it was given.
+Text messages and marketing emails are handled separately. The contact form has one box for each; both are optional and unchecked by default. Receiving Our emails, or agreeing to receive them, does not allow us to text You, and the permission to text applies only to the phone number for which it was given.
 
 ### Message Frequency and Charges
 
@@ -114,7 +113,7 @@ You can opt-out of receiving SMS messages at any time by:
 
 After you opt-out, you will receive one final confirmation message. You will not receive any further text messages unless you opt back in. If you texted STOP, only a START sent from that same phone number turns text messages on again: checking the box on our contact form does not.
 
-Opting out of text messages stops text messages to that phone number only. It does not change your permission for marketing emails, which you can withdraw as described in “Email Marketing”.
+Opting out of text messages stops text messages to that phone number only. It does not stop marketing emails, which you can stop as described in “Email Marketing”.
 
 ### Help and Support
 
@@ -237,7 +236,7 @@ We retain Your Personal Data only for as long as necessary to fulfill the purpos
 
 - **Client Project Data:** Retained for 3 years after project completion for warranty, support, and legal compliance purposes
 - **Payment Records:** Retained for 7 years as required by tax and accounting regulations
-- **Marketing Data:** Retained until You opt-out or request deletion
+- **Marketing Data:** Retained until You request deletion
 - **Website Usage Data:** Retained for up to 14 months (our Google Analytics event data retention setting)
 - **SMS Consent Records:** Retained for 4 years after last interaction as required by TCPA
 
@@ -276,7 +275,7 @@ Google Analytics is not loaded on the pages We send You a private link to: quote
 
 ### Email Marketing
 
-We send marketing emails only to people who agreed to receive them. Every marketing email includes an unsubscribe link. Unsubscribing stops marketing emails only: it does not change your permission for text messages, which you stop by texting STOP.
+We send marketing emails to people who asked to receive them and to Our existing contacts. Every marketing email includes an unsubscribe link, and You can unsubscribe at any time. Unsubscribing stops marketing emails only: it does not affect text messages, which you stop by texting STOP.
 
 #### Resend
 

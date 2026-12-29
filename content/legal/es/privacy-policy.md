@@ -53,7 +53,6 @@ Mientras usas nuestro Servicio, podemos pedirte cierta información de identific
 - Dirección física
 - Datos de pago: los pagos con tarjeta los procesa Stripe, que nunca comparte con nosotros el número completo de tu tarjeta
 - Datos de uso
-
 #### Datos de uso
 
 Los Datos de uso se recopilan automáticamente al usar el Servicio. Pueden incluir información como la dirección de protocolo de internet de tu Dispositivo (por ejemplo, la dirección IP), el tipo y la versión del navegador, las páginas de nuestro Servicio que visitas, la fecha y hora de tu visita, el tiempo que pasas en esas páginas, identificadores únicos del dispositivo y otros datos de diagnóstico.
@@ -91,7 +90,7 @@ Puedes aceptar las comunicaciones por SMS de estas formas:
 - Marcando la casilla de mensajes de texto (SMS) del formulario de contacto de nuestro sitio web
 - Pidiéndonoslo directamente, en cuyo caso registramos tu permiso
 
-Los mensajes de texto y los correos de marketing son dos permisos distintos. El formulario de contacto tiene una casilla para cada uno; ambas son opcionales y aparecen sin marcar. Aceptar los correos no nos permite enviarte mensajes de texto, y el permiso de SMS vale solo para el número de teléfono para el que se dio.
+Los mensajes de texto y los correos de marketing se gestionan por separado. El formulario de contacto tiene una casilla para cada uno; ambas son opcionales y aparecen sin marcar. Recibir nuestros correos, o aceptar recibirlos, no nos permite enviarte mensajes de texto, y el permiso de SMS vale solo para el número de teléfono para el que se dio.
 
 ### Frecuencia de los mensajes y cargos
 
@@ -115,7 +114,7 @@ Puedes dejar de recibir mensajes SMS en cualquier momento:
 
 Tras darte de baja recibirás un último mensaje de confirmación. No recibirás más mensajes de texto a menos que vuelvas a suscribirte. Si enviaste STOP, solo un START enviado desde ese mismo número vuelve a activar los mensajes de texto: marcar la casilla del formulario de contacto no los activa.
 
-Darte de baja de los SMS detiene solo los mensajes de texto a ese número. No cambia tu permiso para los correos de marketing, que puedes retirar como se explica en «Marketing por correo electrónico».
+Darte de baja de los SMS detiene solo los mensajes de texto a ese número. No detiene los correos de marketing, que puedes detener como se explica en «Marketing por correo electrónico».
 
 ### Ayuda y soporte
 
@@ -238,7 +237,7 @@ Conservamos tus Datos personales solo durante el tiempo necesario para cumplir l
 
 - **Datos de proyectos de clientes:** Se conservan 3 años tras la finalización del proyecto por garantía, soporte y cumplimiento legal
 - **Registros de pago:** Se conservan 7 años, como exige la normativa fiscal y contable
-- **Datos de marketing:** Se conservan hasta que te das de baja o solicitas su eliminación
+- **Datos de marketing:** Se conservan hasta que solicitas su eliminación
 - **Datos de uso del sitio web:** Se conservan hasta 14 meses (la configuración de retención de datos de eventos de nuestro Google Analytics)
 - **Registros de consentimiento de SMS:** Se conservan 4 años desde la última interacción, como exige la TCPA
 
@@ -277,7 +276,7 @@ Google Analytics no se carga en las páginas a las que te enviamos un enlace pri
 
 ### Marketing por correo electrónico
 
-Enviamos correos de marketing solo a quienes aceptaron recibirlos. Todos incluyen un enlace para darse de baja. Esa baja detiene solo los correos de marketing: no cambia tu permiso para los mensajes de texto, que se detienen enviando STOP.
+Enviamos correos de marketing a quienes pidieron recibirlos y a nuestros contactos. Todos incluyen un enlace para darse de baja, y puedes hacerlo en cualquier momento. Esa baja detiene solo los correos de marketing: no afecta a los mensajes de texto, que se detienen enviando STOP.
 
 #### Resend
 
