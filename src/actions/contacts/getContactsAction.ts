@@ -23,6 +23,8 @@ export type ContactWithRelations = {
     smsConsentAt: Date | null;
     smsConsentSource: SmsConsentSource | null;
   }[];
+  /** How many form messages are saved; their text is read on demand */
+  _count: { messages: number };
 };
 
 /** Every contact, newest first, with the columns the admin list shows */
@@ -50,6 +52,8 @@ export async function getContactsAction(): Promise<
           select: { id: true, phone: true, smsConsent: true, smsConsentAt: true, smsConsentSource: true },
           orderBy: { phone: "asc" },
         },
+        // Only the number: the texts load when the admin opens a contact's messages
+        _count: { select: { messages: true } },
       },
       orderBy: { createdAt: "desc" },
     });

@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { render } from "@react-email/components";
 import NewLeadNotificationEmail from "../templates/NewLeadNotificationEmail";
 import { ADMIN_EMAIL } from "../adminEmail";
+import { visitorReplyTo } from "../replyTo";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -58,6 +59,8 @@ export async function sendNewLeadNotification({
     const { error } = await resend.emails.send({
       from: "RC Web CRM <crm@rcweb.dev>",
       to: ADMIN_EMAIL,
+      // "Reply" goes to the lead when they left an address (an SMS opt-in has none)
+      replyTo: visitorReplyTo(leadEmail),
       subject: `🔔 New Lead: ${leadName} (${sourceLabel})`,
       html: emailHtml,
     });

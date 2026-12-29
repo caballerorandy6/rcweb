@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { db, disconnect, hasLocalDatabase } from "./support/payments";
 
 // Admin contacts and invoices: the dashboard shortcut opens the "new contact"
 // form, a hand-made lead gets a pipeline status and can be deleted after an
@@ -93,6 +94,104 @@ test.describe("admin contacts", () => {
       await row.getByRole("button", { name: "Delete" }).click();
       await row.getByRole("button", { name: "Yes, delete" }).click();
       await expect(row).toHaveCount(0, { timeout: 15_000 });
+    });
+  });
+});
+
+test.describe("admin contact messages", () => {
+  test.skip(!email || !password, "TEST_ADMIN_EMAIL / TEST_ADMIN_PASSWORD not set");
+  test.skip(!hasLocalDatabase, "writes test contacts by hand: local database only");
+
+  const stamp = Date.now().toString();
+  const writer = { name: `E2E Writer ${stamp}`, email: `writer-e2e-${stamp}@rcweb.test`, phone: `+13466${stamp.slice(-6)}` };
+  const silent = { name: `E2E Silent ${stamp}`, email: `silent-e2e-${stamp}@rcweb.test`, phone: `+13467${stamp.slice(-6)}` };
+  const newest = "We need a new site.\nCall after 5pm <b>please</b>";
+
+  test.beforeAll(async () => {
+    await db().contact.create({
+      data: {
+        name: writer.name,
+        source: "contact_form",
+        emails: { create: { email: writer.email } },
+        phones: { create: { phone: writer.phone } },
+        messages: {
+          create: [
+            { body: "First question about a store", source: "schedule_page", createdAt: new Date("2026-11-20T18:00:00Z") },
+            // 03:30 UTC on Dec 1 is still Nov 30 in Houston
+            { body: newest, source: "contact_form", serviceInterest: "website-redesign", createdAt: new Date("2026-12-01T03:30:00Z") },
+          ],
+        },
+      },
+    });
+    await db().contact.create({
+      data: {
+        name: silent.name,
+        source: "manual",
+        emails: { create: { email: silent.email } },
+        phones: { create: { phone: silent.phone } },
+      },
+    });
+  });
+
+  test.afterAll(async () => {
+    // Their messages go with them (cascade)
+    await db().contact.deleteMany({ where: { name: { in: [writer.name, silent.name] } } });
+    await disconnect();
+  });
+
+  test("shows what a contact wrote on the form, newest first", async ({ page }, testInfo) => {
+    await signIn(page);
+    await page.goto("/contacts");
+    await page.getByLabel("Search contacts").fill(`e2e-${stamp}@rcweb.test`);
+
+    const row = page.getByRole("row", { name: new RegExp(writer.email) });
+    const toggle = row.getByRole("button", { name: `2 messages from ${writer.name}` });
+
+    await test.step("a contact without saved messages shows no messages control", async () => {
+      const quiet = page.getByRole("row", { name: new RegExp(silent.email) });
+      await expect(quiet).toBeVisible({ timeout: 15_000 });
+      await expect(quiet.getByRole("button", { name: /message/i })).toHaveCount(0);
+      await expect(quiet).not.toContainText(/message/i);
+    });
+
+    const list = page.getByRole("list", { name: `Messages from ${writer.name}, newest first` });
+    const items = list.getByRole("listitem");
+
+    await test.step("the messages open under the contact", async () => {
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await toggle.click();
+      await expect(items).toHaveCount(2, { timeout: 15_000 });
+      await expect(items.nth(0)).toContainText("Nov 30, 2026, 9:30 PM · Contact form · Website Redesign");
+      await expect(items.nth(1)).toContainText("Nov 20, 2026, 12:00 PM · Schedule page");
+      await expect(items.nth(1)).toContainText("First question about a store");
+    });
+
+    await test.step("the text keeps its line breaks and is never HTML", async () => {
+      const body = items.nth(0).getByText("We need a new site.");
+      await expect(body).toHaveText(newest, { useInnerText: true });
+      await expect(body).toHaveCSS("white-space", "pre-wrap");
+      await expect(body.locator("b")).toHaveCount(0);
+      await page.screenshot({ path: testInfo.outputPath("messages-desktop.png"), fullPage: true });
+    });
+
+    await test.step("on a phone the text fits the screen", async () => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      // Loaded again at that width, as a phone would
+      await page.reload();
+      await page.getByLabel("Search contacts").fill(`e2e-${stamp}@rcweb.test`);
+      await toggle.click();
+      await expect(items).toHaveCount(2, { timeout: 15_000 });
+      // The table scrolls inside its card; the page itself never does
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+      const box = await items.nth(0).boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+      await page.screenshot({ path: testInfo.outputPath("messages-mobile.png") });
+    });
+
+    await test.step("and they close again", async () => {
+      await row.getByRole("button", { name: `Hide messages from ${writer.name}` }).click();
+      await expect(list).toHaveCount(0);
     });
   });
 });

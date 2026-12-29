@@ -51,7 +51,10 @@ While using Our Service, We may ask You to provide Us with certain personally id
 - Phone number
 - Physical address
 - Payment details: card payments are processed by Stripe, which never shares Your full card number with Us
+- The message You write on a form of our website
 - Usage Data
+
+When You send the contact form of our website, including the one on the page to schedule a call, We save what You typed in it together with Your contact details: Your name, email address and phone number, the message You wrote, the service You selected, how You prefer to be contacted, the form You used and the date and time. The message is also sent to Us by email so We can answer You. We use it only to reply to You and to prepare the work You ask about.
 
 #### Usage Data
 
@@ -238,6 +241,7 @@ We retain Your Personal Data only for as long as necessary to fulfill the purpos
 - **Client Project Data:** Retained for 3 years after project completion for warranty, support, and legal compliance purposes
 - **Payment Records:** Retained for 7 years as required by tax and accounting regulations
 - **Marketing Data:** Retained until You opt-out or request deletion
+- **Contact form messages:** Kept with Your contact record, with no fixed period, until You ask Us to delete them. Write to [contactus@rcweb.dev](mailto:contactus@rcweb.dev) and We will delete Your contact record and every message saved with it
 - **Website Usage Data:** Retained for up to 14 months (our Google Analytics event data retention setting)
 - **SMS Consent Records:** Retained for 4 years after last interaction as required by TCPA
 

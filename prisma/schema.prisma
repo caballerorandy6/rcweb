@@ -38,6 +38,7 @@ model Contact {
   // Relaciones
   emails   ContactEmail[]
   phones   ContactPhone[]
+  messages ContactMessage[]
   projects Project[]
   quotes   Quote[]
 
@@ -69,6 +70,22 @@ model ContactPhone {
   smsConsentSource SmsConsentSource?
 
   @@index([smsConsent])
+}
+
+// What a visitor wrote on a public form, one row per submission that carried
+// text. Saved before the notice to the admin is attempted, so a failed email
+// does not lose it. The admin's manual form never creates one
+model ContactMessage {
+  id        String               @id @default(uuid())
+  contactId String
+  contact   Contact              @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  body      String
+  source    ContactMessageSource
+  // Offer id picked in that submission (src/lib/offerIds.ts); null is "not sure yet"
+  serviceInterest String?
+  createdAt DateTime             @default(now())
+
+  @@index([contactId, createdAt])
 }
 
 model Admin {
@@ -443,6 +460,12 @@ enum ContactChannel {
   call
   whatsapp
   email
+}
+
+// The public form a message came from
+enum ContactMessageSource {
+  contact_form
+  schedule_page
 }
 
 enum SmsConsent {
