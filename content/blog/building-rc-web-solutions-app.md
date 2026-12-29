@@ -2,7 +2,7 @@
 title: "Building RC Web Solutions: From Simple Portfolio to Full-Featured Business Application"
 description: "A deep dive into the technologies, architecture, and evolution of rcweb.dev - transforming a portfolio site into a comprehensive business web application with payment processing, email campaigns, and advanced features."
 date: "2025-01-22"
-updated: "2026-10-18"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags: ["Tech Stack", "Web Development", "Case Study", "Next.js"]
 ---
@@ -483,7 +483,7 @@ if (score < 0.5) {
 }
 ```
 
-**Result:** 99.9% spam reduction without annoying users
+**Result:** far less spam reaching the inbox, without making real visitors solve a puzzle
 
 ### **4. Cookie Consent (GDPR/CCPA Compliant)**
 
@@ -603,11 +603,7 @@ const cachedData = unstable_cache(
 );
 ```
 
-**Results:**
-- ✅ **Lighthouse Score:** 95-100 (Performance)
-- ✅ **First Contentful Paint:** <1.5s
-- ✅ **Time to Interactive:** <3s
-- ✅ **Total Bundle Size:** <200KB (gzipped)
+**Results:** the numbers I measured, before and after, are in a separate post: [From 50 to 98 on PageSpeed Insights](/blog/pagespeed-optimization-98-score).
 
 ---
 
@@ -686,35 +682,35 @@ import type { Route } from 'next';
 
 ### **Challenge 4: Form Spam**
 
-**Problem:** Receiving 50+ spam submissions per day
+**Problem:** Spam submissions arriving every day
 
 **Solution:** Multi-layer protection
 - Honeypot fields
 - Minimum time check
 - reCAPTCHA v3
 - Email validation
-- Result: 99.9% spam reduction
+- Result: far less spam reaching the inbox
 
 ---
 
 ## Metrics & Results
 
 ### **Performance**
-- ✅ Page Load Time: <2 seconds
-- ✅ Lighthouse Score: 95-100
-- ✅ SEO Score: 100
-- ✅ Accessibility: 95+
+
+Measured with PageSpeed Insights in March 2026, after a round of optimization ([full write-up](/blog/pagespeed-optimization-98-score)):
+
+- ✅ Performance: 98 (it was 50 before)
+- ✅ Accessibility: 100
+- ✅ Best Practices: 100
+- ✅ SEO: 100
+
+Scores move with every change to the site, so treat them as a snapshot of that day.
 
 ### **Business Impact**
-- ✅ 40% increase in contact form submissions
-- ✅ 25% increase in average session duration
-- ✅ 60% reduction in bounce rate
-- ✅ 3x more newsletter signups
+
+I don't have a clean before-and-after measurement of form submissions, session time or newsletter signups, so I'm not putting numbers on it here.
 
 ### **Technical**
-- ✅ 0 critical bugs in production
-- ✅ 99.9% uptime
-- ✅ <200KB bundle size
 - ✅ Full TypeScript coverage
 
 ---
@@ -771,7 +767,7 @@ Tools like Prisma, TypeScript, and Tailwind CSS make development **faster** and 
 
 ### **5. Performance Matters**
 
-A fast website is a converting website. Every 100ms improvement in load time increases conversion rates.
+A fast website is a converting website. In my experience, speed is one of the first things worth fixing on a site that isn't bringing in customers.
 
 ---
 
@@ -854,7 +850,7 @@ The key takeaways:
 
 ---
 
-*This article is part of our ongoing series about web development, technology, and business growth. [Subscribe to our newsletter](/#contact) to get notified when new articles are published.*
+*This article is part of my ongoing series about web development, technology, and business growth. [Subscribe to my newsletter](/#contact) to get notified when new articles are published.*
 
 **RC Web Solutions LLC**
 *Building the future, one line of code at a time.*

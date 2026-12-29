@@ -6,7 +6,7 @@ tags: ["Rendimiento", "Desarrollo web", "PageSpeed", "Next.js", "Optimización"]
 
 # De 50 a 98: cómo optimicé rcweb.dev para una puntuación casi perfecta en PageSpeed
 
-El rendimiento web no es solo una métrica técnica: es la diferencia entre un cliente que se queda y uno que se va. Los estudios muestran que **el 53% de los usuarios móviles abandona los sitios que tardan más de 3 segundos en cargar**.
+El rendimiento web no es solo una métrica técnica: es la diferencia entre un cliente que se queda y uno que se va. Google estimó en 2016 que **es probable que el 53% de las visitas a sitios móviles se abandone si la página tarda más de 3 segundos en cargar** ([The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)).
 
 Hace poco hice una optimización integral del rendimiento de rcweb.dev. ¿El resultado? Un salto de **50 a 98** en Google PageSpeed Insights, con puntuaciones perfectas en Accesibilidad, Buenas prácticas y SEO.
 
@@ -87,7 +87,7 @@ import heroImage from "../../../public/hero.webp";
 
 ## Optimización 2: carga diferida de reCAPTCHA
 
-reCAPTCHA v3 carga un paquete de JavaScript considerable (~150KB). Cargarlo de inmediato bloquea el hilo principal.
+reCAPTCHA v3 carga un paquete de JavaScript considerable. Cargarlo de inmediato bloquea el hilo principal.
 
 **Problema:**
 ```tsx

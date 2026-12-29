@@ -2,6 +2,7 @@
 title: "How Much Does Website Maintenance Cost in Houston? (2026)"
 description: "What website maintenance really includes, what small businesses pay for it in 2026, the risks of skipping it, and what my $200/month plan for Houston businesses covers."
 date: "2026-12-09"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags: ["Website Maintenance", "Houston", "Small Business", "Pricing"]
 ---

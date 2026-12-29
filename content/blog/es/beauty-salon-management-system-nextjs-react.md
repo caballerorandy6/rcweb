@@ -14,7 +14,7 @@ Actualmente estoy desarrollando RC Beauty Salon, una aplicación web full-stack 
 
 ## Resumen del proyecto
 
-En la industria de la belleza, gestionar a mano las citas, los horarios del personal, el inventario y la relación con los clientes termina en reservas perdidas, citas duplicadas e ingresos que se escapan. Nuestra solución ofrece una plataforma digital integral que automatiza estos procesos y, al mismo tiempo, brinda una experiencia excepcional al cliente.
+En la industria de la belleza, gestionar a mano las citas, los horarios del personal, el inventario y la relación con los clientes termina en reservas perdidas, citas duplicadas e ingresos que se escapan. Este sistema ofrece una plataforma digital integral que automatiza estos procesos y, al mismo tiempo, brinda una experiencia excepcional al cliente.
 
 **Principales retos de negocio resueltos:**
 - **Reservas en línea** - Los clientes pueden reservar 24/7 sin llamar
@@ -53,7 +53,7 @@ En la industria de la belleza, gestionar a mano las citas, los horarios del pers
 
 ### Estructura de Route Groups
 
-Aprovechamos los Route Groups de Next.js 15 para organizar la aplicación según los roles de usuario:
+Usé los Route Groups de Next.js 15 para organizar la aplicación según los roles de usuario:
 
 ```
 src/app/
@@ -69,7 +69,7 @@ Esta estructura ofrece una separación clara de responsabilidades y facilita apl
 
 ### Server Actions
 
-Implementamos 103 Server Actions para manejar toda la lógica del lado del servidor, lo que elimina la necesidad de rutas de API tradicionales para las operaciones CRUD:
+Implementé 103 Server Actions para manejar toda la lógica del lado del servidor, lo que elimina la necesidad de rutas de API tradicionales para las operaciones CRUD:
 
 ```typescript
 // Ejemplo: Server Action para crear citas
@@ -146,7 +146,7 @@ const useBookingStore = create<BookingState>((set) => ({
 
 ### 2. Integración con Stripe
 
-Implementamos webhooks para manejar los eventos de pago, tanto de los depósitos de citas como de las compras de productos:
+Implementé webhooks para manejar los eventos de pago, tanto de los depósitos de citas como de las compras de productos:
 
 ```typescript
 // src/app/api/webhooks/stripe/route.ts
@@ -296,7 +296,7 @@ const useCartStore = create(
 
 ### 6. Funciones de React 19
 
-Aprovechamos `useTransition` para actualizar la interfaz sin bloqueos durante las mutaciones en el servidor:
+Uso `useTransition` para actualizar la interfaz sin bloqueos durante las mutaciones en el servidor:
 
 ```typescript
 const [isPending, startTransition] = useTransition()
@@ -386,7 +386,7 @@ model Product {
 ### Rendimiento
 
 - **Server Components por defecto** - Menos JavaScript en el cliente
-- **Turbopack** - Compilaciones de desarrollo 10 veces más rápidas
+- **Turbopack** - Compilaciones de desarrollo más rápidas
 - **Optimización de imágenes** - next/image con Cloudinary
 - **Índices en la base de datos** - Consultas optimizadas sobre claves foráneas
 
@@ -528,8 +528,8 @@ Llegar al 80% demuestra que una plataforma SaaS completa se puede construir de f
 
 **¿Te interesa una solución similar para tu negocio?**
 
-Escríbenos a [contactus@rcweb.dev](mailto:contactus@rcweb.dev) para hablar de tu proyecto.
+Escríbeme a [contactus@rcweb.dev](mailto:contactus@rcweb.dev) para hablar de tu proyecto.
 
 ---
 
-*RC Web Solutions LLC - Transformamos ideas en soluciones digitales*
+*RC Web Solutions LLC - Ideas convertidas en soluciones digitales*

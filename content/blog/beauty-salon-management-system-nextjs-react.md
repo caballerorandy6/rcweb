@@ -2,6 +2,7 @@
 title: "Building a Beauty Salon Management System with Next.js 15 & React 19"
 description: "A comprehensive case study on building a full-stack beauty salon management platform featuring online booking with Stripe payments, admin dashboard, staff portal, e-commerce shop, and automated notifications using Next.js 15, React 19, TypeScript, and PostgreSQL."
 date: "2025-12-09"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags: ["Next.js", "React 19", "TypeScript", "Full Stack Development", "Case Study", "SaaS", "Stripe"]
 ---
@@ -10,13 +11,13 @@ tags: ["Next.js", "React 19", "TypeScript", "Full Stack Development", "Case Stud
 
 > RC Beauty Salon is a demo project, not a client's business.
 
-We're currently developing RC Beauty Salon, a full-stack web application designed to digitize the operations of a professional beauty salon. The system integrates online booking, inventory management, payment processing, and automated customer communication. The project is approximately 80% complete, with core functionality fully operational.
+I'm currently developing RC Beauty Salon, a full-stack web application designed to digitize the operations of a professional beauty salon. The system integrates online booking, inventory management, payment processing, and automated customer communication. The project is approximately 80% complete, with core functionality fully operational.
 
 ---
 
 ## Project Overview
 
-In the beauty industry, managing appointments, staff schedules, inventory, and customer relationships manually leads to missed bookings, double-bookings, and lost revenue. Our solution provides a comprehensive digital platform that automates these processes while delivering an exceptional customer experience.
+In the beauty industry, managing appointments, staff schedules, inventory, and customer relationships manually leads to missed bookings, double-bookings, and lost revenue. This system provides a comprehensive digital platform that automates these processes while delivering an exceptional customer experience.
 
 **Key business challenges solved:**
 - **Online booking** - Customers can book 24/7 without calling
@@ -55,7 +56,7 @@ In the beauty industry, managing appointments, staff schedules, inventory, and c
 
 ### Route Groups Structure
 
-We leveraged Next.js 15 Route Groups to organize the application by user roles:
+I used Next.js 15 Route Groups to organize the application by user roles:
 
 ```
 src/app/
@@ -71,7 +72,7 @@ This structure provides clear separation of concerns and makes it easy to apply 
 
 ### Server Actions
 
-We implemented 103 Server Actions to handle all server-side logic, eliminating the need for traditional API routes for CRUD operations:
+I implemented 103 Server Actions to handle all server-side logic, eliminating the need for traditional API routes for CRUD operations:
 
 ```typescript
 // Example: Server Action for creating appointments
@@ -148,7 +149,7 @@ const useBookingStore = create<BookingState>((set) => ({
 
 ### 2. Stripe Integration
 
-We implemented webhooks to handle payment events for both appointment deposits and product purchases:
+I implemented webhooks to handle payment events for both appointment deposits and product purchases:
 
 ```typescript
 // src/app/api/webhooks/stripe/route.ts
@@ -183,7 +184,7 @@ export async function POST(req: Request) {
 
 ### 3. Transactional Email System
 
-We use React Email to create typed, reusable templates with 10 different email types:
+I use React Email to create typed, reusable templates with 10 different email types:
 
 - Appointment confirmation
 - Appointment reminder (24h before)
@@ -298,7 +299,7 @@ const useCartStore = create(
 
 ### 6. React 19 Features
 
-We leverage `useTransition` for non-blocking UI updates during server mutations:
+I use `useTransition` for non-blocking UI updates during server mutations:
 
 ```typescript
 const [isPending, startTransition] = useTransition()
@@ -388,7 +389,7 @@ model Product {
 ### Performance
 
 - **Server Components by default** - Reduced client JavaScript
-- **Turbopack** - 10x faster development builds
+- **Turbopack** - Faster development builds
 - **Image optimization** - next/image with Cloudinary
 - **Database indexing** - Optimized queries on foreign keys
 
@@ -530,7 +531,7 @@ The 80% completion milestone shows that a full-featured SaaS platform can be bui
 
 **Interested in a similar solution for your business?**
 
-Contact us at [contactus@rcweb.dev](mailto:contactus@rcweb.dev) to discuss your project.
+Write to me at [contactus@rcweb.dev](mailto:contactus@rcweb.dev) to discuss your project.
 
 ---
 

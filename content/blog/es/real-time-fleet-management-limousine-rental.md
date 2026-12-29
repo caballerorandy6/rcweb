@@ -18,7 +18,7 @@ En el transporte premium, la gestión de la flota no es solo un asunto técnico:
 
 Principales retos del negocio:
 - **Visibilidad en tiempo real** - Los administradores de flota necesitan saber al instante el estado de cada vehículo
-- **Integridad de los datos** - Un error en los datos de un vehículo puede costar miles de dólares en reservas perdidas
+- **Integridad de los datos** - Un error en los datos de un vehículo puede costar reservas
 - **Trazabilidad** - Hay que saber quién cambió qué y cuándo
 - **Seguridad** - Los datos sensibles de vehículos y precios deben estar protegidos
 - **Escalabilidad** - El sistema debe soportar el crecimiento de la flota sin perder rendimiento
@@ -334,7 +334,7 @@ Los componentes de Shadcn/ui:
 - Están listos para TypeScript
 - Son accesibles por defecto
 
-Esto acelera el desarrollo entre 3 y 5 veces frente a construir todo desde cero.
+Esto ahorra mucho tiempo frente a construir cada componente desde cero.
 
 ---
 
@@ -409,7 +409,7 @@ Construir este sistema de gestión de flota me dejó lecciones importantes sobre
 4. **Escalabilidad desde el primer día** - Es más fácil construir bien desde el inicio que refactorizar después
 5. **Las herramientas modernas aceleran el desarrollo** - TypeScript, Prisma y Next.js ahorran incontables horas
 
-El resultado es un sistema listo para producción que puede pasar de 10 a 10,000 vehículos sin cambios de arquitectura.
+El resultado es un sistema diseñado para que la flota pueda crecer sin replantear la arquitectura. Al ser una demo, no se ha probado con una flota real a esa escala.
 
 ---
 
@@ -419,7 +419,7 @@ El resultado es un sistema listo para producción que puede pasar de 10 a 10,000
 
 Me encantaría conocer tu opinión sobre qué funciones importan más en tu caso. Ya sea que gestiones limusinas, camiones de reparto o maquinaria de construcción, los fundamentos son los mismos.
 
-[Contáctame](/es#contact) para hablar de las necesidades de tu flota o para ver cómo podemos construir una solución a medida para tu negocio.
+[Contáctame](/es#contact) para hablar de las necesidades de tu flota o para ver cómo puedo construir una solución a medida para tu negocio.
 
 ---
 
