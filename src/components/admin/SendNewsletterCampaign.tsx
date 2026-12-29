@@ -272,7 +272,7 @@ export default function SendNewsletterCampaign({
         </center>
       </div>
       <div class="footer">
-        <div class="footer-text">RC Web Solutions LLC<br />Houston, Texas, USA</div>
+        <div class="footer-text">RC Web Solutions LLC<br />${COMPANY_POSTAL_ADDRESS}</div>
         <div class="social-links">
           <a href="${siteConfig.social.linkedin}">LinkedIn</a> |
           <a href="${siteConfig.social.facebook}">Facebook</a> |
