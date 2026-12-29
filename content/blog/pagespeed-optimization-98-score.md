@@ -9,7 +9,7 @@ tags: ["Performance", "Web Development", "PageSpeed", "Next.js", "Optimization"]
 
 # From 50 to 98: How I Optimized rcweb.dev for Near-Perfect PageSpeed Scores
 
-Web performance isn't just a technical metric—it's the difference between a customer who stays and one who bounces. Google measured in 2016 that **53% of visits to mobile sites were abandoned when the page took longer than 3 seconds to load** ([The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)).
+Web performance isn't just a technical metric—it's the difference between a customer who stays and one who bounces. Google estimated in 2016 that **53% of visits to mobile sites are likely to be abandoned if the page takes longer than 3 seconds to load** ([The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)).
 
 Recently, I undertook a comprehensive performance optimization of rcweb.dev. The results? A jump from **50 to 98** on Google PageSpeed Insights, with perfect scores in Accessibility, Best Practices, and SEO.
 

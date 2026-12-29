@@ -16,7 +16,7 @@ Si alguna de estas 5 señales te suena familiar, es probable que tu sitio web te
 
 ## 1. Tu sitio tarda más de 3 segundos en cargar
 
-Este es el problema más caro que puedes tener. Google lo midió ya en 2016: **el 53% de las visitas a sitios móviles se abandonaba cuando la página tardaba más de 3 segundos en cargar** ([Google, The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)). La cifra es antigua, y desde entonces la gente no se ha vuelto más paciente.
+Este es el problema más caro que puedes tener. Google le puso cifra ya en 2016: **es probable que el 53% de las visitas a sitios móviles se abandone si la página tarda más de 3 segundos en cargar** ([Google, The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)).
 
 **Cómo comprobarlo:** entra en [PageSpeed Insights](https://pagespeed.web.dev/), escribe la URL de tu sitio y mira la puntuación de rendimiento (Performance) en móvil. Verde (90 o más) es buena; naranja significa que hay trabajo por hacer; rojo (menos de 50) significa que el sitio está perdiendo visitantes.
 

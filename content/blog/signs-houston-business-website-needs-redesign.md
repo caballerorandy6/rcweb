@@ -19,7 +19,7 @@ If any of these 5 signs sound familiar, your website is probably costing you cus
 
 ## 1. Your Site Takes More Than 3 Seconds to Load
 
-This is the most expensive problem you can have. Google measured it back in 2016: **53% of visits to mobile sites were abandoned when the page took longer than 3 seconds to load** ([Google, The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)). The figure is old, and people have not become more patient since.
+This is the most expensive problem you can have. Google put a number on it back in 2016: **53% of visits to mobile sites are likely to be abandoned if the page takes longer than 3 seconds to load** ([Google, The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)).
 
 **How to check:** Go to [PageSpeed Insights](https://pagespeed.web.dev/), enter your website URL, and look at the Performance score on mobile. Green (90 or more) is good; orange means there is work to do; red (below 50) means the site is losing visitors.
 

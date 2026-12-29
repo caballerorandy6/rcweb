@@ -40,12 +40,12 @@ For a Houston business competing for local search results, speed is one of the t
 **Maintenance alone: $1,200 - $3,600 a year**, before hosting and licenses
 
 ### Next.js costs:
-- **Hosting (Vercel):** $0-20/month: a free Hobby plan and a Pro plan at $20/month ([pricing](https://vercel.com/pricing)), plus usage if the site outgrows what the plan includes
+- **Hosting (Vercel):** from $20/month on the Pro plan ([pricing](https://vercel.com/pricing)), plus usage if the site outgrows what the plan includes. The free Hobby plan is only for personal or non-commercial use ([Vercel's terms, section 4](https://vercel.com/legal/terms)), so it doesn't fit a business site
 - **No plugin licenses** — features are built into the code
 - **Fewer moving parts to patch** — but the framework and its libraries get security updates too, and someone has to apply them
 - **Maintenance:** $200/month with my [website maintenance plan](/services/website-maintenance-houston) if you want it — optional
 
-**Annual cost: $0 - $2,640** beyond the initial build ($240 of hosting plus $2,400 of maintenance at the top end)
+**Annual cost: $240 - $2,640** beyond the initial build ($240 of hosting, plus $2,400 if you add my maintenance plan)
 
 The initial build usually costs more with Next.js, because it's custom work and not a template: my business websites go from $1,000 for a landing page (fixed price) up to $6,000 for a full 5-10 page site. Lower running costs recover part of that difference over time.
 
