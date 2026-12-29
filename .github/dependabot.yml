@@ -27,6 +27,12 @@ updates:
     groups:
       production:
         dependency-type: "production"
+        # Sentry comes in its own pull request: from 11.9 the SDK serves the
+        # /monitoring tunnel in a different way (`tunnelRoute` is deprecated),
+        # so an update has to be tried on a preview with a real browser error
+        # before it is merged. Drop this exclusion once the tunnel is migrated.
+        exclude-patterns:
+          - "@sentry/*"
         update-types:
           - "minor"
           - "patch"
