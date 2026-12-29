@@ -13,6 +13,7 @@ import * as Sentry from "@sentry/nextjs";
 import { checkAndReserveEmailQuota, releaseEmailQuota } from "@/lib/emailQuota";
 import { escapeHtml, sanitizeEmail, sanitizePhone } from "@/lib/sanitize";
 import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
+import { visitorReplyTo } from "@/lib/email/replyTo";
 import { sendContactConfirmationEmail } from "@/lib/email/senders/sendContactConfirmationEmail";
 import { verifyRecaptcha } from "@/lib/recaptchaServer";
 import { checkFormStartToken } from "@/lib/formTimer";
@@ -288,6 +289,8 @@ export const createContactAction = async (
       const { error: sendError } = await resend.emails.send({
           from: "RC Web Solutions <no-reply@rcweb.dev>",
           to: [ADMIN_EMAIL],
+          // "Reply" goes to the visitor, not to the no-reply sender
+          replyTo: visitorReplyTo(email),
           subject: `📩 New message from ${safeName}`,
           html: `
             <!DOCTYPE html>
@@ -350,7 +353,7 @@ export const createContactAction = async (
                             <!-- Message -->
                             <div style="background:linear-gradient(135deg,#ede9fe 0%,#ddd6fe 100%);border-left:4px solid #7c3aed;border-radius:8px;padding:20px;margin-bottom:32px;">
                               <p style="color:#5b21b6;font-weight:600;font-size:16px;margin:0 0 12px;">Message:</p>
-                              <p style="color:#374151;font-size:14px;line-height:1.6;margin:0;">${safeMessage}</p>
+                              <p style="color:#374151;font-size:14px;line-height:1.6;margin:0;white-space:pre-wrap;">${safeMessage}</p>
                             </div>
 
                             <!-- Footer -->

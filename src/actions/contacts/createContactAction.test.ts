@@ -287,6 +287,17 @@ describe("createContactAction, the visitor's message", () => {
     expect(create.mock.calls[0][0].data.messages).toEqual({ create: row });
   });
 
+  it("lets the admin reply to the visitor from the notice", async () => {
+    arrange({ canSend: true });
+
+    await createContactAction(written, "token", started());
+
+    expect(send.mock.calls[0][0]).toMatchObject({
+      from: "RC Web Solutions <no-reply@rcweb.dev>",
+      replyTo: "ana@example.com",
+    });
+  });
+
   it("saves no message row when the visitor wrote nothing", async () => {
     arrange();
     await createContactAction(form, "token", started());
