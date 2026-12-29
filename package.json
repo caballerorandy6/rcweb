@@ -29,7 +29,7 @@
     "@prisma/client": "^7.10.1",
     "@react-email/components": "^1.0.12",
     "@react-pdf/renderer": "^4.9.0",
-    "@sentry/nextjs": "^11.8.0",
+    "@sentry/nextjs": "^11.29.0",
     "@vercel/blob": "^3.0.1",
     "@vercel/oidc": "^6.0.1",
     "ai": "^7.0.184",
