@@ -6,7 +6,7 @@ tags: ["Tailwind CSS", "Desarrollo web", "CSS", "Desarrollo Frontend", "Caso de 
 
 # Cómo Tailwind CSS transformó rcweb.dev: un caso de estudio de desarrollo web moderno
 
-Hace poco completé una renovación integral de la interfaz de **rcweb.dev** con Tailwind CSS. La transformación no fue solo estética: cambió de raíz la forma en que construimos y mantenemos nuestro sitio web. En este artículo te cuento qué logramos, por qué importa y el impacto real en nuestro negocio.
+Hace poco completé una renovación integral de la interfaz de **rcweb.dev** con Tailwind CSS. La transformación no fue solo estética: cambió de raíz la forma en que construyo y mantengo mi sitio web. En este artículo te cuento qué logré, por qué importa y el impacto real en nuestro negocio.
 
 ---
 
@@ -14,7 +14,7 @@ Hace poco completé una renovación integral de la interfaz de **rcweb.dev** con
 
 A medida que rcweb.dev pasó de ser un simple portafolio a una aplicación de negocio completa, me encontré con un problema habitual: mantener la consistencia visual entre docenas de componentes. Mi CSS personalizado se estaba volviendo difícil de manejar y empezaban a notarse pequeñas inconsistencias de estilo.
 
-Necesitábamos una solución que:
+Necesitaba una solución que:
 
 - Garantizara espaciados, tipografía y colores consistentes
 - Acelerara el desarrollo sin sacrificar calidad
@@ -26,11 +26,11 @@ Necesitábamos una solución que:
 
 ---
 
-## Lo que logramos
+## Lo que logré
 
 ### 1. Botones consistentes en todo el sitio
 
-Antes de Tailwind teníamos múltiples variantes de botón repartidas por distintos archivos CSS. Ahora tenemos un sistema unificado:
+Antes de Tailwind tenía múltiples variantes de botón repartidas por distintos archivos CSS. Ahora tengo un sistema unificado:
 
 ```tsx
 // Botón principal con degradado y efecto de brillo
@@ -74,7 +74,7 @@ Se acabaron las media queries repartidas por los archivos CSS. Todo está a la v
 
 ### 4. Efectos visuales modernos
 
-Implementamos efectos sofisticados con simples clases utilitarias:
+Implementé efectos sofisticados con simples clases utilitarias:
 
 - **Desenfoque de fondo**: `backdrop-blur-xl` para efectos de glassmorphism
 - **Animaciones de degradado**: transiciones de color suaves al pasar el cursor
@@ -87,11 +87,11 @@ Implementamos efectos sofisticados con simples clases utilitarias:
 
 ### Velocidad de desarrollo
 
-Lo que antes llevaba horas escribiendo CSS personalizado ahora toma minutos. ¿Hace falta un componente nuevo? Encaja automáticamente con nuestro sistema de diseño porque usamos las mismas clases utilitarias.
+Lo que antes llevaba horas escribiendo CSS personalizado ahora toma minutos. ¿Hace falta un componente nuevo? Encaja automáticamente con mi sistema de diseño porque uso las mismas clases utilitarias.
 
 ### Reducción de código
 
-Reduje mi código CSS en aproximadamente un **60%** y, a la vez, mejoré la consistencia visual. La función de purga de Tailwind elimina automáticamente los estilos que no se usan, lo que se traduce en paquetes más pequeños.
+El CSS que escribo y mantengo a mano se redujo de forma considerable, y la consistencia visual mejoró. No registré el antes y el después exactos, así que no doy un porcentaje. La función de purga de Tailwind elimina automáticamente los estilos que no se usan, lo que se traduce en paquetes más pequeños.
 
 ### Mejor experiencia de usuario
 
@@ -115,7 +115,7 @@ La optimización integrada de Tailwind significa que solo se envía el CSS que r
 
 ### 1. Multiplicador de productividad
 
-El enfoque utility-first puede parecer verboso al principio, pero la ganancia de velocidad es innegable. Podemos prototipar funciones nuevas más rápido e iterar con más agilidad.
+El enfoque utility-first puede parecer verboso al principio, pero la ganancia de velocidad es innegable. Puedo prototipar funciones nuevas más rápido e iterar con más agilidad.
 
 ### 2. Buenas prácticas integradas
 
@@ -128,11 +128,11 @@ Tailwind fomenta buenas prácticas de diseño:
 
 ### 3. Flexibilidad cuando hace falta
 
-Aunque las utilidades cubren el 90% de mis necesidades, sigo pudiendo usar CSS personalizado cuando es necesario. Tailwind no me encierra en un sistema rígido.
+Las utilidades cubren la mayor parte de lo que necesito, y sigo pudiendo usar CSS personalizado cuando es necesario. Tailwind no me encierra en un sistema rígido.
 
-### 4. Escalabilidad del equipo
+### 4. Fácil de traspasar
 
-A medida que el equipo crece, los nuevos desarrolladores pueden aportar desde el primer día. Las clases utilitarias se documentan solas y no exigen aprender una arquitectura CSS propia.
+Trabajo solo, pero un cliente puede traer a otro desarrollador algún día. Cualquiera que conozca Tailwind puede leer los componentes sin tener que aprender antes una arquitectura CSS propia: las clases utilitarias se documentan solas.
 
 ---
 
@@ -140,7 +140,7 @@ A medida que el equipo crece, los nuevos desarrolladores pueden aportar desde el
 
 1. **La consistencia importa**: un sistema de diseño unificado transmite confianza y profesionalismo
 2. **La experiencia del desarrollador afecta los resultados del negocio**: desarrollar más rápido deja más tiempo para las funciones que aportan valor
-3. **Rendimiento y estética no están reñidos**: Tailwind nos ayuda a lograr ambos
+3. **Rendimiento y estética no están reñidos**: Tailwind me ayuda a lograr ambos
 4. **La mantenibilidad es crucial**: un código fácil de mantener reduce la deuda técnica
 
 ---

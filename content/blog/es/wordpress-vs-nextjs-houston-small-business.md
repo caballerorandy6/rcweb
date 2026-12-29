@@ -8,48 +8,43 @@ tags: ["WordPress", "Next.js", "Houston", "Pequeños negocios", "Desarrollo web"
 
 Ya decidiste que tu negocio en Houston necesita un sitio web. Ahora viene la pregunta con la que todos se atoran: **¿con qué debería construirse?**
 
-Si has hablado con agencias o investigado un poco, seguramente has oído hablar de WordPress. Impulsa el 43% de internet. Pero hay una opción más nueva que está ganando terreno rápidamente: **Next.js**, el framework de React que usan Nike, Twitch, Notion y Netflix.
+Si has hablado con agencias o investigado un poco, seguramente has oído hablar de WordPress. Con él funciona más de un tercio de todos los sitios web ([W3Techs](https://w3techs.com/technologies/details/cm-wordpress)). Pero hay una opción más nueva que está ganando terreno rápidamente: **Next.js**, el framework de React que empresas como Nike y Netflix muestran en la [lista pública de Next.js](https://nextjs.org/showcase).
 
 Como desarrollador web en Houston que ha construido con ambos, esta es mi comparación honesta para ayudarte a decidir.
 
 ---
 
-## Velocidad: gana Next.js
+## Velocidad: Next.js lleva ventaja
 
-Esto importa más de lo que crees. **Google usa la velocidad de carga como factor de posicionamiento.** Los sitios lentos aparecen más abajo y pierden clientes.
+Esto importa más de lo que crees. **Google usa la velocidad de carga como señal de posicionamiento**, y un sitio lento pierde visitantes antes de que lean nada.
 
-| Métrica | WordPress | Next.js |
-|--------|-----------|---------|
-| Tiempo de carga promedio | 3-6 segundos | Menos de 2 segundos |
-| Puntuación de Google PageSpeed | 40-70 | 90-100 |
-| Rendimiento en móvil | A menudo deficiente | Excelente por defecto |
+WordPress, tal como viene, construye cada página a partir de una base de datos con PHP cuando alguien entra, y la mayoría de los sitios le suman un tema y un montón de plugins. Se puede hacer rápido con caché y trabajo cuidadoso, pero los sitios de WordPress que me piden reemplazar suelen ser lentos, sobre todo en el móvil. Next.js puede prerrenderizar las páginas en el momento de la compilación (el HTML ya está listo antes de que alguien entre) y optimiza imágenes y scripts por defecto.
 
-WordPress carga lento porque extrae el contenido de una base de datos en cada visita y luego lo procesa con PHP. Next.js prerrenderiza las páginas en el momento de la compilación: el HTML ya está listo antes de que alguien entre.
+Los sitios que construyo están pensados para cargar en menos de 2 segundos. No te fíes de mi palabra ni de la de nadie: pasa cualquier sitio que estés comparando por [PageSpeed Insights](https://pagespeed.web.dev/) y mira el resultado en móvil.
 
-Para un negocio de Houston que compite por los resultados de búsqueda locales, esa diferencia de velocidad puede significar estar en la página 1 o en la página 3.
+Para un negocio de Houston que compite por los resultados de búsqueda locales, la velocidad es una de las cosas que sí puedes controlar.
 
 ---
 
-## Costo: WordPress es más barato al principio, Next.js a largo plazo
+## Costo: WordPress es más barato al principio, Next.js cuesta menos de mantener
 
 ### Costos de WordPress:
-- **Tema + plugins:** $0-200/año
-- **Hosting:** $10-50/mes
-- **Plugins premium (formularios, SEO, seguridad):** $200-500/año
-- **Mantenimiento:** $100-300/mes (alguien tiene que actualizar los plugins y arreglar lo que se rompe)
-- **Parches de seguridad:** continuos (WordPress es el blanco número 1 de los hackers)
+- **Tema y plugins premium (formularios, SEO, seguridad):** normalmente licencias anuales
+- **Hosting:** una cuota mensual que crece con el tráfico
+- **Mantenimiento:** los planes de cuidado para pequeños negocios cuestan $100-300/mes según [Codeable](https://www.codeable.io/blog/wordpress-website-maintenance-cost/) (alguien tiene que actualizar los plugins y arreglar lo que se rompe)
+- **Parches de seguridad:** continuos, porque los plugins y los temas necesitan parches todo el tiempo
 
-**Costo anual: $1,500 - $5,000+** además de la construcción inicial
+**Solo el mantenimiento: $1,200 - $3,600 al año**, sin contar hosting ni licencias
 
 ### Costos de Next.js:
-- **Hosting (Vercel):** $0-20/mes
-- **Sin pagos por plugins** — las funciones vienen integradas
-- **Sin parches de seguridad** — no hay base de datos que hackear ni plugins que explotar
+- **Hosting (Vercel):** desde $20/mes en el plan Pro ([precios](https://vercel.com/pricing)), más el consumo si el sitio supera lo que incluye el plan. El plan gratuito Hobby es solo para uso personal o no comercial ([términos de Vercel, sección 4](https://vercel.com/legal/terms)), así que no sirve para el sitio de un negocio
+- **Sin licencias de plugins** — las funciones van integradas en el código
+- **Menos piezas que parchear** — pero el framework y sus librerías también reciben actualizaciones de seguridad, y alguien tiene que aplicarlas
 - **Mantenimiento:** $200/mes con mi [plan de mantenimiento web](/es/servicios/mantenimiento-web-houston) si lo quieres — opcional
 
-**Costo anual: $0 - $2,400** además de la construcción inicial
+**Costo anual: $240 - $2,640** además de la construcción inicial ($240 de hosting, más $2,400 si añades mi plan de mantenimiento)
 
-El costo inicial de construcción con Next.js es mayor ($1,000-12,000 frente a $500-5,000 con WordPress). Pero los costos recurrentes más bajos recuperan buena parte de esa diferencia con el tiempo.
+La construcción inicial suele costar más con Next.js, porque es trabajo a medida y no una plantilla: mis sitios web para negocios van desde $1,000 por una landing page (precio fijo) hasta $6,000 por un sitio completo de 5 a 10 páginas. Los costos recurrentes más bajos recuperan parte de esa diferencia con el tiempo.
 
 ---
 
@@ -57,53 +52,53 @@ El costo inicial de construcción con Next.js es mayor ($1,000-12,000 frente a $
 
 Ambos se pueden optimizar para SEO. Pero Next.js tiene ventajas estructurales:
 
-- **Carga más rápida = mejor posicionamiento.** Los Core Web Vitals de Google influyen directamente en tu posición
-- **Renderizado en el servidor.** Google ve el HTML completamente renderizado, no cascarones vacíos de JavaScript
+- **Carga rápida por defecto.** Los Core Web Vitals de Google forman parte de cómo evalúa una página
+- **Renderizado en el servidor.** Google recibe el HTML completamente renderizado en la primera petición
 - **Optimización de imágenes integrada.** Conversión automática a WebP, carga diferida y tamaños correctos
 - **URLs limpias y enrutamiento claro.** Nada de `/wp-content/` ni `/?p=123` en tus URLs
 
-En el caso concreto del SEO local en Houston, donde compites con todas las demás empresas de HVAC, clínicas o contratistas de la ciudad, estas ventajas técnicas se acumulan.
+En el caso concreto del SEO local en Houston, donde compites con todas las demás empresas de HVAC, clínicas o contratistas de la ciudad, estos detalles técnicos suman. No garantizan una posición: el contenido, las reseñas y tu Perfil de Negocio en Google pesan lo mismo.
 
 He construido los sitios de [Clínica Hispana Nueva Salud Gessner](https://www.clinicagessner.com/) y [Leo's Home Experts](https://www.ac-remodelingservice.com/) con Next.js y SEO local integrado. Marcado schema, carga rápida, meta etiquetas correctas: todo forma parte de la arquitectura, no se añade con plugins.
 
 ---
 
-## Seguridad: Next.js es mucho más seguro
+## Seguridad: menos superficie de ataque
 
-WordPress es el CMS más atacado de internet. ¿Por qué?
+WordPress es el CMS que más aparece en los informes de sitios hackeados. En el [informe de Sucuri de 2023](https://sucuri.net/reports/2023-hacked-website-report/) representó el 95.5% de los sitios infectados que limpiaron. La propia Sucuri aclara que eso refleja lo extendido que está WordPress, no que la plataforma sea insegura por diseño. En la práctica, los problemas vienen de tres sitios:
 
-- **Los plugins son el punto débil.** Cada plugin es un posible agujero de seguridad. El sitio de WordPress promedio usa entre 20 y 30 plugins
-- **Acceso a la base de datos.** Los ataques de inyección SQL apuntan directamente a las bases de datos de WordPress
-- **Ataques de fuerza bruta.** Las páginas de inicio de sesión de WordPress reciben ataques constantemente
+- **Plugins y temas.** Cada plugin es código de un autor distinto que hay que mantener al día, y los plugins desactualizados son una vía de entrada frecuente
+- **Una página de inicio de sesión conocida.** Todos los sitios de WordPress tienen el acceso en la misma dirección, y los bots prueban contraseñas ahí constantemente
+- **Una base de datos detrás de cada página.** El sitio público consulta la base de datos en cada visita
 
-Next.js elimina la mayoría de estos vectores de ataque:
+Un sitio en Next.js no es inmune, y sería deshonesto decir lo contrario. Tiene dependencias que reciben avisos de seguridad, y también puede tener base de datos y panel de administración: este mismo sitio web tiene las tres cosas. La diferencia es de grado y de arquitectura:
 
-- **No hay base de datos en el sitio público.** Las páginas estáticas no se pueden inyectar
-- **No hay plugins que explotar.** Las funciones están integradas en el código
-- **No hay panel de administración que atacar por fuerza bruta.** No existe un `/wp-admin` al que apuntar
+- **Menos expuesto por defecto.** Las páginas prerrenderizadas se sirven como archivos estáticos, sin una consulta a la base de datos que un visitante pueda manipular
+- **Sin plugins de terceros ejecutándose en tu servidor.** Las funciones se escriben en el código, con menos dependencias que vigilar
+- **Sin una dirección de administración estándar.** Si el sitio tiene un panel privado, está hecho para ese negocio y protegido a su manera
 
-Para los negocios de Houston que manejan datos de clientes, sobre todo clínicas, despachos de abogados y tiendas en línea, esto importa.
+Para los negocios de Houston que manejan datos de clientes, sobre todo clínicas, despachos de abogados y tiendas en línea, esto importa. Elijas lo que elijas, alguien tiene que mantenerlo actualizado.
 
 ---
 
-## Mantenimiento: Next.js requiere menos
+## Mantenimiento: Next.js suele requerir menos
 
 WordPress necesita atención constante:
 
-- Actualizaciones de plugins (semanales)
-- Actualizaciones del núcleo de WordPress (mensuales)
+- Actualizaciones de plugins
+- Actualizaciones del núcleo de WordPress
 - Actualizaciones de la versión de PHP
 - Optimización de la base de datos
 - Conflictos entre plugins tras las actualizaciones
 - Monitoreo de seguridad
 
-El mantenimiento de Next.js es mínimo:
+El mantenimiento de Next.js es más ligero, pero no es cero:
 
-- Actualización de dependencias (trimestral)
+- Actualizaciones de dependencias y de seguridad (cada mes: el framework y sus librerías también reciben parches)
 - Actualizaciones de contenido (cuando hagan falta)
 - Hosting gestionado (Vercel se encarga de la infraestructura)
 
-He visto negocios de Houston gastar $300/mes en mantenimiento de WordPress solo para mantener el sitio en pie. Son $3,600/año únicamente en mantenimiento.
+Eso es lo que cubre mi [plan de mantenimiento](/es/servicios/mantenimiento-web-houston): parches de seguridad y actualizaciones, monitoreo, copias de seguridad y pequeños cambios de contenido.
 
 ---
 
@@ -112,7 +107,7 @@ He visto negocios de Houston gastar $300/mes en mantenimiento de WordPress solo 
 No voy a fingir que Next.js es lo ideal para todos. WordPress es la mejor opción si:
 
 - **Necesitas un sitio centrado en el blog**, con contenido nuevo a diario y varios editores
-- **Tu presupuesto es menor de $500** para todo el proyecto
+- **Tu presupuesto está muy por debajo de $1,000** para todo el proyecto
 - **Necesitas una tienda en línea para mañana** (WooCommerce se despliega más rápido que una solución a medida)
 - **Ya tienes un sitio en WordPress** que solo necesita actualizaciones, no una reconstrucción
 
@@ -127,7 +122,7 @@ Next.js vale la inversión si:
 - **La seguridad es importante** (salud, legal, finanzas)
 - **Estás cansado del mantenimiento de WordPress** y de los dolores de cabeza con los plugins
 - **Quieres ser dueño de tu código** sin quedar atado a una plataforma
-- **Compites en las búsquedas locales de Houston** y necesitas cada ventaja de posicionamiento posible
+- **Compites en las búsquedas locales de Houston** y quieres una base técnica sólida
 
 ---
 
@@ -135,9 +130,9 @@ Next.js vale la inversión si:
 
 Para la mayoría de los pequeños negocios de Houston con los que trabajo (clínicas, contratistas, empresas de servicios para el hogar, restaurantes), **Next.js es la mejor inversión a largo plazo.**
 
-El costo inicial es mayor, pero obtienes un sitio web más rápido, más seguro, con menos mantenimiento y que posiciona mejor en Google. Y el código es completamente tuyo.
+El costo inicial es mayor, pero obtienes un sitio web rápido, con menos superficie de ataque, menos mantenimiento y una mejor base técnica para Google. Y el código es completamente tuyo.
 
-¿Quieres ver la diferencia? Compara la velocidad de carga de [GSM A/C](https://www.gsmactx.com/) (Next.js) con la de cualquier sitio de HVAC en WordPress de Houston. La diferencia salta a la vista.
+¿Quieres ver la diferencia? Pasa [GSM A/C](https://www.gsmactx.com/) (Next.js) y los sitios en WordPress que estés considerando por [PageSpeed Insights](https://pagespeed.web.dev/) y compara tú mismo los resultados en móvil.
 
 ---
 

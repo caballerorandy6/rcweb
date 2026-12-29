@@ -16,7 +16,7 @@ Soy Randy Caballero, desarrollador web con sede en Houston, TX. He construido si
 
 ## Desglose de precios de sitios web para negocios de Houston
 
-### Landing page: $1,000 - $2,000
+### Landing page: $1,000 (precio fijo)
 
 Un sitio de una sola página enfocado en un único objetivo: normalmente conseguir llamadas o formularios enviados. Perfecto si estás empezando o quieres promocionar un servicio concreto.
 
@@ -45,13 +45,13 @@ Un sitio completo de 5 a 10 páginas con diseño personalizado, varias páginas 
 
 **Ideal para:** pequeños negocios establecidos, servicios profesionales, contratistas
 
-**Ejemplo real:** [GSM A/C & General Contractor](https://www.gsmactx.com/) necesitaba más que un sitio básico: necesitaba un panel de administración para gestionar solicitudes de servicio y enviar campañas de correo. La solución a medida les ahorra más de 15 horas a la semana en tareas administrativas.
+**Ejemplo real:** [Clínica Hispana Nueva Salud Gessner](https://www.clinicagessner.com/), el sitio web de una clínica en inglés y español, con una página para cada servicio y SEO local integrado. [Lee el caso de éxito](/es/casos-de-exito/clinica-gessner).
 
 ---
 
-### Tienda en línea: $8,000 - $20,000
+### Tienda en línea: $8,000 - $20,000+
 
-Una tienda en línea con procesamiento de pagos, gestión de inventario y panel de administración. Construida a medida para que el código sea tuyo, sin cuotas mensuales de plataforma que se coman tus márgenes como Shopify ($39/mes o más).
+Una tienda en línea con procesamiento de pagos, gestión de inventario y panel de administración. Construida a medida para que el código sea tuyo, sin una cuota mensual de plataforma que se coma tus márgenes, como los $39/mes o más que [cobra Shopify](https://www.shopify.com/pricing) si pagas mes a mes.
 
 **Qué incluye:**
 - Procesamiento de pagos con Stripe
@@ -65,7 +65,24 @@ Una tienda en línea con procesamiento de pagos, gestión de inventario y panel 
 
 ---
 
-### Aplicación web a medida: $12,000+
+### Panel de administración: desde $7,500
+
+Un panel privado para llevar el día a día de tu negocio desde un solo lugar: prospectos, clientes, pagos y campañas, con el trabajo repetitivo automatizado.
+
+**Qué incluye:**
+- Gestión de prospectos y clientes
+- Campañas de correo y SMS
+- Pagos con Stripe
+- Reportes
+- 60 días de soporte
+
+**Ideal para:** negocios de servicios que gestionan solicitudes y clientes a mano
+
+**Ejemplo real:** [GSM A/C & General Contractor](https://www.gsmactx.com/) necesitaba más que un sitio básico: necesitaba un panel de administración para gestionar solicitudes de servicio y enviar campañas de correo. Michel, el dueño, dice que solo el panel le ahorra más de 15 horas a la semana. [Lee el caso de éxito](/es/casos-de-exito/gsmactx).
+
+---
+
+### Aplicación web a medida: desde $8,000
 
 Plataformas complejas con autenticación de usuarios, bases de datos, integraciones con APIs y funcionalidades especializadas que las soluciones prefabricadas no pueden ofrecer.
 
@@ -74,7 +91,7 @@ Plataformas complejas con autenticación de usuarios, bases de datos, integracio
 - Arquitectura de la base de datos
 - Gestión y autenticación de usuarios
 - Integraciones con APIs de terceros
-- 6 meses de soporte prioritario
+- 90 días de soporte
 
 **Ideal para:** startups, productos SaaS, negocios que necesitan herramientas propias
 
@@ -98,22 +115,22 @@ Esto es lo que le digo a cada dueño de negocio en Houston que me pregunta:
 
 **Pide varios presupuestos.** Pero compara peras con peras. Un sitio en Wix de $500 y un sitio a medida en Next.js de $3,000 son productos completamente distintos.
 
-**Pregunta qué tecnología usan.** WordPress, Wix y Squarespace son más baratos al principio, pero traen cuotas mensuales, vulnerabilidades en los plugins y tiempos de carga lentos. Los sitios a medida construidos con frameworks modernos como Next.js son más rápidos, más seguros y más baratos de mantener a largo plazo.
+**Pregunta qué tecnología usan.** WordPress, Wix y Squarespace son más baratos al principio, pero traen cuotas mensuales, y los sitios en WordPress dependen de plugins que hay que mantener al día. Un sitio a medida construido con un framework moderno como Next.js cuesta más de construir y, en mi experiencia, es más rápido y más barato de mantener. Comparo ambos en [WordPress vs Next.js](/es/blog/wordpress-vs-nextjs-houston-small-business).
 
 **Revisa su portafolio.** ¿Pueden mostrarte negocios reales de Houston con los que hayan trabajado? No solo proyectos de demostración.
 
-**Pregunta por los costos recurrentes.** Algunas agencias te amarran a costosas mensualidades. Mi enfoque: pagas por la construcción y el código es tuyo. El [mantenimiento web](/es/servicios/mantenimiento-web-houston) empieza en $200/mes si lo quieres, pero es opcional.
+**Pregunta por los costos recurrentes.** Algunas agencias te amarran a costosas mensualidades. Mi enfoque: pagas por la construcción y el código es tuyo. El [mantenimiento web](/es/servicios/mantenimiento-web-houston) cuesta $200/mes si lo quieres, pero es opcional.
 
 ---
 
 ## Por qué los negocios de Houston eligen RC Web Solutions
 
-Ofrezco algo que la mayoría de las agencias en Houston no ofrece:
+Esto es lo que obtienes al trabajar conmigo:
 
 - **Precios transparentes** — Ves las cifras desde el principio, no después de una llamada de ventas
 - **Pago 50/50** — La mitad al inicio y la mitad a la entrega. Nada de pagar el 100% antes de ver resultados
-- **Servicio bilingüe** — Inglés y español nativos. Entiendo el mercado de habla hispana de Houston
-- **Tecnología moderna** — Next.js y React, la misma tecnología detrás de Nike y Netflix
+- **Servicio bilingüe** — Trabajo en inglés y en español, y el español es mi lengua materna. Entiendo el mercado de habla hispana de Houston
+- **Tecnología moderna** — Next.js y React, que empresas como Nike y Netflix muestran en la [lista pública de Next.js](https://nextjs.org/showcase)
 - **Enlace del proyecto** — Sigue el avance de tu proyecto a través de un enlace privado, sin necesidad de crear una cuenta
 
 ---

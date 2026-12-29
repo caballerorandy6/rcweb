@@ -480,7 +480,7 @@ if (score < 0.5) {
 }
 ```
 
-**Resultado:** 99.9% menos spam sin molestar a los usuarios
+**Resultado:** mucho menos spam en la bandeja de entrada, sin obligar a los visitantes reales a resolver un acertijo
 
 ### **4. Consentimiento de cookies (conforme a GDPR/CCPA)**
 
@@ -600,11 +600,7 @@ const cachedData = unstable_cache(
 );
 ```
 
-**Resultados:**
-- ✅ **Puntuación de Lighthouse:** 95-100 (rendimiento)
-- ✅ **First Contentful Paint:** <1.5s
-- ✅ **Time to Interactive:** <3s
-- ✅ **Tamaño total del bundle:** <200KB (gzip)
+**Resultados:** las cifras que medí, antes y después, están en otro artículo: [De 50 a 98 en PageSpeed Insights](/es/blog/pagespeed-optimization-98-score).
 
 ---
 
@@ -683,35 +679,35 @@ import type { Route } from 'next';
 
 ### **Reto 4: spam en el formulario**
 
-**Problema:** recibía más de 50 envíos de spam al día
+**Problema:** llegaban envíos de spam todos los días
 
 **Solución:** protección en varias capas
 - Campos honeypot
 - Comprobación de tiempo mínimo
 - reCAPTCHA v3
 - Validación de email
-- Resultado: 99.9% menos spam
+- Resultado: mucho menos spam en la bandeja de entrada
 
 ---
 
 ## Métricas y resultados
 
 ### **Rendimiento**
-- ✅ Tiempo de carga: <2 segundos
-- ✅ Puntuación de Lighthouse: 95-100
-- ✅ Puntuación SEO: 100
-- ✅ Accesibilidad: 95+
+
+Medido con PageSpeed Insights en marzo de 2026, tras una ronda de optimización ([artículo completo](/es/blog/pagespeed-optimization-98-score)):
+
+- ✅ Rendimiento: 98 (antes era 50)
+- ✅ Accesibilidad: 100
+- ✅ Buenas prácticas: 100
+- ✅ SEO: 100
+
+Las puntuaciones se mueven con cada cambio del sitio, así que tómalas como la foto de ese día.
 
 ### **Impacto en el negocio**
-- ✅ 40% más de envíos del formulario de contacto
-- ✅ 25% más de duración media de sesión
-- ✅ 60% menos de tasa de rebote
-- ✅ 3 veces más suscripciones al newsletter
+
+No tengo una medición limpia de antes y después de los envíos del formulario, la duración de las sesiones o las suscripciones al newsletter, así que aquí no le pongo cifras.
 
 ### **Técnico**
-- ✅ 0 errores críticos en producción
-- ✅ 99.9% de disponibilidad
-- ✅ Bundle de <200KB
 - ✅ Cobertura total de TypeScript
 
 ---
@@ -768,7 +764,7 @@ Herramientas como Prisma, TypeScript y Tailwind CSS hacen que desarrollar sea **
 
 ### **5. El rendimiento importa**
 
-Un sitio web rápido es un sitio web que convierte. Cada 100ms de mejora en el tiempo de carga aumenta la tasa de conversión.
+Un sitio web rápido es un sitio web que convierte. En mi experiencia, la velocidad es de lo primero que vale la pena arreglar en un sitio que no trae clientes.
 
 ---
 

@@ -2,13 +2,14 @@
 title: "From 50 to 98: How I Optimized rcweb.dev for Near-Perfect PageSpeed Scores"
 description: "A detailed walkthrough of the performance optimizations that took rcweb.dev from a 50 to a 98 PageSpeed score. Learn about LCP optimization, lazy loading, font strategies, and more."
 date: "2026-03-01"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags: ["Performance", "Web Development", "PageSpeed", "Next.js", "Optimization"]
 ---
 
 # From 50 to 98: How I Optimized rcweb.dev for Near-Perfect PageSpeed Scores
 
-Web performance isn't just a technical metric—it's the difference between a customer who stays and one who bounces. Studies show that **53% of mobile users abandon sites that take longer than 3 seconds to load**.
+Web performance isn't just a technical metric—it's the difference between a customer who stays and one who bounces. Google estimated in 2016 that **53% of visits to mobile sites are likely to be abandoned if the page takes longer than 3 seconds to load** ([The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)).
 
 Recently, I undertook a comprehensive performance optimization of rcweb.dev. The results? A jump from **50 to 98** on Google PageSpeed Insights, with perfect scores in Accessibility, Best Practices, and SEO.
 
@@ -89,7 +90,7 @@ import heroImage from "../../../public/hero.webp";
 
 ## Optimization 2: Lazy Load reCAPTCHA
 
-reCAPTCHA v3 loads a significant JavaScript bundle (~150KB). Loading it immediately blocks the main thread.
+reCAPTCHA v3 loads a significant JavaScript bundle. Loading it immediately blocks the main thread.
 
 **Problem:**
 ```tsx

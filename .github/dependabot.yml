@@ -1,0 +1,65 @@
+# Dependabot version updates. Security updates and alerts are a repository
+# setting (Settings > Advanced Security), not part of this file.
+#
+# npm: one pull request a week for production minors and patches, one for
+# development minors and patches, and one per major version, which always
+# deserves its own review. Next.js, React, Prisma, NextAuth, Stripe, Tailwind
+# and Zod majors are planned upgrades with a migration guide: review the pull
+# request, do not merge it on a green CI alone.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 8
+    # Wait a few days before proposing a release: a compromised or broken
+    # version is usually pulled within that time. Security updates skip it.
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    groups:
+      production:
+        dependency-type: "production"
+        # Sentry comes in its own pull request: from 11.9 the SDK serves the
+        # /monitoring tunnel in a different way (`tunnelRoute` is deprecated),
+        # so an update has to be tried on a preview with a real browser error
+        # before it is merged. Drop this exclusion once the tunnel is migrated.
+        exclude-patterns:
+          - "@sentry/*"
+        update-types:
+          - "minor"
+          - "patch"
+      development:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # The types follow the Node.js version the site runs on (CI and Vercel),
+      # not the newest Node.js release
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions:
+        patterns:
+          - "*"
