@@ -24,7 +24,7 @@
     "@ai-sdk/google": "^4.0.128",
     "@heroicons/react": "^2.2.0",
     "@hookform/error-message": "^2.0.1",
-    "@hookform/resolvers": "^5.9.1",
+    "@hookform/resolvers": "^7.0.20",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@react-email/components": "^1.0.12",
