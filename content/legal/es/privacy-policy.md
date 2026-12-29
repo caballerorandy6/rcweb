@@ -52,7 +52,11 @@ Mientras usas nuestro Servicio, podemos pedirte cierta información de identific
 - Número de teléfono
 - Dirección física
 - Datos de pago: los pagos con tarjeta los procesa Stripe, que nunca comparte con nosotros el número completo de tu tarjeta
+- El mensaje que escribes en un formulario de nuestro sitio web
 - Datos de uso
+
+Cuando envías el formulario de contacto de nuestro sitio web, incluido el de la página para agendar una llamada, guardamos lo que escribiste en él junto con tus datos de contacto: tu nombre, correo electrónico y número de teléfono, el mensaje que escribiste, el servicio que elegiste, cómo prefieres que te contactemos, el formulario que usaste y la fecha y la hora. El mensaje también nos llega por correo electrónico para que podamos responderte. Lo usamos solo para contestarte y para preparar el trabajo por el que preguntas.
+
 #### Datos de uso
 
 Los Datos de uso se recopilan automáticamente al usar el Servicio. Pueden incluir información como la dirección de protocolo de internet de tu Dispositivo (por ejemplo, la dirección IP), el tipo y la versión del navegador, las páginas de nuestro Servicio que visitas, la fecha y hora de tu visita, el tiempo que pasas en esas páginas, identificadores únicos del dispositivo y otros datos de diagnóstico.
@@ -238,6 +242,7 @@ Conservamos tus Datos personales solo durante el tiempo necesario para cumplir l
 - **Datos de proyectos de clientes:** Se conservan 3 años tras la finalización del proyecto por garantía, soporte y cumplimiento legal
 - **Registros de pago:** Se conservan 7 años, como exige la normativa fiscal y contable
 - **Datos de marketing:** Se conservan hasta que solicitas su eliminación
+- **Mensajes del formulario de contacto:** Se guardan con tu registro de contacto, sin un plazo fijo, hasta que nos pides que los eliminemos. Escribe a [contactus@rcweb.dev](mailto:contactus@rcweb.dev) y eliminaremos tu registro de contacto y todos los mensajes guardados con él
 - **Datos de uso del sitio web:** Se conservan hasta 14 meses (la configuración de retención de datos de eventos de nuestro Google Analytics)
 - **Registros de consentimiento de SMS:** Se conservan 4 años desde la última interacción, como exige la TCPA
 

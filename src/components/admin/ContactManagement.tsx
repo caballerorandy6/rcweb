@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { Fragment, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
@@ -15,6 +15,7 @@ import type { ServiceOption } from "@/components/forms/DialogForm";
 import { CONTACT_CHANNELS, CONTACT_CHANNEL_LABELS } from "@/lib/contactChannel";
 import { LEAD_STATUSES, LEAD_STATUS_CLASSES, LEAD_STATUS_LABELS } from "@/lib/leadStatus";
 import { leadSourceLabel } from "@/lib/leadSources";
+import ContactMessages from "@/components/admin/ContactMessages";
 
 type ContactManagementProps = {
   contacts: Contact[];
@@ -132,6 +133,8 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
   const [formData, setFormData] = useState<NewContactForm>(emptyContact);
   const [editing, setEditing] = useState<EditingContact | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  // The contact whose form messages are open, one at a time
+  const [messagesOpenId, setMessagesOpenId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
   const serviceTitle = (id: string | null) =>
@@ -430,7 +433,9 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
             ) : null}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          // relative: the sr-only labels of the columns scrolled out of view are
+          // absolutely positioned and, without it, widen the whole page on a phone
+          <div className="relative overflow-x-auto @container">
             <table className="w-full">
               <thead>
                 <tr className="bg-linear-to-r from-gray-700/80 to-gray-800/80 text-left border-b border-gray-700/50">
@@ -446,8 +451,11 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                 {filteredContacts.map((contact) => {
                   const isEditing = editing?.id === contact.id;
                   const interest = serviceTitle(contact.serviceInterest);
+                  const messageCount = contact._count.messages;
+                  const messagesOpen = messagesOpenId === contact.id;
                   return (
-                    <tr key={contact.id} className="hover:bg-gray-700/20 transition-colors">
+                    <Fragment key={contact.id}>
+                    <tr className="hover:bg-gray-700/20 transition-colors">
                       <td className="px-4 py-4 align-top">
                         {isEditing ? (
                           <>
@@ -469,6 +477,20 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                           {formatDate(contact.createdAt)}
                           {contact.source ? ` · ${leadSourceLabel(contact.source)}` : ""}
                         </div>
+                        {messageCount > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => setMessagesOpenId(messagesOpen ? null : contact.id)}
+                            aria-expanded={messagesOpen}
+                            aria-controls={`messages-${contact.id}`}
+                            className="mt-1 -ml-1 rounded-sm px-1 py-1 text-xs font-medium text-gold underline underline-offset-4 decoration-gold/40 hover:decoration-gold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                          >
+                            {messagesOpen
+                              ? "Hide messages"
+                              : `${messageCount} ${messageCount === 1 ? "message" : "messages"}`}
+                            <span className="sr-only"> from {contact.name}</span>
+                          </button>
+                        ) : null}
                       </td>
                       <td className="px-4 py-4 align-top text-sm">
                         <ul className="space-y-1 min-w-48 wrap-anywhere">
@@ -654,6 +676,23 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                         )}
                       </td>
                     </tr>
+                    {messagesOpen ? (
+                      <tr id={`messages-${contact.id}`} className="bg-gray-950/40">
+                        <td colSpan={6} className="p-0">
+                          {/* The table scrolls sideways on a phone: the panel
+                              stays as wide as the visible part, so the text
+                              is read without scrolling */}
+                          <div className="sticky left-0 w-[100cqw] max-w-full px-4 py-4">
+                            <ContactMessages
+                              contactId={contact.id}
+                              contactName={contact.name}
+                              serviceTitle={serviceTitle}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    ) : null}
+                    </Fragment>
                   );
                 })}
               </tbody>

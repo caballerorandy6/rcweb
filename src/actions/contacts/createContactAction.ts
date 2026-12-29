@@ -13,6 +13,7 @@ import * as Sentry from "@sentry/nextjs";
 import { checkAndReserveEmailQuota, releaseEmailQuota } from "@/lib/emailQuota";
 import { escapeHtml, sanitizeEmail, sanitizePhone } from "@/lib/sanitize";
 import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
+import { visitorReplyTo } from "@/lib/email/replyTo";
 import { sendContactConfirmationEmail } from "@/lib/email/senders/sendContactConfirmationEmail";
 import { verifyRecaptcha } from "@/lib/recaptchaServer";
 import { checkFormStartToken } from "@/lib/formTimer";
@@ -87,9 +88,8 @@ export const createContactAction = async (
   }
 
   // Only the admin's manual form is "manual"; a visitor cannot choose a label
-  const source = isAdmin
-    ? "manual"
-    : PUBLIC_SOURCES.find((allowed) => allowed === requestedSource) ?? "contact_form";
+  const publicSource = PUBLIC_SOURCES.find((allowed) => allowed === requestedSource) ?? "contact_form";
+  const source = isAdmin ? "manual" : publicSource;
   const utmData = UTMSchema.safeParse(rawUtmData ?? {}).data;
 
   if (!skipBotChecks) {
@@ -148,6 +148,12 @@ export const createContactAction = async (
     const safePhone = sanitizePhone(phone);
     const safeMessage = escapeHtml(message);
 
+    // What the visitor wrote is saved with the contact, before any email is
+    // attempted: without quota, or when Resend fails, the admin still reads
+    // it in the panel. A lead the admin adds by hand has no message
+    const body = message?.trim();
+    const messageRow = !isAdmin && body ? { body, source: publicSource, serviceInterest } : null;
+
     // 1. Buscar contacto por email. The form lowercases it, but a contact
     // saved before that rule may hold the same mailbox with capitals
     const [knownEmail] = email ? await findContactEmails(email) : [];
@@ -200,12 +206,14 @@ export const createContactAction = async (
                   create: { phone },
                 },
               },
+          messages: messageRow ? { create: messageRow } : undefined,
         },
       });
     } else {
       // 4. Si no existe, crear nuevo contacto con email y teléfono. Two
       // submissions at the same instant both get here: the loser hits the
-      // unique email/phone and the contact the winner saved is enough
+      // unique email/phone and the contact the winner saved is enough, but
+      // the loser's message still has to be kept under that contact
       try {
         await prisma.contact.create({
           data: {
@@ -217,6 +225,7 @@ export const createContactAction = async (
             preferredChannel: preferredChannel ?? null,
             emails: email ? { create: { email } } : undefined,
             phones: { create: { phone } },
+            messages: messageRow ? { create: messageRow } : undefined,
             // UTM tracking data
             utmSource: utmData?.utmSource || null,
             utmMedium: utmData?.utmMedium || null,
@@ -229,6 +238,14 @@ export const createContactAction = async (
         });
       } catch (error) {
         if (!isUniqueConstraintError(error)) throw error;
+        if (messageRow) {
+          const [winnerEmail] = email ? await findContactEmails(email) : [];
+          const winnerId = winnerEmail?.contact.id ?? (await findPhoneRows(phone))[0]?.contactId;
+          // No contact to hang the message on: the visitor is told it failed
+          // and sends it again, rather than reading "received" for a lost text
+          if (!winnerId) throw error;
+          await prisma.contactMessage.create({ data: { ...messageRow, contactId: winnerId } });
+        }
       }
     }
 
@@ -272,6 +289,8 @@ export const createContactAction = async (
       const { error: sendError } = await resend.emails.send({
           from: "RC Web Solutions <no-reply@rcweb.dev>",
           to: [ADMIN_EMAIL],
+          // "Reply" goes to the visitor, not to the no-reply sender
+          replyTo: visitorReplyTo(email),
           subject: `📩 New message from ${safeName}`,
           html: `
             <!DOCTYPE html>
@@ -334,7 +353,7 @@ export const createContactAction = async (
                             <!-- Message -->
                             <div style="background:linear-gradient(135deg,#ede9fe 0%,#ddd6fe 100%);border-left:4px solid #7c3aed;border-radius:8px;padding:20px;margin-bottom:32px;">
                               <p style="color:#5b21b6;font-weight:600;font-size:16px;margin:0 0 12px;">Message:</p>
-                              <p style="color:#374151;font-size:14px;line-height:1.6;margin:0;">${safeMessage}</p>
+                              <p style="color:#374151;font-size:14px;line-height:1.6;margin:0;white-space:pre-wrap;">${safeMessage}</p>
                             </div>
 
                             <!-- Footer -->
