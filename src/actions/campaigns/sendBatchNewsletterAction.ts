@@ -16,6 +16,7 @@ import { listUnsubscribeHeaders } from "@/lib/unsubscribe";
 import { withCampaignFooter } from "@/lib/emailCampaign/footer";
 import { sendEmailWithQuota } from "@/lib/sendEmailWithQuota";
 import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
+import { COMPANY } from "@/lib/company";
 import type { Locale } from "@/i18n/routing";
 import { z } from "zod";
 import { claimCampaignBatch, claimNewCampaign, releaseCampaignBatch } from "@/lib/emailCampaign/lock";
@@ -24,10 +25,15 @@ type OutgoingEmail = { to: string; contactName: string };
 
 const CAMPAIGN_FROM = "RC Web Solutions <no-reply@rcweb.dev>";
 
-/** One recipient's copy: their own unsubscribe link in the body and in the headers, and the sender's postal address */
+/**
+ * One recipient's copy: their own unsubscribe link in the body and in the
+ * headers, and the sender's postal address. The sender is a no-reply address,
+ * so "Reply" goes to the company's inbox instead of being lost.
+ */
 function campaignEmail(to: string, contactName: string, locale: Locale, subject: string, html: string) {
   return {
     from: CAMPAIGN_FROM,
+    replyTo: COMPANY.contactEmail,
     to,
     subject,
     html: withCampaignFooter(html, to, locale),
@@ -38,7 +44,14 @@ function campaignEmail(to: string, contactName: string, locale: Locale, subject:
 
 type CampaignEmail = ReturnType<typeof campaignEmail>;
 
-const toResend = ({ from, to, subject, html, headers }: CampaignEmail) => ({ from, to, subject, html, headers });
+const toResend = ({ from, replyTo, to, subject, html, headers }: CampaignEmail) => ({
+  from,
+  replyTo,
+  to,
+  subject,
+  html,
+  headers,
+});
 
 /**
  * Written before the batch goes to Resend: if the request dies before the
@@ -122,6 +135,7 @@ export const createAndSendBatchCampaign = async (
       const test = campaignEmail(ADMIN_EMAIL, "Admin", "en", subject, htmlContent);
       const sent = await sendEmailWithQuota({
         from: test.from,
+        replyTo: test.replyTo,
         to: test.to,
         subject: `[TEST] ${test.subject}`,
         html: test.html,
@@ -197,7 +211,7 @@ export const createAndSendBatchCampaign = async (
         success: false,
         message:
           quotaReservation.message ||
-          `Daily campaign limit reached (${Math.min(currentQuota.used, currentQuota.limit)}/${currentQuota.limit}): the last ${TRANSACTIONAL_RESERVE} emails of the day stay free for quotes, invoices and notices. Please try again tomorrow.`,
+          `Daily campaign limit reached (${Math.min(currentQuota.used, currentQuota.limit)}/${currentQuota.limit}): the last ${TRANSACTIONAL_RESERVE} emails of the day stay free for quotes, invoices and notices. Please try again after midnight UTC.`,
       };
     }
 
@@ -294,7 +308,7 @@ export const createAndSendBatchCampaign = async (
     if (remainingEmails > 0) {
       return {
         success: true,
-        message: `First batch sent! ${successCount} emails sent successfully${failedCount > 0 ? `, ${failedCount} failed` : ""}. ${remainingEmails} emails remaining. Continue tomorrow.`,
+        message: `First batch sent! ${successCount} emails sent successfully${failedCount > 0 ? `, ${failedCount} failed` : ""}. ${remainingEmails} emails remaining. Continue after midnight UTC.`,
         campaignId: campaign.id,
         sentCount: successCount,
         totalEmails: allEmailsToSend.length,
@@ -457,7 +471,7 @@ export const continueBatchCampaign = async (
       await releaseCampaignBatch(campaign.id, previous);
       return {
         success: false,
-        message: `Daily campaign limit reached (${Math.min(currentQuota.used, currentQuota.limit)}/${currentQuota.limit}): the last ${TRANSACTIONAL_RESERVE} emails of the day stay free for quotes, invoices and notices. Please try again tomorrow.`,
+        message: `Daily campaign limit reached (${Math.min(currentQuota.used, currentQuota.limit)}/${currentQuota.limit}): the last ${TRANSACTIONAL_RESERVE} emails of the day stay free for quotes, invoices and notices. Please try again after midnight UTC.`,
         campaignId: campaign.id,
         sentCount: campaign.emailsSent,
         totalEmails: campaign.totalEmails,
