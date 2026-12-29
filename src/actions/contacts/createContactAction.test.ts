@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 
-const { findEmails, findPhones, updatePhones, findTexts, update, create, auth, checkActionRateLimit, verifyRecaptcha } = vi.hoisted(() => ({
+const { findEmails, findPhones, updatePhones, findTexts, update, create, createMessage, quota, send, auth, checkActionRateLimit, verifyRecaptcha } = vi.hoisted(() => ({
   // Lookups by email (ContactEmail rows) and by phone (ContactPhone rows)
   findEmails: vi.fn(),
   findPhones: vi.fn(),
@@ -9,6 +9,11 @@ const { findEmails, findPhones, updatePhones, findTexts, update, create, auth, c
   findTexts: vi.fn(),
   update: vi.fn(),
   create: vi.fn(),
+  // A message saved by itself, under the contact another submission created
+  createMessage: vi.fn(),
+  // The daily email quota and the notice to the admin
+  quota: vi.fn(),
+  send: vi.fn(),
   auth: vi.fn(),
   checkActionRateLimit: vi.fn(),
   verifyRecaptcha: vi.fn(),
@@ -25,25 +30,29 @@ vi.mock("@/lib/prisma", () => ({
     contactPhone: { findMany: findPhones, updateMany: updatePhones },
     smsLog: { findMany: findTexts },
     contact: { update, create },
+    contactMessage: { create: createMessage },
   },
 }));
 vi.mock("@/lib/auth", () => ({ auth }));
+vi.mock("@/lib/reportError", () => ({ reportError: vi.fn() }));
 vi.mock("@/lib/rateLimit", () => ({ checkActionRateLimit, rateLimiters: { contact: {} } }));
 vi.mock("@/lib/recaptchaServer", () => ({ verifyRecaptcha }));
-// Out of quota: the action stops after saving the contact, before any email
+// Out of quota unless a test says otherwise (arrange): the action stops after
+// saving the contact, before any email
 vi.mock("@/lib/emailQuota", () => ({
-  checkAndReserveEmailQuota: async () => ({ canSend: false, message: "test" }),
+  checkAndReserveEmailQuota: quota,
   releaseEmailQuota: vi.fn(),
 }));
 vi.mock("@/lib/email/senders/sendContactConfirmationEmail", () => ({ sendContactConfirmationEmail: vi.fn() }));
 vi.mock("resend", () => ({
   Resend: class {
-    emails = { send: vi.fn() };
+    emails = { send };
   },
 }));
 
 import { createContactAction } from "./createContactAction";
 import { issueFormStartToken } from "@/lib/formTimer";
+import { sendContactConfirmationEmail } from "@/lib/email/senders/sendContactConfirmationEmail";
 
 vi.stubEnv("AUTH_SECRET", "test-secret");
 // The form was opened 5 seconds ago
@@ -73,7 +82,11 @@ const savedPhone = (row = {}) => ({
   ...row,
 });
 
-function arrange({ admin = false, limited = false } = {}) {
+function arrange({ admin = false, limited = false, canSend = false } = {}) {
+  quota.mockResolvedValue({ canSend, message: "test" });
+  send.mockResolvedValue({ error: null });
+  vi.mocked(sendContactConfirmationEmail).mockResolvedValue({ success: true });
+  vi.spyOn(console, "error").mockImplementation(() => {});
   findEmails.mockResolvedValue([]);
   findPhones.mockResolvedValue([]);
   findTexts.mockResolvedValue([]);
@@ -119,6 +132,8 @@ describe("createContactAction, visitor", () => {
     expect(verifyRecaptcha).not.toHaveBeenCalled();
     expect(findEmails).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
+    expect(createMessage).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("saves a submission whose hidden field is empty", async () => {
@@ -184,6 +199,116 @@ describe("createContactAction, visitor", () => {
 
     expect(update.mock.calls[0][0].data.marketingConsent).toBe(true);
     expect(update.mock.calls[0][0].data).not.toHaveProperty("name");
+  });
+});
+
+describe("createContactAction, the visitor's message", () => {
+  const written = { ...form, message: "  We need a new site.\nCall after 5pm  ", service: "website-redesign" as const };
+  const row = { body: "We need a new site.\nCall after 5pm", source: "contact_form", serviceInterest: "website-redesign" };
+
+  it("saves it with a new contact, with the form it came from and the offer picked", async () => {
+    arrange();
+
+    await createContactAction(written, "token", started(), "schedule_page");
+
+    expect(create.mock.calls[0][0].data.messages).toEqual({ create: { ...row, source: "schedule_page" } });
+  });
+
+  it("adds it to a contact that already exists, found by email or by phone", async () => {
+    arrange();
+    findEmails.mockResolvedValue(known());
+    await createContactAction(written, "token", started());
+    expect(update.mock.calls[0][0]).toMatchObject({ where: { id: "c1" }, data: { messages: { create: row } } });
+
+    findEmails.mockResolvedValue([]);
+    findPhones.mockResolvedValue([savedPhone({ contactId: "c2" })]);
+    await createContactAction({ ...written, service: "" }, "token", started());
+    expect(update.mock.calls[1][0]).toMatchObject({
+      where: { id: "c2" },
+      data: { messages: { create: { ...row, serviceInterest: null } } },
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("keeps it under the contact a simultaneous submission created first", async () => {
+    arrange();
+    create.mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
+    // Not there when this submission looked, there once the other one won
+    findEmails.mockResolvedValueOnce([]).mockResolvedValue(known());
+
+    const result = await createContactAction(written, "token", started());
+
+    expect(result.success).toBe(true);
+    expect(createMessage).toHaveBeenCalledExactlyOnceWith({ data: { ...row, contactId: "c1" } });
+  });
+
+  it("finds that contact by phone when the email is not the one that collided", async () => {
+    arrange();
+    create.mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
+    findPhones.mockResolvedValueOnce([]).mockResolvedValue([savedPhone({ contactId: "c7" })]);
+
+    await createContactAction(written, "token", started());
+
+    expect(createMessage).toHaveBeenCalledExactlyOnceWith({ data: { ...row, contactId: "c7" } });
+  });
+
+  it("tells the visitor it failed when the message could not be kept anywhere", async () => {
+    arrange();
+    create.mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
+
+    const result = await createContactAction(written, "token", started());
+
+    expect(result).toEqual({ success: false, message: "contact.failed", errors: {} });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("is saved when the daily email quota is used up, and no email goes out", async () => {
+    arrange({ canSend: false });
+
+    const result = await createContactAction(written, "token", started());
+
+    expect(result.success).toBe(true);
+    expect(create.mock.calls[0][0].data.messages).toEqual({ create: row });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("is saved before the notice to the admin, so a Resend failure does not lose it", async () => {
+    arrange({ canSend: true });
+    send.mockImplementation(async () => {
+      // The contact and its message are already written when the email is tried
+      expect(create).toHaveBeenCalledOnce();
+      return { error: { message: "Resend is down" } };
+    });
+
+    const result = await createContactAction(written, "token", started());
+
+    expect(send).toHaveBeenCalledOnce();
+    expect(result.success).toBe(true);
+    expect(create.mock.calls[0][0].data.messages).toEqual({ create: row });
+  });
+
+  it("saves no message row when the visitor wrote nothing", async () => {
+    arrange();
+    await createContactAction(form, "token", started());
+    expect(create.mock.calls[0][0].data.messages).toBeUndefined();
+
+    findEmails.mockResolvedValue(known());
+    await createContactAction(form, "token", started());
+    expect(update.mock.calls[0][0].data.messages).toBeUndefined();
+    expect(createMessage).not.toHaveBeenCalled();
+  });
+
+  it("is not saved when a bot check rejects the submission", async () => {
+    arrange();
+    verifyRecaptcha.mockResolvedValue(false);
+
+    expect((await createContactAction(written, "token", started())).success).toBe(false);
+    expect((await createContactAction(written, "token", undefined)).success).toBe(true);
+    expect((await createContactAction(written, "token", issueFormStartToken(Date.now() - 1000))).success).toBe(false);
+
+    expect(create).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+    expect(createMessage).not.toHaveBeenCalled();
   });
 });
 
@@ -293,6 +418,21 @@ describe("createContactAction, admin", () => {
     expect(checkActionRateLimit).not.toHaveBeenCalled();
     expect(verifyRecaptcha).not.toHaveBeenCalled();
     expect(create.mock.calls[0][0].data).toMatchObject({ source: "manual", locale: "en" });
+  });
+
+  it("saves no message and sends no email for a contact added by hand", async () => {
+    arrange({ admin: true, canSend: true });
+    const typed = { ...form, message: "Met at the chamber breakfast" };
+
+    await createContactAction(typed, undefined, undefined, "manual");
+    expect(create.mock.calls[0][0].data.messages).toBeUndefined();
+
+    findEmails.mockResolvedValue(known());
+    await createContactAction(typed, undefined, undefined, "manual");
+    expect(update.mock.calls[0][0].data.messages).toBeUndefined();
+
+    expect(createMessage).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("edits the name and consent of an existing contact", async () => {

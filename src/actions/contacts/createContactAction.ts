@@ -87,9 +87,8 @@ export const createContactAction = async (
   }
 
   // Only the admin's manual form is "manual"; a visitor cannot choose a label
-  const source = isAdmin
-    ? "manual"
-    : PUBLIC_SOURCES.find((allowed) => allowed === requestedSource) ?? "contact_form";
+  const publicSource = PUBLIC_SOURCES.find((allowed) => allowed === requestedSource) ?? "contact_form";
+  const source = isAdmin ? "manual" : publicSource;
   const utmData = UTMSchema.safeParse(rawUtmData ?? {}).data;
 
   if (!skipBotChecks) {
@@ -148,6 +147,12 @@ export const createContactAction = async (
     const safePhone = sanitizePhone(phone);
     const safeMessage = escapeHtml(message);
 
+    // What the visitor wrote is saved with the contact, before any email is
+    // attempted: without quota, or when Resend fails, the admin still reads
+    // it in the panel. A lead the admin adds by hand has no message
+    const body = message?.trim();
+    const messageRow = !isAdmin && body ? { body, source: publicSource, serviceInterest } : null;
+
     // 1. Buscar contacto por email. The form lowercases it, but a contact
     // saved before that rule may hold the same mailbox with capitals
     const [knownEmail] = email ? await findContactEmails(email) : [];
@@ -200,12 +205,14 @@ export const createContactAction = async (
                   create: { phone },
                 },
               },
+          messages: messageRow ? { create: messageRow } : undefined,
         },
       });
     } else {
       // 4. Si no existe, crear nuevo contacto con email y teléfono. Two
       // submissions at the same instant both get here: the loser hits the
-      // unique email/phone and the contact the winner saved is enough
+      // unique email/phone and the contact the winner saved is enough, but
+      // the loser's message still has to be kept under that contact
       try {
         await prisma.contact.create({
           data: {
@@ -217,6 +224,7 @@ export const createContactAction = async (
             preferredChannel: preferredChannel ?? null,
             emails: email ? { create: { email } } : undefined,
             phones: { create: { phone } },
+            messages: messageRow ? { create: messageRow } : undefined,
             // UTM tracking data
             utmSource: utmData?.utmSource || null,
             utmMedium: utmData?.utmMedium || null,
@@ -229,6 +237,14 @@ export const createContactAction = async (
         });
       } catch (error) {
         if (!isUniqueConstraintError(error)) throw error;
+        if (messageRow) {
+          const [winnerEmail] = email ? await findContactEmails(email) : [];
+          const winnerId = winnerEmail?.contact.id ?? (await findPhoneRows(phone))[0]?.contactId;
+          // No contact to hang the message on: the visitor is told it failed
+          // and sends it again, rather than reading "received" for a lost text
+          if (!winnerId) throw error;
+          await prisma.contactMessage.create({ data: { ...messageRow, contactId: winnerId } });
+        }
       }
     }
 
