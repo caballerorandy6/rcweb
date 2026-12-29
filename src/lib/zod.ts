@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ContactChannel } from "@/generated/prisma/enums";
 import { OFFER_IDS } from "@/lib/offerIds";
+import { toE164 } from "@/lib/phone";
 import { parseScopeLines } from "@/lib/quote/quoteStatus";
 import en from "@/messages/en.json";
 
@@ -14,8 +15,7 @@ z.config({ jitless: true });
 export type ContactValidationMessages = {
   nameShort: string;
   emailInvalid: string;
-  phoneShort: string;
-  phoneLong: string;
+  phoneInvalid: string;
   messageLong: string;
   messageShort: string;
 };
@@ -34,10 +34,13 @@ export function buildFormSchema(m: ContactValidationMessages) {
     name: z.string().min(2, { message: m.nameShort }),
     // Lowercased: the unsubscribe link and every lookup use the address that way
     email: normalizedEmail(m.emailInvalid),
-    phone: z
-      .string()
-      .min(10, { message: m.phoneShort })
-      .max(15, { message: m.phoneLong }),
+    // Stored in E.164, the way Twilio names the number of a START or a STOP
+    phone: z.string().transform((typed, ctx) => {
+      const number = toE164(typed);
+      if (number) return number;
+      ctx.addIssue({ code: "custom", message: m.phoneInvalid });
+      return z.NEVER;
+    }),
     // Optional for quick lead capture: an empty field must not fail min()
     message: z
       .string()
@@ -46,9 +49,8 @@ export function buildFormSchema(m: ContactValidationMessages) {
         message: m.messageShort,
       })
       .optional(),
-    marketingConsent: z
-      .boolean()
-      .describe("Consent to receive marketing emails and messages"),
+    marketingConsent: z.boolean().describe("Consent to receive marketing emails"),
+    smsConsent: z.boolean().describe("Consent to receive marketing texts at this phone number"),
     // Which offer the lead is asking about; "" is the "not sure yet" option
     service: z.union([z.enum(OFFER_IDS), z.literal("")]).optional(),
     // How they want to be reached; the admin's manual form leaves it empty

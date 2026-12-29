@@ -31,6 +31,12 @@ export function dayStartInstant(day: Date): Date {
   return monthStartInstant(day);
 }
 
+/** The instant a Houston calendar day (midnight UTC) reaches `hour` on Houston's clock */
+export function dayHourInstant(day: Date, hour: number): Date {
+  // monthStartInstant turns any Houston wall clock, given as UTC, into its instant
+  return monthStartInstant(new Date(day.getTime() + hour * 3_600_000));
+}
+
 /** Sunday of the week a calendar day (midnight UTC) is in */
 export function weekOfDay(day: Date): Date {
   return shiftDays(day, -day.getUTCDay());

@@ -274,7 +274,17 @@ These Terms of Service shall be governed by and construed in accordance with the
 
 We reserve the right to modify these Terms of Service at any time. Changes will be effective immediately upon posting to our website. Your continued use of our services after changes are posted constitutes acceptance of the modified terms.
 
-## 19. Contact Information
+## 19. Marketing Emails and Text Messages
+
+Receiving marketing emails and receiving marketing text messages (SMS) are two separate, optional permissions. Neither is a condition of purchase.
+
+- **Emails:** Every marketing email includes an unsubscribe link. Unsubscribing stops marketing emails only
+- **Text messages:** You allow them for a phone number by texting START to +1 346-375-7534, by checking the text message box on our contact form or by asking us directly. Message frequency varies, up to 4 marketing messages per month, and message and data rates may apply. Reply STOP to opt out or HELP for help. STOP stops text messages to that phone number only, and only a START sent from that number turns them on again
+- **Hours:** We send marketing text messages Monday through Saturday from 11:00 a.m. to 8:00 p.m. and Sunday from 2:00 p.m. to 8:00 p.m., Houston time (Central Time)
+
+Our [Privacy Policy](/privacy-policy) explains how we handle this information.
+
+## 20. Contact Information
 
 If you have any questions about these Terms of Service, please contact us:
 

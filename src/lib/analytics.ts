@@ -7,6 +7,8 @@
  * Consent Mode decides whether the hit carries cookies.
  */
 
+import { toE164 } from "@/lib/phone";
+
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 type EventParams = Record<string, string | number | boolean | undefined>;
@@ -43,14 +45,6 @@ export const trackManualContact = () => {
   sendEvent("manual_event_CONTACT");
 };
 
-/** E.164 as Google expects it for user-provided data; US numbers get +1. */
-const toE164 = (phone: string): string | undefined => {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 10) return `+1${digits}`;
-  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
-  return undefined;
-};
-
 /**
  * Google Ads conversion "SUBMIT_LEAD_FORM" (name must match the Ads action).
  * Email and phone go through `user_data` (enhanced conversions, hashed by
@@ -61,7 +55,7 @@ export const trackSubmitLeadForm = (email?: string, phone?: string) => {
   if (typeof window === "undefined" || !window.gtag) return;
   const userData: Record<string, string> = {};
   if (email) userData.email = email.trim().toLowerCase();
-  const phoneNumber = phone ? toE164(phone) : undefined;
+  const phoneNumber = toE164(phone);
   if (phoneNumber) userData.phone_number = phoneNumber;
   if (Object.keys(userData).length > 0) {
     window.gtag("set", "user_data", userData);

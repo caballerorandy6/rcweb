@@ -156,7 +156,7 @@ const Testimonials = async () => {
         </div>
 
         {translatedNote && (
-          <p className="mt-6 text-center text-xs font-inter text-white/40">{translatedNote}</p>
+          <p className="mt-6 text-center text-xs font-inter text-white/60">{translatedNote}</p>
         )}
 
         {/* Link to leave a review */}

@@ -14,6 +14,7 @@ model Contact {
   name             String
   // Language of this customer's emails and invoices
   locale           CustomerLocale @default(en)
+  // Email only. The permission to text is per number: ContactPhone.smsConsent
   marketingConsent Boolean        @default(false)
   source           String? // web_form, sms_opt_in, manual, etc.
   createdAt        DateTime       @default(now())
@@ -57,9 +58,17 @@ model ContactEmail {
 model ContactPhone {
   id        String  @id @default(uuid())
   contactId String
-  phone     String  @unique
+  phone     String  @unique // E.164 (toE164 in src/lib/phone.ts)
   type      String? // mobile, home, work, etc.
   contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  // Permission to send marketing texts to this number, when it last changed
+  // and how. Written only through src/lib/sms/consent.ts
+  smsConsent       SmsConsent        @default(none)
+  smsConsentAt     DateTime?
+  smsConsentSource SmsConsentSource?
+
+  @@index([smsConsent])
 }
 
 model Admin {
@@ -434,6 +443,20 @@ enum ContactChannel {
   call
   whatsapp
   email
+}
+
+enum SmsConsent {
+  none // Never given, or taken back by the admin
+  granted
+  stopped // The owner texted STOP: only a START from that number lifts it
+}
+
+enum SmsConsentSource {
+  start_sms // START (or another opt-in word) from that number
+  contact_form // SMS checkbox of the public form
+  admin
+  stop_sms // STOP (or another opt-out word) from that number
+  twilio_block // Twilio refused a campaign text: the number had texted STOP
 }
 
 enum LeadStatus {

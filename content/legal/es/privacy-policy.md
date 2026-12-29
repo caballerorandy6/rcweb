@@ -63,7 +63,7 @@ Los Datos de uso se recopilan automáticamente al usar el Servicio. Pueden inclu
 Cuando aceptas recibir comunicaciones por SMS de nuestra parte, recopilamos y tratamos:
 
 - Tu número de teléfono móvil
-- Tus registros de consentimiento y la fecha y hora en que lo diste
+- Tus registros de consentimiento de cada número de teléfono: si podemos enviarle mensajes, desde cuándo y cómo diste o retiraste el permiso
 - El estado de entrega de los mensajes y sus marcas de tiempo
 - Tus respuestas a nuestros mensajes (incluidas las palabras clave STOP, HELP y otras)
 - Información del dispositivo y del operador relacionada con la entrega de los mensajes
@@ -88,13 +88,20 @@ Podemos usar SMS (mensajes de texto) para comunicarnos contigo con distintos fin
 Puedes aceptar las comunicaciones por SMS de estas formas:
 
 - Enviando START por mensaje de texto a nuestro número comercial (+1 346-375-7534)
-- Marcando la casilla de consentimiento del formulario de contacto de nuestro sitio web
+- Marcando la casilla de mensajes de texto (SMS) del formulario de contacto de nuestro sitio web
+- Pidiéndonoslo directamente, en cuyo caso registramos tu permiso
+
+Los mensajes de texto y los correos de marketing son dos permisos distintos. El formulario de contacto tiene una casilla para cada uno; ambas son opcionales y aparecen sin marcar. Aceptar los correos no nos permite enviarte mensajes de texto, y el permiso de SMS vale solo para el número de teléfono para el que se dio.
 
 ### Frecuencia de los mensajes y cargos
 
 - **Frecuencia de los mensajes:** La frecuencia varía según tu interacción con nuestros servicios. Puedes recibir hasta 4 mensajes de marketing al mes. Los mensajes transaccionales y de servicio se envían cuando hace falta.
 - **Tarifas de mensajes y datos:** Según el plan de tu operador móvil, pueden aplicarse tarifas de mensajes y datos. Consulta los detalles de tu plan con tu operador.
 - **Limitaciones del operador:** Los mensajes se envían a través de los operadores compatibles. No todos los operadores lo son. Consulta la disponibilidad con el tuyo.
+
+### Cuándo enviamos mensajes de marketing por SMS
+
+Enviamos mensajes de marketing por SMS solo de lunes a sábado de 11:00 a. m. a 8:00 p. m. y los domingos de 2:00 p. m. a 8:00 p. m., hora de Houston (hora del Centro). Las respuestas automáticas a un mensaje que nos envías, como la confirmación tras START o STOP, se envían a cualquier hora.
 
 ### Cómo darte de baja
 
@@ -106,7 +113,9 @@ Puedes dejar de recibir mensajes SMS en cualquier momento:
 - Escribiéndonos por correo electrónico a contactus@rcweb.dev
 - Llamándonos al +1 346-375-7534
 
-Tras darte de baja recibirás un último mensaje de confirmación. No recibirás más mensajes a menos que vuelvas a suscribirte.
+Tras darte de baja recibirás un último mensaje de confirmación. No recibirás más mensajes de texto a menos que vuelvas a suscribirte. Si enviaste STOP, solo un START enviado desde ese mismo número vuelve a activar los mensajes de texto: marcar la casilla del formulario de contacto no los activa.
+
+Darte de baja de los SMS detiene solo los mensajes de texto a ese número. No cambia tu permiso para los correos de marketing, que puedes retirar como se explica en «Marketing por correo electrónico».
 
 ### Ayuda y soporte
 
@@ -267,6 +276,8 @@ Google Analytics es un servicio de analítica web de Google que registra e infor
 Google Analytics no se carga en las páginas a las que te enviamos un enlace privado: presupuestos, avance del proyecto, enlaces de pago y confirmaciones de pago, gestión de la suscripción y la página de baja del boletín. Por eso el enlace privado, la sesión de pago y la dirección de correo que van en esas direcciones no se envían a Google, y esas páginas no cuentan en nuestras estadísticas de tráfico.
 
 ### Marketing por correo electrónico
+
+Enviamos correos de marketing solo a quienes aceptaron recibirlos. Todos incluyen un enlace para darse de baja. Esa baja detiene solo los correos de marketing: no cambia tu permiso para los mensajes de texto, que se detienen enviando STOP.
 
 #### Resend
 

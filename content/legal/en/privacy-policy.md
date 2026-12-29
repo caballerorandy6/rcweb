@@ -62,7 +62,7 @@ Usage Data is collected automatically when using the Service. Usage Data may inc
 When You opt-in to receive SMS communications from Us, We collect and process:
 
 - Your mobile phone number
-- Your consent records and opt-in date/time
+- Your consent records for each phone number: whether We may text it, since when and how You gave or withdrew the permission
 - Message delivery status and timestamps
 - Your responses to our messages (including STOP, HELP, and other keywords)
 - Device and carrier information related to message delivery
@@ -87,13 +87,20 @@ We may use SMS (text messaging) to communicate with You for various purposes, in
 You may opt-in to SMS communications by:
 
 - Texting START to our business phone number (+1 346-375-7534)
-- Checking the consent box on the contact form of our website
+- Checking the text message (SMS) box on the contact form of our website
+- Asking us directly, in which case We record Your permission
+
+Text messages and marketing emails are two separate permissions. The contact form has one box for each; both are optional and unchecked by default. Agreeing to receive emails does not allow us to text You, and the permission to text applies only to the phone number for which it was given.
 
 ### Message Frequency and Charges
 
 - **Message Frequency:** The frequency of messages varies depending on your interaction with our services. You may receive up to 4 marketing messages per month. Transactional and service-related messages are sent as needed.
 - **Message and Data Rates:** Message and data rates may apply depending on your mobile carrier plan. Please check with your mobile carrier for details on your plan.
 - **Carrier Limitations:** Messages are sent via supported carriers. Not all carriers are supported. Check with your carrier for availability.
+
+### When We Send Marketing Text Messages
+
+We send marketing text messages only Monday through Saturday from 11:00 a.m. to 8:00 p.m. and Sunday from 2:00 p.m. to 8:00 p.m., Houston time (Central Time). Automatic replies to a message You send us, such as the confirmation after START or STOP, are sent at any time.
 
 ### How to Opt-Out
 
@@ -105,7 +112,9 @@ You can opt-out of receiving SMS messages at any time by:
 - Contacting us via email at contactus@rcweb.dev
 - Calling us at +1 346-375-7534
 
-After you opt-out, you will receive one final confirmation message. You will not receive any further messages unless you opt back in.
+After you opt-out, you will receive one final confirmation message. You will not receive any further text messages unless you opt back in. If you texted STOP, only a START sent from that same phone number turns text messages on again: checking the box on our contact form does not.
+
+Opting out of text messages stops text messages to that phone number only. It does not change your permission for marketing emails, which you can withdraw as described in “Email Marketing”.
 
 ### Help and Support
 
@@ -266,6 +275,8 @@ Google Analytics is a web analytics service offered by Google that tracks and re
 Google Analytics is not loaded on the pages We send You a private link to: quotes, project progress, payment links and payment confirmations, subscription management and the newsletter unsubscribe page. The private link, the payment session and the email address in those addresses are therefore not sent to Google, and those pages are not counted in Our traffic statistics.
 
 ### Email Marketing
+
+We send marketing emails only to people who agreed to receive them. Every marketing email includes an unsubscribe link. Unsubscribing stops marketing emails only: it does not change your permission for text messages, which you stop by texting STOP.
 
 #### Resend
 

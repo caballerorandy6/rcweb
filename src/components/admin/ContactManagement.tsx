@@ -10,7 +10,7 @@ import { createContactAction } from "@/actions/contacts/createContactAction";
 import { deleteContactAction } from "@/actions/contacts/deleteContactAction";
 import { updateContactAction } from "@/actions/contacts/updateContactAction";
 import type { ContactWithRelations as Contact } from "@/actions/contacts/getContactsAction";
-import type { ContactChannel, LeadStatus } from "@/generated/prisma/enums";
+import type { ContactChannel, LeadStatus, SmsConsent, SmsConsentSource } from "@/generated/prisma/enums";
 import type { ServiceOption } from "@/components/forms/DialogForm";
 import { CONTACT_CHANNELS, CONTACT_CHANNEL_LABELS } from "@/lib/contactChannel";
 import { LEAD_STATUSES, LEAD_STATUS_CLASSES, LEAD_STATUS_LABELS } from "@/lib/leadStatus";
@@ -29,17 +29,20 @@ type NewContactForm = {
   email: string;
   phone: string;
   marketingConsent: boolean;
+  smsConsent: boolean;
   service: ServiceOption["id"] | "";
   preferredChannel: ContactChannel | "";
 };
 
-type EditingContact = { id: string; name: string; marketingConsent: boolean };
+/** `sms` holds only the numbers whose permission the admin changed */
+type EditingContact = { id: string; name: string; marketingConsent: boolean; sms: Record<string, boolean> };
 
 const emptyContact: NewContactForm = {
   name: "",
   email: "",
   phone: "",
   marketingConsent: false,
+  smsConsent: false,
   service: "",
   preferredChannel: "",
 };
@@ -53,6 +56,20 @@ const ACCENTS = {
   orange: "border-orange-500/20 hover:border-orange-500/40 text-orange-400",
   green: "border-green-500/20 hover:border-green-500/40 text-green-400",
 } as const;
+
+const SMS_BADGES: Record<SmsConsent, { label: string; className: string }> = {
+  granted: { label: "Yes", className: "bg-green-500/10 text-green-400 border-green-500/40" },
+  none: { label: "No", className: "bg-gray-500/10 text-gray-400 border-gray-500/40" },
+  stopped: { label: "STOP", className: "bg-red-500/10 text-red-400 border-red-500/40" },
+};
+
+const SMS_SOURCES: Record<SmsConsentSource, string> = {
+  start_sms: "Texted START",
+  contact_form: "Contact form",
+  admin: "Changed here",
+  stop_sms: "Texted STOP",
+  twilio_block: "Blocked by Twilio after a STOP",
+};
 
 const input =
   "w-full p-2 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-gold focus:outline-hidden";
@@ -83,10 +100,18 @@ function StatCard({
   );
 }
 
+function Badge({ label, className }: { label: string; className: string }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${className}`}>
+      {label}
+    </span>
+  );
+}
+
 function Th({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <th
-      className={`px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-gold uppercase tracking-wider ${className}`}
+      className={`px-4 py-3 sm:py-4 text-xs sm:text-sm font-semibold text-gold uppercase tracking-wider ${className}`}
     >
       {children}
     </th>
@@ -112,22 +137,30 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
   const serviceTitle = (id: string | null) =>
     serviceOptions.find((option) => option.id === id)?.title ?? null;
 
-  let withConsent = 0;
+  let withEmailConsent = 0;
+  let phones = 0;
+  let phonesWithConsent = 0;
   let open = 0;
   let won = 0;
   for (const contact of contacts) {
-    if (contact.marketingConsent) withConsent++;
+    if (contact.marketingConsent) withEmailConsent++;
+    phones += contact.phones.length;
+    phonesWithConsent += contact.phones.filter((p) => p.smsConsent === "granted").length;
     if (OPEN_STATUSES.has(contact.leadStatus)) open++;
     if (contact.leadStatus === "WON") won++;
   }
 
   const term = searchTerm.trim().toLowerCase();
+  // Phones are saved as +13463757534: "(346) 375" must find them too
+  const termDigits = /^[\d\s().+-]+$/.test(term) ? term.replace(/\D/g, "") : "";
   const filteredContacts = term
     ? contacts.filter(
         (contact) =>
           contact.name.toLowerCase().includes(term) ||
           contact.emails.some((e) => e.email.toLowerCase().includes(term)) ||
-          contact.phones.some((p) => p.phone.includes(term))
+          contact.phones.some(
+            (p) => p.phone.includes(term) || (termDigits !== "" && p.phone.replace(/\D/g, "").includes(termDigits))
+          )
       )
     : contacts;
 
@@ -141,7 +174,8 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
         "manual"
       );
       if (result.success) {
-        toast.success("Contact saved");
+        // Says so when the number texted STOP and stays without SMS
+        toast.success(result.message);
         setShowForm(false);
         setFormData(emptyContact);
         router.refresh();
@@ -158,6 +192,7 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
       const result = await updateContactAction(contact.id, {
         name: contact.name,
         marketingConsent: contact.marketingConsent,
+        sms: Object.entries(contact.sms).map(([phoneId, granted]) => ({ phoneId, granted })),
       });
       if (result.success) {
         toast.success("Contact updated");
@@ -308,15 +343,27 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                 ))}
               </select>
             </div>
-            <label className="flex items-center gap-2 text-sm text-gray-300 self-end pb-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.marketingConsent}
-                onChange={(e) => setFormData({ ...formData, marketingConsent: e.target.checked })}
-                className="accent-gold"
-              />
-              Agreed to receive marketing emails and messages
-            </label>
+            <fieldset className="self-end space-y-2 pb-1 text-sm text-gray-300">
+              <legend className="mb-1">Permissions the customer gave</legend>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.marketingConsent}
+                  onChange={(e) => setFormData({ ...formData, marketingConsent: e.target.checked })}
+                  className="accent-gold"
+                />
+                Marketing emails
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.smsConsent}
+                  onChange={(e) => setFormData({ ...formData, smsConsent: e.target.checked })}
+                  className="accent-gold"
+                />
+                Marketing texts (SMS) to this phone
+              </label>
+            </fieldset>
             <div className="sm:col-span-2 flex flex-wrap gap-3 pt-2">
               <button
                 type="submit"
@@ -340,12 +387,18 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
         </section>
       ) : null}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 max-lg:[&>*:first-child]:col-span-2">
         <StatCard label="Total contacts" value={contacts.length} accent="gold" />
         <StatCard
-          label="Marketing consent"
-          value={withConsent}
-          hint={percent(withConsent, contacts.length)}
+          label="Email permission"
+          value={withEmailConsent}
+          hint={`${percent(withEmailConsent, contacts.length)} of contacts`}
+          accent="blue"
+        />
+        <StatCard
+          label="SMS permission"
+          value={phonesWithConsent}
+          hint={`${percent(phonesWithConsent, phones)} of phones`}
           accent="blue"
         />
         <StatCard label="Open leads" value={open} hint="New to proposal sent" accent="orange" />
@@ -385,7 +438,7 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                   <Th>Contact</Th>
                   <Th className="hidden lg:table-cell">Interested in</Th>
                   <Th>Status</Th>
-                  <Th className="hidden sm:table-cell">Marketing</Th>
+                  <Th>Permissions</Th>
                   <Th>Actions</Th>
                 </tr>
               </thead>
@@ -395,7 +448,7 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                   const interest = serviceTitle(contact.serviceInterest);
                   return (
                     <tr key={contact.id} className="hover:bg-gray-700/20 transition-colors">
-                      <td className="px-4 sm:px-6 py-4 align-top">
+                      <td className="px-4 py-4 align-top">
                         {isEditing ? (
                           <>
                             <label htmlFor={`edit-name-${contact.id}`} className="sr-only">
@@ -417,11 +470,11 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                           {contact.source ? ` · ${leadSourceLabel(contact.source)}` : ""}
                         </div>
                       </td>
-                      <td className="px-4 sm:px-6 py-4 align-top text-sm">
-                        <ul className="space-y-1">
+                      <td className="px-4 py-4 align-top text-sm">
+                        <ul className="space-y-1 min-w-48 wrap-anywhere">
                           {contact.emails.map((email) => (
                             <li key={email.id} className="flex items-center gap-2 text-gray-300">
-                              <span className="truncate max-w-[180px] sm:max-w-none">{email.email}</span>
+                              <span className="max-sm:truncate max-sm:max-w-[180px]">{email.email}</span>
                               {contact.marketingConsent ? (
                                 <a
                                   href={`/unsubscribe?email=${encodeURIComponent(email.email)}`}
@@ -449,7 +502,7 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                           </div>
                         ) : null}
                       </td>
-                      <td className="hidden lg:table-cell px-6 py-4 align-top text-sm">
+                      <td className="hidden lg:table-cell px-4 py-4 align-top text-sm">
                         <div className="text-gray-300">{interest ?? <span className="text-gray-500">—</span>}</div>
                         {contact.preferredChannel ? (
                           <div className="text-xs text-gray-500 mt-1">
@@ -457,7 +510,7 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                           </div>
                         ) : null}
                       </td>
-                      <td className="px-4 sm:px-6 py-4 align-top">
+                      <td className="px-4 py-4 align-top">
                         <label htmlFor={`lead-status-${contact.id}`} className="sr-only">
                           Lead status for {contact.name}
                         </label>
@@ -475,30 +528,73 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                           ))}
                         </select>
                       </td>
-                      <td className="hidden sm:table-cell px-6 py-4 align-top">
-                        {isEditing ? (
-                          <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={editing.marketingConsent}
-                              onChange={(e) => setEditing({ ...editing, marketingConsent: e.target.checked })}
-                              className="accent-gold"
-                            />
-                            {editing.marketingConsent ? "Yes" : "No"}
-                          </label>
-                        ) : (
-                          <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                              contact.marketingConsent
-                                ? "bg-green-500/10 text-green-400 border-green-500/40"
-                                : "bg-gray-500/10 text-gray-400 border-gray-500/40"
-                            }`}
-                          >
-                            {contact.marketingConsent ? "Yes" : "No"}
-                          </span>
-                        )}
+                      <td className="px-4 py-4 align-top text-sm text-gray-300">
+                        <ul className="space-y-2 min-w-40">
+                          <li>
+                            {isEditing ? (
+                              <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={editing.marketingConsent}
+                                  onChange={(e) => setEditing({ ...editing, marketingConsent: e.target.checked })}
+                                  className="accent-gold"
+                                />
+                                Email
+                              </label>
+                            ) : (
+                              <span className="flex items-center gap-2">
+                                Email
+                                <Badge {...SMS_BADGES[contact.marketingConsent ? "granted" : "none"]} />
+                              </span>
+                            )}
+                          </li>
+                          {contact.phones.map((phone) => {
+                            const stopped = phone.smsConsent === "stopped";
+                            return (
+                              <li key={phone.id}>
+                                {isEditing ? (
+                                  <label
+                                    className={`flex items-center gap-2 ${stopped ? "text-gray-400 cursor-not-allowed" : "cursor-pointer"}`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      disabled={stopped}
+                                      checked={editing.sms[phone.id] ?? phone.smsConsent === "granted"}
+                                      onChange={(e) =>
+                                        setEditing({
+                                          ...editing,
+                                          sms: { ...editing.sms, [phone.id]: e.target.checked },
+                                        })
+                                      }
+                                      aria-describedby={`sms-origin-${phone.id}`}
+                                      className="accent-gold"
+                                    />
+                                    SMS {phone.phone}
+                                  </label>
+                                ) : (
+                                  <span className="flex items-center gap-2">
+                                    SMS {contact.phones.length > 1 ? phone.phone : null}
+                                    <Badge {...SMS_BADGES[phone.smsConsent]} />
+                                  </span>
+                                )}
+                                {phone.smsConsentSource || (isEditing && stopped) ? (
+                                  <p id={`sms-origin-${phone.id}`} className="text-xs text-gray-400 mt-0.5">
+                                    {isEditing && stopped
+                                      ? "Texted STOP: only a START from this number turns it on"
+                                      : phone.smsConsentSource
+                                        ? SMS_SOURCES[phone.smsConsentSource]
+                                        : null}
+                                    {phone.smsConsentAt && !(isEditing && stopped) ? (
+                                      <span className="whitespace-nowrap"> · {formatDate(phone.smsConsentAt)}</span>
+                                    ) : null}
+                                  </p>
+                                ) : null}
+                              </li>
+                            );
+                          })}
+                        </ul>
                       </td>
-                      <td className="px-4 sm:px-6 py-4 align-top">
+                      <td className="px-4 py-4 align-top">
                         {isEditing ? (
                           <div className="flex flex-wrap gap-2">
                             <button
@@ -540,6 +636,7 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                                   id: contact.id,
                                   name: contact.name,
                                   marketingConsent: contact.marketingConsent,
+                                  sms: {},
                                 })
                               }
                               className={neutralButton}

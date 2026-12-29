@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 
-const { findEmails, findFirst, update, create, auth, checkActionRateLimit, verifyRecaptcha } = vi.hoisted(() => ({
-  // Lookup by email (ContactEmail rows); findFirst is the lookup by phone
+const { findEmails, findPhones, updatePhones, findTexts, update, create, auth, checkActionRateLimit, verifyRecaptcha } = vi.hoisted(() => ({
+  // Lookups by email (ContactEmail rows) and by phone (ContactPhone rows)
   findEmails: vi.fn(),
-  findFirst: vi.fn(),
+  findPhones: vi.fn(),
+  updatePhones: vi.fn(),
+  findTexts: vi.fn(),
   update: vi.fn(),
   create: vi.fn(),
   auth: vi.fn(),
@@ -18,7 +20,12 @@ vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { contactEmail: { findMany: findEmails }, contact: { findFirst, update, create } },
+  prisma: {
+    contactEmail: { findMany: findEmails },
+    contactPhone: { findMany: findPhones, updateMany: updatePhones },
+    smsLog: { findMany: findTexts },
+    contact: { update, create },
+  },
 }));
 vi.mock("@/lib/auth", () => ({ auth }));
 vi.mock("@/lib/rateLimit", () => ({ checkActionRateLimit, rateLimiters: { contact: {} } }));
@@ -48,14 +55,28 @@ const form = {
   phone: "3463757534",
   message: "",
   marketingConsent: false,
+  smsConsent: false,
   service: "" as const,
 };
 
 /** The contact that already holds the form's mailbox, saved as `email` */
 const known = (email = form.email) => [{ id: "e1", email, contactId: "c1", contact: { id: "c1" } }];
 
+/** The form's number as it is saved */
+const savedPhone = (row = {}) => ({
+  id: "p1",
+  phone: "+13463757534",
+  contactId: "c1",
+  smsConsent: "none",
+  smsConsentAt: null,
+  contact: { name: "Ana" },
+  ...row,
+});
+
 function arrange({ admin = false, limited = false } = {}) {
   findEmails.mockResolvedValue([]);
+  findPhones.mockResolvedValue([]);
+  findTexts.mockResolvedValue([]);
   auth.mockResolvedValue(admin ? { user: { role: "ADMIN" } } : null);
   checkActionRateLimit.mockResolvedValue({ success: !limited });
   verifyRecaptcha.mockResolvedValue(true);
@@ -70,7 +91,6 @@ afterEach(() => {
 describe("createContactAction, visitor", () => {
   it("does not fail when a simultaneous submission created the contact first", async () => {
     arrange();
-    findFirst.mockResolvedValue(null);
     create.mockRejectedValue(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
 
     const result = await createContactAction(form, "token", started());
@@ -103,7 +123,6 @@ describe("createContactAction, visitor", () => {
 
   it("saves a submission whose hidden field is empty", async () => {
     arrange();
-    findFirst.mockResolvedValue(null);
     create.mockResolvedValue({});
 
     const result = await createContactAction(form, "token", started(), "contact_form", undefined, "");
@@ -134,7 +153,6 @@ describe("createContactAction, visitor", () => {
 
   it("stores only a known source and clean UTM values", async () => {
     arrange();
-    findFirst.mockResolvedValue(null);
 
     await createContactAction(form, "token", started(), "manual", {
       utmSource: " google ",
@@ -172,7 +190,6 @@ describe("createContactAction, visitor", () => {
 describe("createContactAction, email capitals", () => {
   it("saves a new contact's email lowercased and without spaces", async () => {
     arrange();
-    findFirst.mockResolvedValue(null);
 
     await createContactAction({ ...form, email: "  John.Doe@Gmail.com " }, "token", started());
 
@@ -189,14 +206,13 @@ describe("createContactAction, email capitals", () => {
     await createContactAction({ ...form, email: "john.doe@gmail.com" }, "token", started());
 
     expect(create).not.toHaveBeenCalled();
-    expect(findFirst).not.toHaveBeenCalled();
     expect(update.mock.calls[0][0].where).toEqual({ id: "c1" });
     expect(update.mock.calls[0][0].data.emails).toBeUndefined();
   });
 
   it("adds the lowercased email to a contact found by phone", async () => {
     arrange();
-    findFirst.mockResolvedValue({ id: "c2" });
+    findPhones.mockResolvedValue([savedPhone({ contactId: "c2" })]);
 
     await createContactAction({ ...form, email: "New@Example.com" }, "token", started());
 
@@ -207,10 +223,58 @@ describe("createContactAction, email capitals", () => {
   });
 });
 
+describe("createContactAction, phone and SMS permission", () => {
+  it("saves a new phone in E.164, without SMS permission when the box is empty", async () => {
+    arrange();
+    await createContactAction({ ...form, phone: "(346) 375-7534" }, "token", started());
+    expect(create.mock.calls[0][0].data.phones).toEqual({ create: { phone: "+13463757534" } });
+    expect(updatePhones).not.toHaveBeenCalled();
+  });
+
+  it("gives SMS permission to the number, apart from the email consent", async () => {
+    arrange();
+    findPhones.mockResolvedValueOnce([]).mockResolvedValue([savedPhone()]);
+    await createContactAction({ ...form, smsConsent: true }, "token", started());
+    expect(create.mock.calls[0][0].data.marketingConsent).toBe(false);
+    expect(updatePhones).toHaveBeenCalledExactlyOnceWith({
+      where: { id: { in: ["p1"] }, smsConsent: "none" },
+      data: { smsConsent: "granted", smsConsentAt: expect.any(Date), smsConsentSource: "contact_form" },
+    });
+  });
+
+  it("cannot reactivate a number that texted STOP, and does not tell the visitor", async () => {
+    arrange();
+    const allowed = await createContactAction({ ...form, smsConsent: true }, "token", started());
+    updatePhones.mockClear();
+    findPhones.mockResolvedValue([savedPhone({ smsConsent: "stopped", smsConsentAt: new Date() })]);
+    const stopped = await createContactAction({ ...form, smsConsent: true }, "token", started());
+    expect(stopped).toEqual(allowed);
+    for (const [{ data }] of updatePhones.mock.calls) expect(data.smsConsent).toBe("stopped");
+  });
+
+  it("does not add the number twice when it is saved in another format", async () => {
+    arrange();
+    findEmails.mockResolvedValue(known());
+    findPhones.mockResolvedValue([savedPhone({ phone: "346-375-7534" })]);
+    await createContactAction(form, "token", started());
+    expect(update.mock.calls[0][0].data.phones).toBeUndefined();
+
+    findPhones.mockResolvedValue([savedPhone({ phone: "346-375-7534", contactId: "c9" })]);
+    await createContactAction(form, "token", started());
+    expect(update.mock.calls[1][0].data.phones.connectOrCreate.where).toEqual({ phone: "346-375-7534" });
+  });
+
+  it("tells the admin when the number texted STOP", async () => {
+    arrange({ admin: true });
+    findPhones.mockResolvedValue([savedPhone({ smsConsent: "stopped", smsConsentAt: new Date() })]);
+    const result = await createContactAction({ ...form, smsConsent: true }, undefined, undefined, "manual");
+    expect(result).toMatchObject({ success: true, message: expect.stringContaining("texted STOP") });
+  });
+});
+
 describe("createContactAction, admin", () => {
   it("ignores the hidden field on the admin's manual form", async () => {
     arrange({ admin: true });
-    findFirst.mockResolvedValue(null);
     create.mockResolvedValue({});
 
     await createContactAction(form, undefined, undefined, "manual", undefined, "autofilled");
@@ -220,7 +284,6 @@ describe("createContactAction, admin", () => {
 
   it("saves a manual contact without bot checks nor rate limit", async () => {
     arrange({ admin: true });
-    findFirst.mockResolvedValue(null);
 
     expect(await createContactAction(form, undefined, undefined, "contact_form")).toEqual({
       success: true,

@@ -412,8 +412,10 @@
         "email": "Correo"
       },
       "message": "Tu mensaje",
-      "consent": "Quiero recibir correos y mensajes SMS promocionales e informativos de RC Web Solutions LLC sobre sus servicios.",
-      "consentNote": "La frecuencia de los mensajes puede variar. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para darte de baja. El consentimiento no es condición para la compra ni el servicio. Puedes cancelar la suscripción en cualquier momento.",
+      "emailConsent": "Quiero recibir correos promocionales e informativos de RC Web Solutions LLC sobre sus servicios.",
+      "emailConsentNote": "Opcional. Puedes darte de baja en cualquier momento con el enlace de cada correo.",
+      "smsConsent": "Acepto recibir mensajes de texto (SMS) automatizados y recurrentes, promocionales e informativos, de RC Web Solutions LLC en el número de teléfono indicado arriba.",
+      "smsConsentNote": "Opcional. La frecuencia de los mensajes puede variar. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para darte de baja o HELP para recibir ayuda. El consentimiento no es condición para la compra ni el servicio. Si antes enviaste STOP, envía START al (346) 375-7534 para volver a recibirlos.",
       "send": "Enviar mensaje",
       "sending": "Enviando…",
       "placeholders": {
@@ -452,8 +454,7 @@
     "validation": {
       "nameShort": "El nombre es demasiado corto",
       "emailInvalid": "Correo electrónico no válido",
-      "phoneShort": "El número de teléfono es demasiado corto",
-      "phoneLong": "El número de teléfono es demasiado largo",
+      "phoneInvalid": "Escribe un teléfono válido: 10 dígitos en EE. UU., o + y el código del país",
       "messageLong": "El mensaje es demasiado largo",
       "messageShort": "El mensaje es demasiado corto"
     },
