@@ -1,14 +1,16 @@
 // Not a Server Action module: with "use server" every export here became an
 // endpoint a visitor could call (read, reserve or release the daily quota).
 import { prisma } from "@/lib/prisma";
+import {
+  CAMPAIGN_DAILY_LIMIT,
+  DAILY_LIMIT,
+  TRANSACTIONAL_RESERVE,
+  canSendNextCampaignBatch,
+  nextQuotaReset,
+  startOfUtcDay,
+} from "@/lib/emailQuotaLimits";
 
-const DAILY_LIMIT = 100; // Resend free plan limit
-
-// Campaigns may use the day's emails up to this mark: the rest stays for
-// quotes, invoices, milestones and the admin's notices, which are sent one
-// by one later in the day and must not find the quota spent on marketing
-export const TRANSACTIONAL_RESERVE = 20;
-const CAMPAIGN_DAILY_LIMIT = DAILY_LIMIT - TRANSACTIONAL_RESERVE;
+export { TRANSACTIONAL_RESERVE };
 
 export interface QuotaScope {
   /** A marketing campaign: stops at the campaign limit, below the daily one */
@@ -21,9 +23,7 @@ const ceiling = (scope?: QuotaScope) => (scope?.campaign ? CAMPAIGN_DAILY_LIMIT 
  * Get today's date in UTC (YYYY-MM-DD format for consistent daily tracking)
  */
 function getTodayUTC(): Date {
-  const now = new Date();
-  const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  return todayUTC;
+  return startOfUtcDay(new Date());
 }
 
 /**
@@ -145,9 +145,7 @@ export async function getTimeUntilReset(): Promise<{
   resetTime: Date;
 }> {
   const now = new Date();
-  const tomorrow = new Date(now);
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-  tomorrow.setUTCHours(0, 0, 0, 0);
+  const tomorrow = nextQuotaReset(now);
 
   const diffMs = tomorrow.getTime() - now.getTime();
   const hours = Math.floor(diffMs / (1000 * 60 * 60));
@@ -168,21 +166,8 @@ export async function canSendTodayForCampaign(lastBatchSentAt: Date | null): Pro
   message?: string;
   hoursUntilReset?: number;
 }> {
-  if (!lastBatchSentAt) {
-    return { canSend: true };
-  }
-
-  const today = getTodayUTC();
-  const lastSentDate = new Date(
-    Date.UTC(
-      lastBatchSentAt.getUTCFullYear(),
-      lastBatchSentAt.getUTCMonth(),
-      lastBatchSentAt.getUTCDate()
-    )
-  );
-
-  // If last sent was before today (UTC), we can send
-  if (lastSentDate < today) {
+  // Same rule the Newsletter panel shows: one batch per UTC day
+  if (canSendNextCampaignBatch(lastBatchSentAt)) {
     return { canSend: true };
   }
 
