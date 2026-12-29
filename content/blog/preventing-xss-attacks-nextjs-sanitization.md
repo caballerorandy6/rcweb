@@ -1,14 +1,15 @@
 ---
 title: "Preventing XSS Attacks in Next.js: A Practical Guide to Input Sanitization"
-description: "Learn how we implemented input sanitization in our Next.js application to prevent Cross-Site Scripting (XSS) attacks. Practical examples and code you can use in your own projects."
+description: "Learn how I implemented input sanitization in my Next.js application to prevent Cross-Site Scripting (XSS) attacks. Practical examples and code you can use in your own projects."
 date: "2025-12-22"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags: ["Security", "XSS", "Next.js", "Web Development", "Sanitization", "Best Practices"]
 ---
 
 # Preventing XSS Attacks in Next.js: A Practical Guide to Input Sanitization
 
-Security isn't optional. When building web applications, protecting your users from Cross-Site Scripting (XSS) attacks should be a priority from day one. In this article, I'll share how we implemented input sanitization in our Next.js application.
+Security isn't optional. When building web applications, protecting your users from Cross-Site Scripting (XSS) attacks should be a priority from day one. In this article, I'll share how I implemented input sanitization in my Next.js application.
 
 ---
 
@@ -26,7 +27,7 @@ If your application renders this directly in an email or webpage without sanitiz
 
 ## The Solution: HTML Escaping
 
-The fix is straightforward: convert dangerous characters into safe HTML entities before rendering. Here's our implementation:
+The fix is straightforward: convert dangerous characters into safe HTML entities before rendering. Here's my implementation:
 
 ```typescript
 // src/lib/sanitize.ts
@@ -103,17 +104,17 @@ export function sanitizePhone(phone: string | null | undefined): string {
 - Data is sent to external APIs (they handle their own security)
 - Data comes from trusted internal sources
 
-### Our Implementation
+### My Implementation
 
-We apply sanitization in two key places:
+I apply sanitization in two key places:
 
 1. **Contact Form API** (`/api/receive-mail/route.ts`)
 2. **Contact Form Action** (`createContactAction.ts`)
 
-Both of these render user input in HTML emails sent to our admin.
+Both of these render user input in HTML emails sent to the site's admin.
 
 ```typescript
-// In our contact action
+// In the contact action
 const safeName = escapeHtml(name);
 const safeEmail = sanitizeEmail(email);
 const safePhone = sanitizePhone(phone);
@@ -187,4 +188,4 @@ Security is an ongoing process, not a one-time task. Start with these basics and
 
 ---
 
-*Need help securing your web application? [Contact us](/#contact) for a security review.*
+*Need help securing your web application? [Contact me](/#contact) for a security review.*

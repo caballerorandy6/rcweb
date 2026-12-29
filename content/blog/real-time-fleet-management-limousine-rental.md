@@ -226,7 +226,7 @@ Fleet managers see changes immediately without refreshing the page. When a vehic
 
 ### 2️⃣ Soft Deletes Preserve Audit Trails
 
-Instead of permanently deleting vehicles, we mark them as deleted. This maintains historical data for:
+Instead of permanently deleting vehicles, the system marks them as deleted. This maintains historical data for:
 - Insurance claims
 - Revenue reporting
 - Legal compliance
@@ -422,11 +422,11 @@ The result is a system designed so the fleet can grow without rethinking the arc
 
 I'd love to hear your thoughts on what features matter most for your use case. Whether you're managing limousines, delivery trucks, or construction equipment, the fundamentals remain the same.
 
-[Contact me](/#contact) to discuss your fleet management needs or to see how we can build a custom solution for your business.
+[Contact me](/#contact) to discuss your fleet management needs or to see how I can build a custom solution for your business.
 
 ---
 
-*This article is part of our ongoing series about full-stack development, business applications, and modern web technologies. [Subscribe to our newsletter](/#contact) to get notified when new articles are published.*
+*This article is part of my ongoing series about full-stack development, business applications, and modern web technologies. [Subscribe to my newsletter](/#contact) to get notified when new articles are published.*
 
 **RC Web Solutions LLC**
 *Building the future, one line of code at a time.*

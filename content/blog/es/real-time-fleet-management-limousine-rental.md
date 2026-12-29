@@ -419,7 +419,7 @@ El resultado es un sistema diseñado para que la flota pueda crecer sin replante
 
 Me encantaría conocer tu opinión sobre qué funciones importan más en tu caso. Ya sea que gestiones limusinas, camiones de reparto o maquinaria de construcción, los fundamentos son los mismos.
 
-[Contáctame](/es#contact) para hablar de las necesidades de tu flota o para ver cómo podemos construir una solución a medida para tu negocio.
+[Contáctame](/es#contact) para hablar de las necesidades de tu flota o para ver cómo puedo construir una solución a medida para tu negocio.
 
 ---
 

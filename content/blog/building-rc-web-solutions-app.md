@@ -850,7 +850,7 @@ The key takeaways:
 
 ---
 
-*This article is part of our ongoing series about web development, technology, and business growth. [Subscribe to our newsletter](/#contact) to get notified when new articles are published.*
+*This article is part of my ongoing series about web development, technology, and business growth. [Subscribe to my newsletter](/#contact) to get notified when new articles are published.*
 
 **RC Web Solutions LLC**
 *Building the future, one line of code at a time.*
