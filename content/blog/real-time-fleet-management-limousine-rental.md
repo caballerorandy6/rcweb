@@ -2,6 +2,7 @@
 title: "Real-Time Fleet Management: Building a Full-Stack Vehicle Management System for Limousine Rental"
 description: "A comprehensive case study on building a production-ready fleet management system for premium transportation, featuring real-time CRUD operations, authentication, soft deletes, and modern UI with Next.js 14, Node.js, Express, and PostgreSQL."
 date: "2025-01-28"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags: ["Fleet Management", "Full Stack Development", "Next.js", "Node.js", "Case Study"]
 ---
@@ -20,7 +21,7 @@ In premium transportation, fleet management isn't just technical—it's the busi
 
 Key business challenges:
 - **Real-time visibility** - Fleet managers need instant updates on vehicle status
-- **Data integrity** - Mistakes in vehicle data can cost thousands in lost bookings
+- **Data integrity** - Mistakes in vehicle data can cost bookings
 - **Audit trails** - Need to track who changed what and when
 - **Security** - Sensitive vehicle and pricing data must be protected
 - **Scalability** - System must handle growing fleet without performance degradation
@@ -336,7 +337,7 @@ Shadcn/ui components are:
 - TypeScript ready
 - Accessible by default
 
-This speeds up development by 3-5x compared to building from scratch.
+This saves a lot of time compared to building every component from scratch.
 
 ---
 
@@ -411,7 +412,7 @@ Building this fleet management system taught me important lessons about enterpri
 4. **Scalability from day one** - It's easier to build right than to refactor later
 5. **Modern tools accelerate development** - TypeScript, Prisma, Next.js save countless hours
 
-The result is a production-ready system that can scale from 10 vehicles to 10,000 vehicles without architectural changes.
+The result is a system designed so the fleet can grow without rethinking the architecture. As a demo, it has not been tested with a real fleet at that scale.
 
 ---
 

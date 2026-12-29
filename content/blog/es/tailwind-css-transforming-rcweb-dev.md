@@ -91,7 +91,7 @@ Lo que antes llevaba horas escribiendo CSS personalizado ahora toma minutos. ¿H
 
 ### Reducción de código
 
-Reduje mi código CSS en aproximadamente un **60%** y, a la vez, mejoré la consistencia visual. La función de purga de Tailwind elimina automáticamente los estilos que no se usan, lo que se traduce en paquetes más pequeños.
+El CSS que escribo y mantengo a mano se redujo de forma considerable, y la consistencia visual mejoró. No registré el antes y el después exactos, así que no doy un porcentaje. La función de purga de Tailwind elimina automáticamente los estilos que no se usan, lo que se traduce en paquetes más pequeños.
 
 ### Mejor experiencia de usuario
 
@@ -128,11 +128,11 @@ Tailwind fomenta buenas prácticas de diseño:
 
 ### 3. Flexibilidad cuando hace falta
 
-Aunque las utilidades cubren el 90% de mis necesidades, sigo pudiendo usar CSS personalizado cuando es necesario. Tailwind no me encierra en un sistema rígido.
+Las utilidades cubren la mayor parte de lo que necesito, y sigo pudiendo usar CSS personalizado cuando es necesario. Tailwind no me encierra en un sistema rígido.
 
-### 4. Escalabilidad del equipo
+### 4. Fácil de traspasar
 
-A medida que el equipo crece, los nuevos desarrolladores pueden aportar desde el primer día. Las clases utilitarias se documentan solas y no exigen aprender una arquitectura CSS propia.
+Trabajo solo, pero un cliente puede traer a otro desarrollador algún día. Cualquiera que conozca Tailwind puede leer los componentes sin tener que aprender antes una arquitectura CSS propia: las clases utilitarias se documentan solas.
 
 ---
 

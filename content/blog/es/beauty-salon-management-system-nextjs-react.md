@@ -386,7 +386,7 @@ model Product {
 ### Rendimiento
 
 - **Server Components por defecto** - Menos JavaScript en el cliente
-- **Turbopack** - Compilaciones de desarrollo 10 veces más rápidas
+- **Turbopack** - Compilaciones de desarrollo más rápidas
 - **Optimización de imágenes** - next/image con Cloudinary
 - **Índices en la base de datos** - Consultas optimizadas sobre claves foráneas
 

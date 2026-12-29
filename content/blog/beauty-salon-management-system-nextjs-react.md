@@ -2,6 +2,7 @@
 title: "Building a Beauty Salon Management System with Next.js 15 & React 19"
 description: "A comprehensive case study on building a full-stack beauty salon management platform featuring online booking with Stripe payments, admin dashboard, staff portal, e-commerce shop, and automated notifications using Next.js 15, React 19, TypeScript, and PostgreSQL."
 date: "2025-12-09"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags: ["Next.js", "React 19", "TypeScript", "Full Stack Development", "Case Study", "SaaS", "Stripe"]
 ---
@@ -388,7 +389,7 @@ model Product {
 ### Performance
 
 - **Server Components by default** - Reduced client JavaScript
-- **Turbopack** - 10x faster development builds
+- **Turbopack** - Faster development builds
 - **Image optimization** - next/image with Cloudinary
 - **Database indexing** - Optimized queries on foreign keys
 

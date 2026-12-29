@@ -2,6 +2,7 @@
 title: "How Tailwind CSS Transformed rcweb.dev: A Case Study in Modern Web Development"
 description: "Discover how Tailwind CSS helped RC Web Solutions create a more polished, maintainable, and professional website. Learn about the real impact of utility-first CSS on development speed, consistency, and user experience."
 date: "2025-01-23"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags:
   [
@@ -101,7 +102,7 @@ What used to take hours of writing custom CSS now takes minutes. Need a new comp
 
 ### Code Reduction
 
-We reduced our CSS codebase by approximately **60%** while improving visual consistency. Tailwind's purge feature automatically removes unused styles, resulting in smaller bundle sizes.
+The CSS I write and maintain by hand shrank considerably, and visual consistency improved. I didn't record the exact before and after, so I'm not giving a percentage. Tailwind's purge feature automatically removes unused styles, resulting in smaller bundle sizes.
 
 ### Better User Experience
 
@@ -138,11 +139,11 @@ Tailwind encourages good design practices:
 
 ### 3. Flexibility When Needed
 
-While utilities cover 90% of our needs, we can still use custom CSS when necessary. Tailwind doesn't lock us into a rigid system.
+Utilities cover most of what I need, and I can still write custom CSS when necessary. Tailwind doesn't lock me into a rigid system.
 
-### 4. Team Scalability
+### 4. Easy to Hand Over
 
-As our team grows, new developers can contribute immediately. The utility classes are self-documenting and don't require learning a custom CSS architecture.
+I work alone, but a client may bring in another developer one day. Anyone who knows Tailwind can read the components without learning a custom CSS architecture first: the utility classes document themselves.
 
 ---
 

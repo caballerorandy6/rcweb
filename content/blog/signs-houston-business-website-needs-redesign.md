@@ -2,7 +2,7 @@
 title: "5 Signs Your Houston Business Website Needs a Redesign"
 description: "Is your Houston business website costing you customers? Here are 5 clear signs it's time for a redesign — and what to do about it."
 date: "2026-03-24"
-updated: "2026-10-18"
+updated: "2026-12-28"
 author: "Randy Caballero"
 tags: ["Web Design", "Houston", "Website Redesign", "Small Business", "SEO"]
 ---
@@ -19,13 +19,13 @@ If any of these 5 signs sound familiar, your website is probably costing you cus
 
 ## 1. Your Site Takes More Than 3 Seconds to Load
 
-This is the most expensive problem you can have. **53% of mobile users abandon a site that takes longer than 3 seconds to load.** That's more than half your potential customers gone before they see a single word.
+This is the most expensive problem you can have. Google measured it back in 2016: **53% of visits to mobile sites were abandoned when the page took longer than 3 seconds to load** ([Google, The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)). The figure is old, and people have not become more patient since.
 
-**How to check:** Go to [PageSpeed Insights](https://pagespeed.web.dev/), enter your website URL, and look at the Performance score. If it's below 70, you have a problem.
+**How to check:** Go to [PageSpeed Insights](https://pagespeed.web.dev/), enter your website URL, and look at the Performance score on mobile. Green (90 or more) is good; orange means there is work to do; red (below 50) means the site is losing visitors.
 
 **Why it happens:** Old websites built with WordPress themes and dozens of plugins accumulate bloat over time. Unoptimized images, render-blocking scripts, and outdated hosting all slow things down.
 
-**The fix:** A modern website built with Next.js or React loads in under 2 seconds. When I rebuilt [GSM A/C's website](https://www.gsmactx.com/), the Performance score went from poor to 90+ — and their bounce rate dropped significantly.
+**The fix:** A modern website built with Next.js or React loads in under 2 seconds. That was a big part of the work when I rebuilt [GSM A/C's website](https://www.gsmactx.com/): the old site ran on obsolete technology and was slow on phones. [Read the case study](/case-study/gsmactx).
 
 ---
 
@@ -33,7 +33,7 @@ This is the most expensive problem you can have. **53% of mobile users abandon a
 
 Pull out your phone right now and look at your website. Is the text readable without zooming? Can you tap buttons without accidentally hitting the wrong one? Does the menu work?
 
-**Over 60% of Google searches in Houston happen on mobile devices.** If your site isn't mobile-friendly, you're invisible to the majority of your potential customers.
+**Most of your customers will see your site on a phone first.** If it isn't mobile-friendly, you're making it hard for the majority of them.
 
 **Signs of a mobile problem:**
 - Text is tiny and hard to read
@@ -56,7 +56,7 @@ If you're not on the first page, your website isn't doing its job.
 - No meta titles or descriptions
 - No schema markup (LocalBusiness, Service, FAQ)
 - No location-specific content
-- Slow loading speeds (Google penalizes this)
+- Slow loading speeds (page speed is one of Google's ranking signals)
 - No sitemap or robots.txt configuration
 - No Google Business Profile connection
 
@@ -70,7 +70,7 @@ I built [Clínica Hispana Nueva Salud Gessner's website](https://www.clinicagess
 
 Web design trends change fast. If your site still has:
 
-- **Sliders/carousels** at the top (studies show less than 1% of visitors click past the first slide)
+- **Sliders/carousels** at the top (when the University of Notre Dame measured its homepage carousel, about 1% of visitors clicked on it, and 84% of those clicks were on the first slide: [Erik Runyon's data](https://erikrunyon.com/2013/01/carousel-interaction-stats/))
 - **Stock photos** that look generic and impersonal
 - **Walls of text** with no visual hierarchy
 - **No clear call-to-action** telling visitors what to do next
@@ -98,7 +98,7 @@ If updating your own website feels impossible, that's a design problem.
 - Full ownership of their code and domain
 - A private link to follow the project's progress, no account needed
 - Documentation for basic content updates
-- Optional [maintenance plans](/services/website-maintenance-houston) starting at $200/month
+- An optional [maintenance plan](/services/website-maintenance-houston) at $200/month
 
 You should never be locked out of your own website.
 
@@ -125,7 +125,7 @@ Redesign pricing depends on the scope:
 
 - **Simple redesign (same content, new design):** $3,500 - $6,000
 - **Redesign + new content:** $5,000 - $8,000
-- **Full rebuild with new functionality:** $7,500 - $15,000
+- **Full rebuild with new functionality (an admin dashboard, for example):** $7,500 - $15,000
 
 I offer a 50/50 payment structure: half upfront, half on delivery. No paying 100% before seeing results.
 

@@ -16,13 +16,13 @@ Si alguna de estas 5 señales te suena familiar, es probable que tu sitio web te
 
 ## 1. Tu sitio tarda más de 3 segundos en cargar
 
-Este es el problema más caro que puedes tener. **El 53% de los usuarios móviles abandona un sitio que tarda más de 3 segundos en cargar.** Es decir, más de la mitad de tus clientes potenciales se va antes de leer una sola palabra.
+Este es el problema más caro que puedes tener. Google lo midió ya en 2016: **el 53% de las visitas a sitios móviles se abandonaba cuando la página tardaba más de 3 segundos en cargar** ([Google, The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)). La cifra es antigua, y desde entonces la gente no se ha vuelto más paciente.
 
-**Cómo comprobarlo:** entra en [PageSpeed Insights](https://pagespeed.web.dev/), escribe la URL de tu sitio y mira la puntuación de rendimiento (Performance). Si está por debajo de 70, tienes un problema.
+**Cómo comprobarlo:** entra en [PageSpeed Insights](https://pagespeed.web.dev/), escribe la URL de tu sitio y mira la puntuación de rendimiento (Performance) en móvil. Verde (90 o más) es buena; naranja significa que hay trabajo por hacer; rojo (menos de 50) significa que el sitio está perdiendo visitantes.
 
 **Por qué ocurre:** los sitios antiguos hechos con plantillas de WordPress y decenas de plugins van acumulando peso con el tiempo. Las imágenes sin optimizar, los scripts que bloquean el renderizado y un hosting desactualizado lo ralentizan todo.
 
-**La solución:** un sitio web moderno construido con Next.js o React carga en menos de 2 segundos. Cuando reconstruí [el sitio web de GSM A/C](https://www.gsmactx.com/), la puntuación de rendimiento pasó de deficiente a más de 90, y su tasa de rebote bajó de forma notable.
+**La solución:** un sitio web moderno construido con Next.js o React carga en menos de 2 segundos. Esa fue buena parte del trabajo cuando reconstruí [el sitio web de GSM A/C](https://www.gsmactx.com/): el sitio anterior funcionaba con tecnología obsoleta y era lento en el celular. [Lee el caso de éxito](/es/casos-de-exito/gsmactx).
 
 ---
 
@@ -30,7 +30,7 @@ Este es el problema más caro que puedes tener. **El 53% de los usuarios móvile
 
 Saca tu teléfono ahora mismo y abre tu sitio web. ¿Se lee el texto sin hacer zoom? ¿Puedes tocar los botones sin darle al equivocado por accidente? ¿Funciona el menú?
 
-**Más del 60% de las búsquedas de Google en Houston se hacen desde dispositivos móviles.** Si tu sitio no está adaptado al celular, eres invisible para la mayoría de tus clientes potenciales.
+**La mayoría de tus clientes verá tu sitio primero en el celular.** Si no está adaptado, se lo estás poniendo difícil a la mayoría.
 
 **Señales de un problema en móvil:**
 - El texto es diminuto y cuesta leerlo
@@ -53,7 +53,7 @@ Si no apareces en la primera página, tu sitio web no está haciendo su trabajo.
 - No haya meta títulos ni descripciones
 - No haya marcado schema (LocalBusiness, Service, FAQ)
 - No haya contenido específico de la zona
-- La carga sea lenta (Google lo penaliza)
+- La carga sea lenta (la velocidad es una de las señales de posicionamiento de Google)
 - No haya sitemap ni robots.txt configurados
 - No estén conectados con el Perfil de Negocio de Google
 
@@ -67,7 +67,7 @@ Construí [el sitio web de Clínica Hispana Nueva Salud Gessner](https://www.cli
 
 Las tendencias de diseño web cambian rápido. Si tu sitio todavía tiene:
 
-- **Sliders o carruseles** en la parte superior (los estudios muestran que menos del 1% de los visitantes pasa de la primera diapositiva)
+- **Sliders o carruseles** en la parte superior (cuando la Universidad de Notre Dame midió el carrusel de su página de inicio, cerca del 1% de los visitantes hizo clic en él, y el 84% de esos clics fue en la primera diapositiva: [datos de Erik Runyon](https://erikrunyon.com/2013/01/carousel-interaction-stats/))
 - **Fotos de stock** genéricas e impersonales
 - **Bloques enormes de texto** sin jerarquía visual
 - **Ninguna llamada a la acción clara** que le diga al visitante qué hacer a continuación
@@ -95,7 +95,7 @@ Si actualizar tu propio sitio web te parece imposible, eso es un problema de dis
 - La propiedad total de su código y su dominio
 - Un enlace privado para seguir el avance del proyecto, sin necesidad de crear una cuenta
 - Documentación para hacer actualizaciones básicas de contenido
-- [Planes de mantenimiento](/es/servicios/mantenimiento-web-houston) opcionales desde $200/mes
+- Un [plan de mantenimiento](/es/servicios/mantenimiento-web-houston) opcional de $200/mes
 
 Nunca deberías quedarte fuera de tu propio sitio web.
 
@@ -122,7 +122,7 @@ El precio de un rediseño depende del alcance:
 
 - **Rediseño simple (mismo contenido, diseño nuevo):** $3,500 - $6,000
 - **Rediseño + contenido nuevo:** $5,000 - $8,000
-- **Reconstrucción completa con nuevas funciones:** $7,500 - $15,000
+- **Reconstrucción completa con nuevas funciones (un panel de administración, por ejemplo):** $7,500 - $15,000
 
 Trabajo con un esquema de pago 50/50: la mitad al inicio y la otra mitad a la entrega. Nada de pagar el 100% antes de ver resultados.
 
