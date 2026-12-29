@@ -146,13 +146,13 @@ export default function SendNewsletterCampaign({
   };
 
   const useTemplate = () => {
-    setSubject("🎃 Halloween Special - Professional Web Development Services");
+    setSubject("🎃 Professional websites for small and medium businesses");
     setContent(`<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Halloween Special - RC Web Solutions</title>
+    <title>Professional Web Development - RC Web Solutions</title>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body { font-family: 'Arial', 'Helvetica', sans-serif; background-color: #0a0a0a; color: #ffffff; line-height: 1.6; padding: 20px 0; }
@@ -299,7 +299,7 @@ export default function SendNewsletterCampaign({
   };
 
   const useWhyWebsiteTemplateES = () => {
-    setSubject("¿Por qué tu negocio necesita un sitio web profesional en 2025?");
+    setSubject("¿Por qué tu negocio necesita un sitio web profesional?");
     setContent(`<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -365,7 +365,7 @@ export default function SendNewsletterCampaign({
                 Hola,
             </p>
             <p style="color: #4a5568; font-size: 16px; margin-bottom: 25px; line-height: 1.7;">
-                En pleno 2025, <strong>el 97% de los consumidores buscan negocios locales en línea antes de visitarlos</strong>.
+                <strong>El 97% de los consumidores buscan negocios locales en línea antes de visitarlos</strong>.
                 Si tu negocio no aparece, simplemente no existes para la mayoría de tus clientes potenciales.
             </p>
 
@@ -542,7 +542,7 @@ export default function SendNewsletterCampaign({
   };
 
   const useWhyWebsiteTemplateEN = () => {
-    setSubject("Why Your Business Needs a Professional Website in 2025");
+    setSubject("Why Your Business Needs a Professional Website");
     setContent(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -608,7 +608,7 @@ export default function SendNewsletterCampaign({
                 Hello,
             </p>
             <p style="color: #4a5568; font-size: 16px; margin-bottom: 25px; line-height: 1.7;">
-                In 2025, <strong>97% of consumers search for local businesses online before visiting them</strong>.
+                <strong>97% of consumers search for local businesses online before visiting them</strong>.
                 If your business doesn't show up, you simply don't exist for the majority of your potential customers.
             </p>
 
