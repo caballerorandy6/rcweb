@@ -277,7 +277,7 @@ Nos reservamos el derecho de modificar estos Términos de servicio en cualquier 
 
 ## 19. Correos y mensajes de texto de marketing
 
-Recibir correos de marketing y recibir mensajes de texto (SMS) de marketing son dos permisos distintos y opcionales. Ninguno es una condición para comprar.
+Los correos de marketing y los mensajes de texto (SMS) de marketing se gestionan por separado, y ambos son opcionales. Ninguno es una condición para comprar.
 
 - **Correos:** Todos los correos de marketing incluyen un enlace para darse de baja. Esa baja detiene solo los correos de marketing
 - **Mensajes de texto:** Los permites para un número de teléfono enviando START al +1 346-375-7534, marcando la casilla de mensajes de texto de nuestro formulario de contacto o pidiéndonoslo directamente. La frecuencia varía, hasta 4 mensajes de marketing al mes, y pueden aplicarse tarifas de mensajes y datos. Responde STOP para darte de baja o HELP para recibir ayuda. STOP detiene solo los mensajes de texto a ese número, y solo un START enviado desde ese número vuelve a activarlos

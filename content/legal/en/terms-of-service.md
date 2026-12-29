@@ -276,7 +276,7 @@ We reserve the right to modify these Terms of Service at any time. Changes will 
 
 ## 19. Marketing Emails and Text Messages
 
-Receiving marketing emails and receiving marketing text messages (SMS) are two separate, optional permissions. Neither is a condition of purchase.
+Marketing emails and marketing text messages (SMS) are handled separately, and both are optional. Neither is a condition of purchase.
 
 - **Emails:** Every marketing email includes an unsubscribe link. Unsubscribing stops marketing emails only
 - **Text messages:** You allow them for a phone number by texting START to +1 346-375-7534, by checking the text message box on our contact form or by asking us directly. Message frequency varies, up to 4 marketing messages per month, and message and data rates may apply. Reply STOP to opt out or HELP for help. STOP stops text messages to that phone number only, and only a START sent from that number turns them on again

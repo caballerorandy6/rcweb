@@ -12,7 +12,8 @@ import {
 } from "@/lib/emailQuota";
 import { deleteFailedEmailsAction } from "@/actions/contacts/deleteFailedEmailsAction";
 import { requireAdmin } from "@/lib/authGuard";
-import { listUnsubscribeHeaders, withUnsubscribeLink } from "@/lib/unsubscribe";
+import { listUnsubscribeHeaders } from "@/lib/unsubscribe";
+import { withCampaignFooter } from "@/lib/emailCampaign/footer";
 import { sendEmailWithQuota } from "@/lib/sendEmailWithQuota";
 import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
 import type { Locale } from "@/i18n/routing";
@@ -23,13 +24,13 @@ type OutgoingEmail = { to: string; contactName: string };
 
 const CAMPAIGN_FROM = "RC Web Solutions <no-reply@rcweb.dev>";
 
-/** One recipient's copy: their own unsubscribe link in the body and in the headers */
+/** One recipient's copy: their own unsubscribe link in the body and in the headers, and the sender's postal address */
 function campaignEmail(to: string, contactName: string, locale: Locale, subject: string, html: string) {
   return {
     from: CAMPAIGN_FROM,
     to,
     subject,
-    html: withUnsubscribeLink(html, to, locale),
+    html: withCampaignFooter(html, to, locale),
     headers: listUnsubscribeHeaders(to),
     contactName,
   };
