@@ -1,20 +1,21 @@
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isSerializationConflict } from "@/lib/prismaErrors";
+import { campaignDayStart } from "@/lib/emailQuotaLimits";
 
 /** A batch that has been "sending" longer than this is taken as crashed */
 export const CAMPAIGN_LOCK_MS = 10 * 60 * 1000;
 
-function startOfUtcDay(now: Date): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-}
+/** The statuses of a campaign that still has batches to send */
+export const OPEN_STATUSES = ["in_progress", "sending"];
 
 export type NewCampaignClaim =
   | { ok: true; campaign: { id: string } }
   | { ok: false; message: string };
 
 /**
- * Creates the campaign already marked as sending, unless another batch is
+ * Creates the campaign already marked as sending and with its daily batches
+ * on, unless another batch is
  * being sent or the same subject went out a few minutes ago (a double click
  * or a second tab). The check and the insert run in one serializable
  * transaction, so two requests at the same instant cannot both pass.
@@ -53,6 +54,7 @@ export async function claimNewCampaign(
             totalEmails: data.totalEmails,
             emailsSent: 0,
             status: "sending",
+            autoSend: true,
             sentAt: now,
             lastBatchSentAt: now,
           },
@@ -72,29 +74,28 @@ export async function claimNewCampaign(
 }
 
 /**
- * Takes today's batch of an existing campaign: only one request gets it, and
- * only once per UTC day. A batch left "sending" by a crash is taken again
+ * Takes today's batch of an active campaign: only one request gets it (the
+ * cron, a second cron run or the panel), and only once a day. A paused
+ * campaign is never taken. A batch left "sending" by a crash is taken again
  * the next day.
  */
 export async function claimCampaignBatch(id: string, now: Date = new Date()): Promise<boolean> {
   const { count } = await prisma.emailCampaign.updateMany({
     where: {
       id,
-      status: { not: "completed" },
-      OR: [{ lastBatchSentAt: null }, { lastBatchSentAt: { lt: startOfUtcDay(now) } }],
+      status: { in: OPEN_STATUSES },
+      autoSend: true,
+      OR: [{ lastBatchSentAt: null }, { lastBatchSentAt: { lt: campaignDayStart(now) } }],
     },
     data: { status: "sending", lastBatchSentAt: now },
   });
   return count === 1;
 }
 
-/** Gives the batch back when nothing was sent, so the admin can retry today */
-export async function releaseCampaignBatch(
-  id: string,
-  previous: { status: string; lastBatchSentAt: Date | null }
-): Promise<void> {
+/** Gives the batch back when nothing was sent, so it can be tried again */
+export async function releaseCampaignBatch(id: string, previousBatchAt: Date | null): Promise<void> {
   await prisma.emailCampaign.update({
     where: { id },
-    data: { status: previous.status, lastBatchSentAt: previous.lastBatchSentAt },
+    data: { status: "in_progress", lastBatchSentAt: previousBatchAt },
   });
 }
