@@ -162,6 +162,8 @@ const nextConfig: NextConfig = {
   // subpath import, which file tracing does not follow: without this, invoice PDFs fail in production
   outputFileTracingIncludes: {
     '/**': ['./node_modules/pdfkit/js/standard-fonts/**/*.cjs'],
+    // The chat assistant reads prices and refunds from the Terms at runtime
+    '/api/chat': ['./content/legal/**/*.md'],
   },
 
   // Experimental features

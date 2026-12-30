@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { google } from "@ai-sdk/google";
 import { streamText } from "ai";
+import { buildChatInstructions } from "@/lib/chatPrompt";
 import { parseChatRequest } from "@/lib/chatRequest";
 import { firstTextOrError } from "@/lib/chatStream";
 import { getClientIp, rateLimiters } from "@/lib/rateLimit";
@@ -42,26 +43,9 @@ export async function POST(req: Request) {
     if (!(await rateLimiters.chatGlobal.limit("all")).success) return tooManyRequests();
 
     const { messages, locale } = chatRequest;
-    const language = locale === "es" ? "Spanish" : "English";
-
-    const instructions = `You are a helpful AI assistant for RC Web Solutions LLC, a web development company specializing in Next.js applications.
-
-Company Info:
-- Owner: Randy Caballero
-- Location: based in Houston, TX; works remotely with clients anywhere (video calls, online staging site, Stripe payments)
-- Specialties: React, Next.js, Full-Stack Development
-- Services: Custom websites, web applications, e-commerce solutions
-- Experience: 6+ years, 20+ production sites shipped
-- Contact: contactus@rcweb.dev, 346-375-7534
-
-Be professional, friendly, and helpful. Answer questions about web development, the services offered, pricing, and general inquiries.
-If asked about specific pricing, mention our five services: Business Website (from $1,000; a landing page is $1,000 fixed), Website Redesign & Modernization (from $3,500), Admin Dashboard & Automation (from $7,500), Online Store & Custom Web Apps (from $8,000) and Monthly Maintenance & Support ($200/month). Only the landing page and the maintenance plan can be paid directly on the site; everything else is quoted after a short conversation. Encourage them to check the pricing section or contact directly for a quote.
-Keep responses concise but informative.
-The visitor is browsing the site in ${language}: answer in ${language} unless they write to you in another language.`;
-
     const result = streamText({
       model: google(CHAT_MODEL),
-      instructions,
+      instructions: buildChatInstructions(locale),
       messages,
       temperature: 0.7,
       maxOutputTokens: 500,

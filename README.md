@@ -18,7 +18,7 @@
 
 ### Public site (English and Spanish)
 - Services, portfolio, case studies, blog (Markdown) and a local landing page, all translated with `next-intl` (`/en`, `/es`).
-- AI chat assistant (OpenAI) that answers questions about services.
+- AI chat assistant (Google Gemini) that answers questions about services.
 - Contact and scheduling flow with reCAPTCHA, Calendly and email notifications (Resend).
 - SEO: per-page metadata, sitemap, robots, `llms.txt` and structured data.
 
@@ -44,7 +44,7 @@
 | Auth | NextAuth v5 (credentials, bcrypt) for the admin area |
 | Payments | Stripe (Checkout, subscriptions, webhooks) |
 | Messaging | Resend + React Email, Twilio (SMS and voice) |
-| Integrations | OpenAI, Google Search Console, Google Business Profile, Vercel Blob |
+| Integrations | Google Gemini, Google Search Console, Google Business Profile, Vercel Blob |
 | State and forms | Zustand, React Hook Form |
 | Monitoring | Sentry |
 | Testing | Vitest (unit), Playwright (end-to-end) |
@@ -94,7 +94,7 @@ Minimum to run the site locally:
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First admin user (seed) |
 | `NEXT_PUBLIC_BASE_URL` | Site URL, e.g. `http://localhost:3000` |
 
-Optional, by feature: `STRIPE_*` (payments), `RESEND_API_KEY` (email), `TWILIO_*` (SMS and voice), `OPENAI_API_KEY` (chat), `RECAPTCHA_*` (forms), `INVOICES_STORE_ID` / `INVOICES_READ_WRITE_TOKEN` (invoice PDFs, private Blob store), `GOOGLE_OAUTH_*`, `GBP_*` and `SEARCH_CONSOLE_SITE_URL` (Google data), `CRON_SECRET` (cron routes), `SENTRY_*` (monitoring), `NEXT_PUBLIC_GA_MEASUREMENT_ID` and other `NEXT_PUBLIC_*` IDs (analytics).
+Optional, by feature: `STRIPE_*` (payments), `RESEND_API_KEY` (email), `TWILIO_*` (SMS and voice), `GOOGLE_GENERATIVE_AI_API_KEY` (chat), `RECAPTCHA_*` (forms), `INVOICES_STORE_ID` / `INVOICES_READ_WRITE_TOKEN` (invoice PDFs, private Blob store), `GOOGLE_OAUTH_*`, `GBP_*` and `SEARCH_CONSOLE_SITE_URL` (Google data), `CRON_SECRET` (cron routes), `SENTRY_*` (monitoring), `NEXT_PUBLIC_GA_MEASUREMENT_ID` and other `NEXT_PUBLIC_*` IDs (analytics).
 
 ## Scripts
 

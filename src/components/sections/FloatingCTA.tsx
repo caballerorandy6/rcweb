@@ -4,9 +4,8 @@ import { siteConfig } from "@/config/site";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import clsx from "clsx";
-import { XMarkIcon, ChatBubbleLeftRightIcon } from "@heroicons/react/24/solid";
+import { XMarkIcon, ChatBubbleLeftRightIcon, CpuChipIcon } from "@heroicons/react/24/solid";
 import { event as trackEvent } from "@/lib/analytics";
 
 const Chat = dynamic(() => import("@/components/ui/Chat"), {
@@ -196,15 +195,7 @@ const FloatingCTA = () => {
               aria-expanded={isChatOpen}
               aria-controls="maria-chat"
             >
-              <div className="relative h-8 w-8 rounded-full overflow-hidden ring-2 ring-white/30">
-                <Image
-                  src="/maria.avif"
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="32px"
-                />
-              </div>
+              <CpuChipIcon aria-hidden="true" className="h-6 w-6 shrink-0" />
               <span className="font-inter font-medium text-sm whitespace-nowrap pr-1">
                 {t("chatWith")}
               </span>

@@ -1,9 +1,8 @@
 "use client";
 
-import { PaperAirplaneIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { CpuChipIcon, PaperAirplaneIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useState, useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import { event as trackEvent } from "@/lib/analytics";
 import { CHAT_MAX_MESSAGES, CHAT_MAX_USER_CHARS } from "@/lib/chatLimits";
 
@@ -15,6 +14,18 @@ interface Message {
 
 interface ChatProps {
   onClose: () => void;
+}
+
+/** An icon, never a photo: visitors must see they are writing to software */
+function AssistantAvatar({ small = false }: { small?: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center rounded-full bg-gold/10 text-gold ring-1 ring-gold/30 ${small ? "h-8 w-8" : "h-10 w-10"}`}
+    >
+      <CpuChipIcon className={small ? "h-5 w-5" : "h-6 w-6"} />
+    </div>
+  );
 }
 
 export default function Chat({ onClose }: ChatProps) {
@@ -91,6 +102,14 @@ export default function Chat({ onClose }: ChatProps) {
         }),
       });
 
+      if (response.status === 429) {
+        setMessages((prev) => [
+          ...prev,
+          { id: (Date.now() + 1).toString(), role: "assistant", content: t("limit") },
+        ]);
+        return;
+      }
+
       if (!response.ok) {
         throw new Error("Failed to get response");
       }
@@ -114,7 +133,7 @@ export default function Chat({ onClose }: ChatProps) {
           const { done, value } = await reader.read();
           if (done) break;
 
-          const chunk = decoder.decode(value);
+          const chunk = decoder.decode(value, { stream: true });
           assistantMessage += chunk;
 
           setMessages((prev) =>
@@ -154,18 +173,10 @@ export default function Chat({ onClose }: ChatProps) {
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-gold/20">
         <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-gold/30">
-            <Image
-              src="/maria.avif"
-              alt=""
-              fill
-              sizes="40px"
-              className="object-cover"
-            />
-          </div>
+          <AssistantAvatar />
           <div>
             <h3 className="text-gold font-iceland text-2xl">{t("title")}</h3>
-            <p className="text-xs text-white/50 font-inter">{t("assistant")}</p>
+            <p className="text-xs text-white/70 font-inter">{t("assistant")}</p>
           </div>
         </div>
         <button
@@ -192,15 +203,7 @@ export default function Chat({ onClose }: ChatProps) {
           >
             {/* Avatar para mensajes del asistente */}
             {message.role === "assistant" && (
-              <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-gold/20 shrink-0">
-                <Image
-                  src="/maria.avif"
-                  alt=""
-                  fill
-                  sizes="32px"
-                  className="object-cover"
-                />
-              </div>
+              <AssistantAvatar small />
             )}
 
             <div
@@ -217,15 +220,7 @@ export default function Chat({ onClose }: ChatProps) {
 
         {isLoading && (
           <div className="flex gap-2 justify-start animate-enter">
-            <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-gold/20 shrink-0">
-              <Image
-                src="/maria.avif"
-                alt=""
-                fill
-                sizes="32px"
-                className="object-cover"
-              />
-            </div>
+            <AssistantAvatar small />
             <div className="bg-gray-800 p-3 rounded-lg border border-gold/10">
               {/* Typing indicator */}
               <div role="status" className="flex space-x-2">
@@ -269,7 +264,7 @@ export default function Chat({ onClose }: ChatProps) {
             <PaperAirplaneIcon className="w-5 h-5" />
           </button>
         </div>
-        <p className="text-xs text-white/50 font-inter mt-2 text-center">
+        <p className="text-xs text-white/70 font-inter mt-2 text-center">
           {t("disclaimer")}
         </p>
       </form>
