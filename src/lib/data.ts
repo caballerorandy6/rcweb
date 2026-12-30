@@ -16,7 +16,6 @@ import Prisma from "@/components/icons/Prisma";
 import MongoDB from "@/components/icons/MongoDB";
 import SASS from "@/components/icons/SASS";
 import Jira from "@/components/icons/Jira";
-//import Wordpress from "@/components/icons/Wordpress";
 import NodeJS from "@/components/icons/NodeJS";
 import { TeachMarqueeProps } from "@/components/ui/TechMarquee";
 import { BriefcaseIcon, AcademicCapIcon } from "@heroicons/react/24/outline";
@@ -321,11 +320,6 @@ export const teachMarqueeData: TeachMarqueeProps[] = [
     name: "Jira",
     icon: React.createElement(Jira),
   },
-  // {
-  //   href: "https://wordpress.org/",
-  //   name: "WordPress",
-  //   icon: React.createElement(Wordpress),
-  // },
 ];
 
 export type CertificationKey = keyof typeof en.About.certifications.items;

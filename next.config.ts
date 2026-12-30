@@ -47,6 +47,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // No "X-Powered-By: Next.js" on the responses the server renders
+  poweredByHeader: false,
+
   async redirects() {
     return [
       // The blog had its own subscriber list; it is now part of the newsletter
@@ -132,7 +135,6 @@ const nextConfig: NextConfig = {
 
   // Transpile packages to fix Turbopack ESM bundling issues
   transpilePackages: [
-    "framer-motion",
     "react-markdown",
     "hast-util-to-jsx-runtime",
     "property-information",
