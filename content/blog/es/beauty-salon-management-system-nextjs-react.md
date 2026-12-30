@@ -1,5 +1,6 @@
 ---
 title: "Construyendo un sistema de gestión para salones de belleza con Next.js 15 y React 19"
+metaTitle: "Sistema de gestión para salones de belleza con Next.js"
 description: "Caso de estudio: plataforma full-stack para un salón de belleza con reservas en línea, pagos con Stripe, panel de administración y tienda, con Next.js 15 y React 19."
 tags: ["Next.js", "React 19", "TypeScript", "Desarrollo Full Stack", "Caso de estudio", "SaaS", "Stripe"]
 ---

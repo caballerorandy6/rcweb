@@ -1,5 +1,6 @@
 ---
 title: "Cómo prevenir ataques XSS en Next.js: guía práctica de sanitización de entradas"
+metaTitle: "Cómo prevenir ataques XSS en Next.js: guía de sanitización"
 description: "Cómo implementé la sanitización de entradas en mi aplicación Next.js para prevenir ataques XSS, con ejemplos y código que puedes usar en tus proyectos."
 tags: ["Seguridad", "XSS", "Next.js", "Desarrollo web", "Sanitización", "Buenas prácticas"]
 ---
@@ -103,12 +104,10 @@ export function sanitizePhone(phone: string | null | undefined): string {
 
 ### Mi implementación
 
-Aplico la sanitización en dos puntos clave:
+Aplico la sanitización en todo lugar donde algo escrito por un visitante termina en un correo HTML:
 
-1. **API del formulario de contacto** (`/api/receive-mail/route.ts`)
-2. **Acción del formulario de contacto** (`createContactAction.ts`)
-
-Ambos renderizan la entrada del usuario en emails HTML que se envían al administrador del sitio.
+1. **Formulario de contacto** (`createContactAction.ts`), que me envía cada mensaje por correo
+2. **Avisos telefónicos** (`sendAdminPhoneNotification.ts`), que me envían por correo la transcripción de un mensaje de voz
 
 ```typescript
 // En la acción de contacto

@@ -59,11 +59,11 @@
     "rights": "All Rights Reserved"
   },
   "Metadata": {
-    "siteTitle": "RC Web Solutions | Custom Websites & Web Apps for Small Businesses",
+    "siteTitle": "RC Web Solutions | Custom Websites & Apps for Small Businesses",
     "siteDescription": "Randy Caballero builds and maintains fast websites and web apps for small service businesses: booking, Stripe payments and local SEO built in. Based in Houston, TX, working with small businesses anywhere. Next.js, React, English & Spanish.",
     "ogAlt": "RC Web Solutions - Randy Caballero Web Development Services",
     "home": {
-      "title": "RC Web Solutions | Custom Websites & Web Apps for Small Businesses",
+      "title": "RC Web Solutions | Custom Websites & Apps for Small Businesses",
       "description": "Randy Caballero builds fast websites and web apps for small service businesses: booking, Stripe payments and local SEO built in. Based in Houston, TX, working with clients anywhere. From $1,000. Free consultation."
     }
   },
@@ -199,7 +199,7 @@
     "process": {
       "discovery": {
         "title": "Discovery",
-        "week": "Week 1",
+        "timing": "Before you pay",
         "description": "Free video call to understand your needs and objectives, wherever you are.",
         "details": [
           "Requirements analysis",
@@ -210,7 +210,7 @@
       },
       "design": {
         "title": "Design & Planning",
-        "week": "Weeks 1-2",
+        "timing": "After the deposit",
         "description": "Create wireframes and define your application architecture.",
         "details": [
           "Interactive mockups",
@@ -221,7 +221,7 @@
       },
       "development": {
         "title": "Iterative Development",
-        "week": "Weeks 2-5",
+        "timing": "Most of the project",
         "description": "Build your application with weekly demos and continuous adjustments.",
         "details": [
           "Weekly sprints",
@@ -232,7 +232,7 @@
       },
       "launch": {
         "title": "Launch & Support",
-        "week": "Week 6",
+        "timing": "When it is ready",
         "description": "Production deployment with training and post-launch support (30-90 days depending on the service).",
         "details": [
           "Secure deployment",
@@ -266,7 +266,7 @@
       },
       "progress": {
         "question": "Can I see progress during development?",
-        "answer": "Absolutely! I provide weekly progress updates and you'll have access to a staging environment where you can see real-time progress. I respond within 24 hours (usually much faster) to any questions or concerns. Transparency is key to my process."
+        "answer": "Absolutely! I provide weekly progress updates and you'll have access to a staging environment where you can see real-time progress. I respond within one business day (usually much faster) to any questions or concerns. Transparency is key to my process."
       }
     },
     "projects": {
@@ -376,7 +376,7 @@
     "label": "{rating} out of 5 stars"
   },
   "FloatingCta": {
-    "chatWith": "Chat with Maria",
+    "chatWith": "Ask the AI assistant",
     "callNow": "Call Now",
     "whatsapp": "WhatsApp",
     "connectOn": "Connect on {network}",
@@ -385,17 +385,18 @@
     "contactBar": "Call or WhatsApp"
   },
   "Chat": {
-    "dialogLabel": "Chat with Maria",
+    "dialogLabel": "Chat with Maria, the automated assistant",
     "title": "Maria",
-    "assistant": "AI Assistant",
+    "assistant": "Automated assistant (AI)",
     "close": "Close chat",
-    "welcome": "Hi! I'm Maria, your virtual assistant for RC Web Solutions. I'm here to help you with information about our services, pricing, projects, and answer any questions you might have. How can I assist you today?",
+    "welcome": "Hi! I'm Maria, the automated assistant (AI) of RC Web Solutions, not a person. Ask me about services, prices, timelines or terms. For a quote or a project, Randy answers you directly.",
     "error": "Sorry, something went wrong on my side. Try again in a moment, or call +1 (346) 375-7534.",
     "typing": "Maria is typing…",
     "yourMessage": "Your message",
     "placeholder": "Type your message…",
     "send": "Send message",
-    "disclaimer": "AI can make mistakes. Verify important information."
+    "disclaimer": "AI can make mistakes. Only a written quote from Randy sets a price or a date.",
+    "limit": "I've reached my message limit for now. Try again later, or contact Randy at +1 (346) 375-7534 or contactus@rcweb.dev."
   },
   "Forms": {
     "contact": {
@@ -672,7 +673,80 @@
             "description": "After launch I stay available for adjustments and questions. Source code, domain and hosting are yours."
           }
         ],
-        "cta": "Get a Custom Website"
+        "cta": "Get a Custom Website",
+        "faqs": [
+          {
+            "question": "How much does a business website cost?",
+            "answer": "A one-page landing page has a fixed price of {price}. A full website of 5 to 10 pages is quoted after a short conversation, usually up to {rangeMax} depending on the scope. You see the price in writing before you pay anything."
+          },
+          {
+            "question": "How long does it take to build a website?",
+            "answer": "{duration}, depending on the size. A landing page is usually live in about a week; a site of 5 to 10 pages takes two to four. The timeline also depends on how soon you send me your photos and comments."
+          },
+          {
+            "question": "How do I pay for the website?",
+            "answer": "In two halves, by card through Stripe: {deposit}% before the work begins and the rest when it is finished. You can cancel at no cost before the first payment; once it is made, it is not refundable, because the work starts right away. Sales tax is added at checkout where it applies."
+          },
+          {
+            "question": "Who owns the website when it is finished?",
+            "answer": "You do. Once the project is paid in full, the custom code, the design and the content are yours, and so are the domain and the hosting."
+          },
+          {
+            "question": "What happens after the website is live?",
+            "answer": "You get {support} days of support at no extra cost: I fix errors in my work and make small adjustments within the agreed scope. New features are quoted separately. After that, the monthly maintenance plan is {maintenancePrice} and is optional."
+          }
+        ],
+        "comparison": {
+          "title": "Landing Page or Full Website?",
+          "columns": [
+            "Landing page",
+            "Full website"
+          ],
+          "rows": [
+            {
+              "label": "Pages",
+              "values": [
+                "One",
+                "5 to 10"
+              ]
+            },
+            {
+              "label": "Price",
+              "values": [
+                "{price}, fixed",
+                "Quoted, usually up to {rangeMax}"
+              ]
+            },
+            {
+              "label": "Time",
+              "values": [
+                "About a week",
+                "Two to four weeks"
+              ]
+            },
+            {
+              "label": "How it starts",
+              "values": [
+                "Paid on the site: {deposit}% to begin",
+                "A short conversation and a written quote"
+              ]
+            },
+            {
+              "label": "Support",
+              "values": [
+                "{support} days",
+                "{support} days"
+              ]
+            },
+            {
+              "label": "Makes sense when",
+              "values": [
+                "You offer one main service, or are launching something new",
+                "You have several services and want a page for each one"
+              ]
+            }
+          ]
+        }
       },
       "website-redesign": {
         "metaTitle": "Website Redesign Houston TX | Modernize Your Site from $3,500",
@@ -709,10 +783,36 @@
             "description": "Time to catch the details that only show up once real customers use the new site."
           }
         ],
-        "cta": "Quote My Redesign"
+        "cta": "Quote My Redesign",
+        "faqs": [
+          {
+            "question": "How much does a website redesign cost?",
+            "answer": "From {price}. Most redesigns fall in the {range} range; the figure depends on how many pages you have and how much needs to be rewritten. We agree on the scope and you get a written quote before paying."
+          },
+          {
+            "question": "How long does a redesign take?",
+            "answer": "{duration}, counting the design, the rebuild and the content migration."
+          },
+          {
+            "question": "Will I lose my Google rankings?",
+            "answer": "Nobody can guarantee a position on Google, and I don't. What I do is protect what you have: I keep the URLs that already rank, redirect the ones that change and check Search Console after launch."
+          },
+          {
+            "question": "Can you redesign a WordPress site or one built by someone else?",
+            "answer": "Yes. I rebuild it on Next.js and move over your pages, posts, images and reviews. After that the site no longer depends on WordPress or its plugins."
+          },
+          {
+            "question": "How do I pay for the redesign?",
+            "answer": "In two halves, by card through Stripe: {deposit}% before the work begins and the rest when it is finished. You can cancel at no cost before the first payment; once it is made, it is not refundable, because the work starts right away. Sales tax is added at checkout where it applies."
+          },
+          {
+            "question": "What happens after the new site is live?",
+            "answer": "You get {support} days of support at no extra cost: I fix errors in my work and make small adjustments within the agreed scope. New features are quoted separately. After that, the monthly maintenance plan is {maintenancePrice} and is optional."
+          }
+        ]
       },
       "admin-dashboard": {
-        "metaTitle": "Custom Admin Dashboard Houston TX | Business Automation from $7,500",
+        "metaTitle": "Custom Admin Dashboard Houston TX | Automation from $7,500",
         "metaDescription": "Custom admin dashboards for small businesses: leads, customers, payments, email and SMS campaigns and reports in one private panel, with the repetitive work automated. From $7,500.",
         "headline": "Admin Dashboard & Automation",
         "subheadline": "A private panel to manage leads, customers, payments and campaigns from one place, with the repetitive work automated.",
@@ -746,10 +846,36 @@
             "description": "Connections to the services you already pay for, and two months of support to tune the panel once your team uses it daily."
           }
         ],
-        "cta": "Quote My Dashboard"
+        "cta": "Quote My Dashboard",
+        "faqs": [
+          {
+            "question": "How much does a custom admin dashboard cost?",
+            "answer": "From {price}, and usually within {range}. It depends on what the first version has to do and how many services it connects to. You get a written quote after we go through your daily routine."
+          },
+          {
+            "question": "How long does it take to build?",
+            "answer": "{duration} for the first version, with weekly demos so you can correct the course early."
+          },
+          {
+            "question": "What can I manage from the panel?",
+            "answer": "Leads and customers with their notes and history, deposits, final payments and invoices, email and SMS campaigns, and reports. We choose together what goes into the first version."
+          },
+          {
+            "question": "Does it connect to the tools I already use?",
+            "answer": "Yes, when the tool has an API. Stripe, Google and Twilio are the usual ones. I confirm each connection before I quote it."
+          },
+          {
+            "question": "How do I pay for the dashboard?",
+            "answer": "In two halves, by card through Stripe: {deposit}% before the work begins and the rest when it is finished. You can cancel at no cost before the first payment; once it is made, it is not refundable, because the work starts right away. Sales tax is added at checkout where it applies."
+          },
+          {
+            "question": "What happens once my team is using it?",
+            "answer": "You get {support} days of support at no extra cost: I fix errors in my work and make small adjustments within the agreed scope. New features are quoted separately. After that, the monthly maintenance plan is {maintenancePrice} and is optional."
+          }
+        ]
       },
       "store-and-apps": {
-        "metaTitle": "E-Commerce & Custom Web Apps Houston TX | Online Stores from $8,000",
+        "metaTitle": "E-Commerce & Custom Web Apps Houston TX | From $8,000",
         "metaDescription": "Custom online stores with Stripe payments and custom web applications: booking systems, member areas and internal tools built with Next.js. No monthly platform fees. From $8,000.",
         "headline": "Online Store & Custom Web Apps",
         "subheadline": "Full-featured online stores with Stripe and custom platforms built around your business: booking systems, member areas, internal tools. No monthly platform fees.",
@@ -783,7 +909,33 @@
             "description": "No monthly subscription to a store builder, and three months of support after launch while the first orders come in."
           }
         ],
-        "cta": "Quote My Project"
+        "cta": "Quote My Project",
+        "faqs": [
+          {
+            "question": "How much does an online store or custom web app cost?",
+            "answer": "From {price}. The usual range is {range}, depending on the catalog, the payments and the features built only for you. Every project this size starts with a conversation and a written quote."
+          },
+          {
+            "question": "How long does it take to build?",
+            "answer": "{duration}. A store with a clear catalog is at the short end; a platform with several types of users takes longer."
+          },
+          {
+            "question": "Are there monthly platform fees?",
+            "answer": "No. You don't pay a subscription to a store builder. What remains is your hosting and Stripe's standard fee on each payment."
+          },
+          {
+            "question": "Can customers book and pay online?",
+            "answer": "Yes. I can build appointments, reservations, one-time payments and subscriptions, with cards, Apple Pay and Google Pay through Stripe."
+          },
+          {
+            "question": "How do I pay for the project?",
+            "answer": "In two halves, by card through Stripe: {deposit}% before the work begins and the rest when it is finished. You can cancel at no cost before the first payment; once it is made, it is not refundable, because the work starts right away. Sales tax is added at checkout where it applies."
+          },
+          {
+            "question": "What happens after launch?",
+            "answer": "You get {support} days of support at no extra cost: I fix errors in my work and make small adjustments within the agreed scope. New features are quoted separately. After that, the monthly maintenance plan is {maintenancePrice} and is optional."
+          }
+        ]
       },
       "maintenance": {
         "metaTitle": "Houston Website Maintenance & Support | $200/month, Cancel Anytime",
@@ -880,7 +1032,7 @@
     "resultsHighlight": "Results",
     "items": {
       "alBarril": {
-        "metaTitle": "Al Barril Case Study - Bilingual Ordering & Catering Website for a Houston Food Truck",
+        "metaTitle": "Al Barril Case Study - Bilingual Website for a Food Truck",
         "metaDescription": "How I took Al Barril, a Colombian BBQ food truck in Houston, from an old English-only website to a bilingual site with pickup ordering, Square payments and catering booked end to end online.",
         "crumb": "Al Barril",
         "name": "Al Barril",
@@ -1052,7 +1204,7 @@
         ]
       },
       "dulceAntojo": {
-        "metaTitle": "Dulce Antojo Case Study - Website & Stripe Payments for a Houston Caterer",
+        "metaTitle": "Dulce Antojo Case Study - Website & Stripe for a Caterer",
         "metaDescription": "How I took Dulce Antojo Snack Carts from Instagram-only to a full website with Stripe card payments, built so a Houston event caterer could book companies and schools.",
         "crumb": "Dulce Antojo",
         "name": "Dulce Antojo",
@@ -1136,7 +1288,7 @@
         ]
       },
       "clinicaGessner": {
-        "metaTitle": "Clínica Hispana Nueva Salud Gessner Case Study - Bilingual Healthcare Website",
+        "metaTitle": "Nueva Salud Gessner Case Study - Bilingual Clinic Website",
         "metaDescription": "How I helped Clínica Hispana Nueva Salud Gessner replace their outdated WordPress site with a modern bilingual website. Lead capture, Google Business integration, and local SEO.",
         "crumb": "Clínica Hispana Nueva Salud Gessner",
         "name": "Clínica Hispana Nueva Salud",
@@ -1396,20 +1548,20 @@
   "Schedule": {
     "metadata": {
       "title": "Let's Talk About Your Project",
-      "description": "Tell RC Web Solutions what you need and how you'd like to be contacted: form, phone, WhatsApp, email or a free 30-minute call. You get a clear quote within 24 hours."
+      "description": "Tell RC Web Solutions what you need and how you'd like to be contacted: form, phone, WhatsApp, email or a free 30-minute call. I reply within one business day."
     },
     "back": "Back to Contact",
     "heading": "Let's Talk About Your Project",
     "subheading": "Tell me what you need and how you'd like me to reach you. No account, no commitment: you get a clear quote and decide from there.",
     "talkNow": "Prefer to talk now?",
-    "talkNowText": "Same person on every channel. If I can't pick up, I get back to you the same business day.",
+    "talkNowText": "Same person on every channel. If I can't pick up, I get back to you within one business day.",
     "bookCall": "Or book a free 30-minute call",
     "bookCallText": "Video or phone, whichever you prefer. Pick the slot that suits you and I'll send the invitation.",
     "whatNext": "What Happens Next",
     "steps": [
       {
         "title": "Tell me what you need",
-        "description": "Send the form or write to me on the channel you prefer. I reply within 24 hours, usually much sooner."
+        "description": "Send the form or write to me on the channel you prefer. I reply within one business day, usually much sooner."
       },
       {
         "title": "We agree on the scope",
@@ -1424,7 +1576,7 @@
   },
   "Houston": {
     "metadata": {
-      "title": "Web Developer in Houston, TX | Custom Websites for Local Businesses",
+      "title": "Web Developer in Houston, TX | Websites for Local Businesses",
       "description": "Looking for a web developer in Houston, TX? Randy Caballero builds fast, custom websites for small businesses in Katy, Sugar Land, The Heights, East Houston & beyond. Bilingual English & Spanish. Free consultation."
     },
     "badge": "Houston, Texas",
@@ -1504,7 +1656,7 @@
   },
   "Contractors": {
     "metadata": {
-      "title": "Websites for HVAC Companies & Contractors in Houston | RC Web Solutions",
+      "title": "Websites for HVAC Companies & Contractors in Houston",
       "description": "Websites for HVAC, remodeling and home service companies in Houston: one-tap calls, service request forms, your work on display and local SEO. Real Houston clients, clear prices."
     },
     "badge": "HVAC, remodeling and home services",
@@ -1599,7 +1751,7 @@
   },
   "Restaurants": {
     "metadata": {
-      "title": "Websites for Restaurants & Food Trucks in Houston | RC Web Solutions",
+      "title": "Websites for Restaurants & Food Trucks in Houston",
       "description": "Websites for restaurants, food trucks and caterers in Houston: a menu that works on a phone, online pickup orders, catering bookings and local SEO, in English and Spanish. Real Houston clients, clear prices."
     },
     "badge": "Restaurants, food trucks and catering",
@@ -1709,7 +1861,7 @@
       },
       {
         "title": "Quick Response Time",
-        "description": "I review every message personally and respond within 24-48 hours on business days."
+        "description": "I review every message personally and respond within one business day."
       },
       {
         "title": "Personalized Consultation",
@@ -1902,7 +2054,7 @@
       "text": "Don't worry! If your payment was successful in Stripe, I'll process it shortly. Please save your confirmation email."
     },
     "title": "Payment Successful! 🎉",
-    "thanks": "Thank you for your payment. Your project has been initiated and I'll be in touch within 24 hours.",
+    "thanks": "Thank you for your payment. Your project has been initiated and I'll be in touch within one business day.",
     "codeLabel": "Your Project Code",
     "copy": "Copy to clipboard",
     "copied": "Project code copied!",
@@ -1915,7 +2067,7 @@
     "next": {
       "title": "What happens next?",
       "items": [
-        "I'll contact you within 24 hours to discuss project details",
+        "I'll contact you within one business day to discuss project details",
         "Development will begin based on your selected plan timeline",
         "You'll receive updates throughout the development process",
         "Final payment will be due upon project completion"
@@ -2113,7 +2265,7 @@
       "subject": "Got your message! - RC Web Solutions",
       "heading": "Thanks for reaching out!",
       "subheading": "We got your message",
-      "body": "Thanks for contacting RC Web Solutions. Your message is in, and you'll hear back from me within 24–48 hours on business days.",
+      "body": "Thanks for contacting RC Web Solutions. Your message is in, and you'll hear back from me within one business day.",
       "fasterTitle": "Need a faster answer?",
       "callOrText": "Call or text",
       "orReply": ", or simply reply to this email.",

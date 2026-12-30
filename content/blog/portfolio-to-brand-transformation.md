@@ -1,5 +1,6 @@
 ---
 title: "From Personal Portfolio to Professional Brand: The RC Web Solutions Evolution"
+metaTitle: "From Portfolio to Brand: The RC Web Solutions Evolution"
 description: "How I turned a developer portfolio into a business website in 2025, what I got wrong by writing it as \"we\", and how the site speaks today."
 date: "2025-01-13"
 updated: "2026-12-28"

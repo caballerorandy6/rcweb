@@ -1,13 +1,16 @@
 ---
 title: "From 50 to 98: How I Optimized rcweb.dev for Near-Perfect PageSpeed Scores"
+metaTitle: "From 50 to 98 on PageSpeed: How I Optimized rcweb.dev"
 description: "A detailed walkthrough of the performance optimizations that took rcweb.dev from a 50 to a 98 PageSpeed score. Learn about LCP optimization, lazy loading, font strategies, and more."
 date: "2026-03-01"
-updated: "2026-12-28"
+updated: "2026-12-30"
 author: "Randy Caballero"
 tags: ["Performance", "Web Development", "PageSpeed", "Next.js", "Optimization"]
 ---
 
 # From 50 to 98: How I Optimized rcweb.dev for Near-Perfect PageSpeed Scores
+
+> **Updated December 2026:** these are the scores I measured in early 2026. The site has changed since then, so read them as a record of that work and not as today's figures.
 
 Web performance isn't just a technical metric—it's the difference between a customer who stays and one who bounces. Google estimated in 2016 that **53% of visits to mobile sites are likely to be abandoned if the page takes longer than 3 seconds to load** ([The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)).
 

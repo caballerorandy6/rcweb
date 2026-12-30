@@ -47,7 +47,6 @@ export default function robots(): MetadataRoute.Robots {
           ...everyLanguage("/services/[slug]", { slug: "*" }),
         ],
         disallow: [
-          "/admin/login",
           "/admin-dashboard",
           "/contacts",
           "/newsletter",
@@ -56,10 +55,10 @@ export default function robots(): MetadataRoute.Robots {
           "/manage-invoices",
           "/api/invoice/*",
           "/api/cron/*",
-          "/tools/*",
+          "/tools/tiktok/api/*",
           // Opening a payment link starts a Stripe Checkout: keep crawlers out.
-          // The other private pages (payment steps, unsubscribe, token links)
-          // are NOT listed here on purpose: they carry a noindex tag, and a
+          // The other private pages (payment steps, unsubscribe, token links,
+          // /admin/login, /tools/tiktok) are NOT listed here on purpose: they carry a noindex tag, and a
           // crawler blocked by robots.txt never reads it and may index the
           // bare URL anyway (Bing did with /unsubscribe)
           ...everyLanguage("/pay/[token]", { token: "*" }),

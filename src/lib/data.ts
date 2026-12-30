@@ -1,5 +1,6 @@
 import { ProjectProps } from "@/components/sections/Project";
 import type { OfferId } from "@/lib/offerIds";
+import { DEPOSIT_PERCENT } from "@/lib/project/charges";
 import { formatCurrency } from "@/lib/utils";
 import en from "@/messages/en.json";
 import React from "react";
@@ -617,12 +618,47 @@ export type ServicePage = {
     question: string;
     answer: string;
   }[];
+  /** Optional side-by-side table between the features and the FAQ */
+  comparison?: {
+    title: string;
+    columns: string[];
+    rows: { label: string; values: string[] }[];
+  };
   relatedProjects: string[];
   relatedServices: OfferId[];
   /** Blog slugs shown as further reading; a post without a translation is skipped in that language */
   relatedPosts: string[];
   cta: string;
 };
+
+/** Figures the FAQ and the table of a service page interpolate, always from the catalogue */
+export function servicePageValues(offer: Offer, maintenance: Offer, labels?: PriceLabels): Record<string, string> {
+  return {
+    price: offerPriceParts(offer, labels).amount,
+    range: offer.range,
+    rangeMax: offer.range.split(" - ").at(-1) ?? offer.range,
+    duration: offer.duration,
+    support: String(offer.supportDays ?? 0),
+    deposit: String(DEPOSIT_PERCENT),
+    maintenancePrice: offerPriceLabel(maintenance, labels),
+  };
+}
+
+/** Replaces the `{price}`-style markers in the FAQ and the table of a service page */
+export function fillServicePageCopy(page: ServicePageCopy, values: Record<string, string>): ServicePageCopy {
+  return {
+    ...page,
+    ...(page.faqs && {
+      faqs: page.faqs.map(({ question, answer }) => ({ question, answer: fill(answer, values) })),
+    }),
+    ...(page.comparison && {
+      comparison: {
+        ...page.comparison,
+        rows: page.comparison.rows.map((row) => ({ ...row, values: row.values.map((value) => fill(value, values)) })),
+      },
+    }),
+  };
+}
 
 /** Long-form copy of a service page; `Services.pages.<offerId>` in the dictionaries */
 export type ServicePageCopy = Omit<ServicePage, "offerId" | "relatedProjects" | "relatedServices" | "relatedPosts">;
@@ -636,11 +672,6 @@ export const servicePageShapes: { offerId: OfferId; relatedProjects: string[]; r
   { offerId: "maintenance", relatedProjects: ["Clínica Hispana Nueva Salud Gessner", "Leo's Home Experts", "GSM AC & General Contractor"], relatedServices: ["business-website", "website-redesign"], relatedPosts: ["website-maintenance-cost-houston", "signs-houston-business-website-needs-redesign"] },
 ];
 
-export const servicePages: ServicePage[] = servicePageShapes.map((shape) => ({
-  ...shape,
-  ...(en.Services.pages[shape.offerId] as ServicePageCopy),
-}));
-
 /** Slug of an offer in a language: /services/web-design-houston ↔ /es/servicios/diseno-web-houston */
 export function offerSlug(offer: Offer, locale: "en" | "es"): string {
   return locale === "es" ? offer.slugEs : offer.slug;
@@ -649,11 +680,4 @@ export function offerSlug(offer: Offer, locale: "en" | "es"): string {
 /** The offer behind a /services/[slug] URL, in either language */
 export function findOfferBySlug(slug: string): Offer | undefined {
   return offers.find((o) => o.slug === slug || o.slugEs === slug);
-}
-
-/** Offer + its long-form page (English copy), looked up by /services/[slug] */
-export function getServicePage(slug: string) {
-  const offer = findOfferBySlug(slug);
-  const page = offer && servicePages.find((p) => p.offerId === offer.id);
-  return offer && page ? { offer, page } : null;
 }

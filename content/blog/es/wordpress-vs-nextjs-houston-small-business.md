@@ -1,5 +1,6 @@
 ---
 title: "WordPress vs Next.js: ¿cuál es mejor para tu pequeño negocio en Houston?"
+metaTitle: "WordPress vs Next.js para tu pequeño negocio en Houston"
 description: "Comparación honesta entre WordPress y Next.js para pequeños negocios en Houston: velocidad, costo, SEO, seguridad y mantenimiento. ¿Cuál le conviene a tu negocio?"
 tags: ["WordPress", "Next.js", "Houston", "Pequeños negocios", "Desarrollo web"]
 ---
