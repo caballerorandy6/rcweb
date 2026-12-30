@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { contact, contactPhone, consent } = vi.hoisted(() => ({
-  contact: { update: vi.fn() },
+const { contact, contactPhone, consent, emailSuppression } = vi.hoisted(() => ({
+  emailSuppression: { findMany: vi.fn() },
+  contact: { update: vi.fn(), findUnique: vi.fn() },
   contactPhone: { findMany: vi.fn() },
   consent: { grantSms: vi.fn(), withdrawSms: vi.fn(), isSmsStopped: vi.fn() },
 }));
 
-vi.mock("@/lib/prisma", () => ({ prisma: { contact, contactPhone } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { contact, contactPhone, emailSuppression } }));
 vi.mock("@/lib/authGuard", () => ({ requireAdmin: async () => ({ authorized: true, userId: "admin" }) }));
 vi.mock("@/lib/sms/consent", () => consent);
 
@@ -20,6 +21,8 @@ beforeEach(() => {
   contactPhone.findMany.mockResolvedValue([{ id: PHONE, phone: "+13465550100" }]);
   consent.isSmsStopped.mockResolvedValue(false);
   consent.grantSms.mockResolvedValue("granted");
+  emailSuppression.findMany.mockResolvedValue([]);
+  contact.findUnique.mockResolvedValue({ marketingConsent: false, emails: [{ email: "ana@example.com" }] });
 });
 
 describe("updateContactAction", () => {
@@ -50,5 +53,46 @@ describe("updateContactAction", () => {
     const result = await updateContactAction(CONTACT, { sms: [{ phoneId: PHONE, granted: true }] });
     expect(result.success).toBe(false);
     expect(contact.update).not.toHaveBeenCalled();
+  });
+
+  it("turns marketing emails on with no notice when no address is excluded", async () => {
+    expect(await updateContactAction(CONTACT, { marketingConsent: true })).toEqual({ success: true });
+  });
+
+  it("tells the admin that a bounced address stays excluded when marketing emails are switched on", async () => {
+    contact.findUnique.mockResolvedValue({
+      marketingConsent: false,
+      emails: [{ email: "Old@example.com" }, { email: "ana@example.com" }],
+    });
+    emailSuppression.findMany.mockResolvedValue([{ email: "old@example.com", reason: "bounce" }]);
+
+    const result = await updateContactAction(CONTACT, { marketingConsent: true });
+
+    expect(result).toEqual({ success: true, notice: "Saved. Campaigns will still skip Old@example.com bounced." });
+    expect(contact.update).toHaveBeenCalled();
+  });
+
+  it("says so when every address of the contact bounced", async () => {
+    emailSuppression.findMany.mockResolvedValue([{ email: "ana@example.com", reason: "bounce" }]);
+
+    const result = await updateContactAction(CONTACT, { marketingConsent: true });
+
+    expect(result).toMatchObject({ success: true, notice: expect.stringContaining("campaigns will still skip this contact") });
+  });
+
+  it("refuses to switch marketing emails on for a contact who reported spam", async () => {
+    emailSuppression.findMany.mockResolvedValue([{ email: "ana@example.com", reason: "complaint" }]);
+
+    const result = await updateContactAction(CONTACT, { name: "Ana", marketingConsent: true });
+
+    expect(result).toMatchObject({ success: false, error: expect.stringContaining("counts as unsubscribing") });
+    expect(contact.update).not.toHaveBeenCalled();
+  });
+
+  it("does not get in the way of other edits to a contact whose marketing emails are already on", async () => {
+    contact.findUnique.mockResolvedValue({ marketingConsent: true, emails: [{ email: "ana@example.com" }] });
+    emailSuppression.findMany.mockResolvedValue([{ email: "ana@example.com", reason: "bounce" }]);
+
+    expect(await updateContactAction(CONTACT, { name: "Ana B", marketingConsent: true })).toEqual({ success: true });
   });
 });

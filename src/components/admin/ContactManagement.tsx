@@ -15,6 +15,7 @@ import type { ServiceOption } from "@/components/forms/DialogForm";
 import { CONTACT_CHANNELS, CONTACT_CHANNEL_LABELS } from "@/lib/contactChannel";
 import { LEAD_STATUSES, LEAD_STATUS_CLASSES, LEAD_STATUS_LABELS } from "@/lib/leadStatus";
 import { leadSourceLabel } from "@/lib/leadSources";
+import { SUPPRESSION_LABELS } from "@/lib/emailCampaign/deliveryRules";
 import ContactMessages from "@/components/admin/ContactMessages";
 
 type ContactManagementProps = {
@@ -198,7 +199,9 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
         sms: Object.entries(contact.sms).map(([phoneId, granted]) => ({ phoneId, granted })),
       });
       if (result.success) {
-        toast.success("Contact updated");
+        // A bounced address stays out of campaigns even with Email on: say so
+        if (result.notice) toast.warning(result.notice, { duration: 10000 });
+        else toast.success("Contact updated");
         setEditing(null);
         router.refresh();
       } else {
@@ -497,7 +500,16 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                           {contact.emails.map((email) => (
                             <li key={email.id} className="flex items-center gap-2 text-gray-300">
                               <span className="max-sm:truncate max-sm:max-w-[180px]">{email.email}</span>
-                              {contact.marketingConsent ? (
+                              {email.suppression ? (
+                                <span title="Campaigns skip this address. Invoices and notices still reach it.">
+                                  <Badge
+                                    label={SUPPRESSION_LABELS[email.suppression]}
+                                    className="bg-red-500/10 text-red-400 border-red-500/40 whitespace-nowrap"
+                                  />
+                                  <span className="sr-only">: campaigns skip this address</span>
+                                </span>
+                              ) : null}
+                              {contact.marketingConsent && !email.suppression ? (
                                 <a
                                   href={`/unsubscribe?email=${encodeURIComponent(email.email)}`}
                                   target="_blank"
