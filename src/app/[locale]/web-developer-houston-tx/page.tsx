@@ -27,11 +27,6 @@ import {
 
 type Props = PageProps<"/[locale]/web-developer-houston-tx">;
 
-// Shows the Google reviews from the database: regenerated after each sync
-// (revalidatePagesWithReviews) and, as a safety net, every 7 days
-// (GOOGLE_REVIEWS_REFRESH_DAYS; it must be a literal here).
-export const revalidate = 604800;
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await params).locale as Locale;
   const t = await getTranslations({ locale, namespace: "Houston" });

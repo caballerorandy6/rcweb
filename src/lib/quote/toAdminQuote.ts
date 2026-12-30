@@ -1,6 +1,6 @@
 import type { Quote } from "@/generated/prisma/client";
 import type { AdminQuote } from "@/types/quote";
-import { getQuoteDisplayStatus } from "./quoteStatus";
+import { getQuoteDisplayStatus, isQuoteStuck } from "./quoteStatus";
 import { parseStoredBillingAddress } from "@/lib/tax/billingAddress";
 
 export type QuoteWithProject = Quote & {
@@ -34,5 +34,6 @@ export function toAdminQuote(quote: QuoteWithProject, now: Date = new Date()): A
     contactId: quote.contactId,
     projectId: quote.projectId,
     projectCode: quote.project?.projectCode ?? null,
+    stuck: isQuoteStuck(quote),
   };
 }

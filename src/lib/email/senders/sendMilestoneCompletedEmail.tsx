@@ -11,7 +11,7 @@ export interface SendMilestoneCompletedEmailParams extends MilestoneCompletedEma
   customerEmail: string;
 }
 
-/** Tells the customer a milestone is done, with their link to /project/[token]. Fails when the daily quota is gone. */
+/** Tells the customer a milestone is done, with their link to /project/[token]. */
 export async function sendMilestoneCompletedEmail(
   params: SendMilestoneCompletedEmailParams
 ): Promise<{ success: boolean; error?: string }> {

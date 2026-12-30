@@ -20,6 +20,16 @@ import { routing, type AppPathname, type Locale } from "@/i18n/routing";
 /** The default OG image (public/og-image.jpg) is 1200×630 */
 const DEFAULT_OG_SIZE = { width: 1200, height: 630 };
 
+/** Google has no limit but cuts titles by width: past this, the end is rarely seen */
+export const MAX_TITLE_LENGTH = 65;
+
+/** The `<title>` a page ends up with: the brand goes last, and only when it fits */
+export function pageTitle(title: string): string {
+  if (title.includes(siteConfig.siteNameShort)) return title;
+  const branded = `${title} | ${siteConfig.siteNameShort}`;
+  return branded.length <= MAX_TITLE_LENGTH ? branded : title;
+}
+
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", es: "es_US" };
 
 type ArticleMetadata = {
@@ -97,8 +107,8 @@ export function genPageMetadata({
       };
 
   return {
-    // Skip the layout's "| RC Web Solutions" template when the brand is already there
-    title: socialTitle === title ? { absolute: title } : title,
+    // Absolute: pageTitle decides on the brand, not the layout's "| RC Web Solutions" template
+    title: { absolute: pageTitle(title) },
     description,
     alternates: {
       canonical: url,

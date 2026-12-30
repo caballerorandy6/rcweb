@@ -1,5 +1,6 @@
 ---
 title: "Gestión de flota en tiempo real: un sistema full-stack de gestión de vehículos para renta de limusinas"
+metaTitle: "Gestión de flota en tiempo real para renta de limusinas"
 description: "Cómo construí un sistema de gestión de flota con CRUD en tiempo real, autenticación y borrado lógico, usando Next.js 14, Node.js, Express y PostgreSQL."
 tags: ["Gestión de flotas", "Desarrollo full stack", "Next.js", "Node.js", "Caso de estudio"]
 ---

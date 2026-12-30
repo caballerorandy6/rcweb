@@ -36,6 +36,17 @@ async function retrieveSession(sessionId: string): Promise<Stripe.Checkout.Sessi
   }
 }
 
+/** Like retrieveSession, but an answer Stripe could not give is not taken for "no session" */
+async function retrieveSessionOrThrow(sessionId: string): Promise<Stripe.Checkout.Session | null> {
+  try {
+    return await stripe.checkout.sessions.retrieve(sessionId);
+  } catch (error) {
+    // Unknown to this Stripe account (another environment) or deleted
+    if ((error as { code?: string }).code === "resource_missing") return null;
+    throw error;
+  }
+}
+
 async function expireSession(sessionId: string): Promise<void> {
   try {
     await stripe.checkout.sessions.expire(sessionId);
@@ -78,14 +89,15 @@ export async function openQuoteCheckout(
     ...options,
   });
 
-  // Remembered only if nobody else opened one since the quote was read
+  // Remembered only if nobody else opened one since the quote was read and
+  // the quote is still for sale (the admin may have just recorded the deposit)
   const { count } = await prisma.quote.updateMany({
-    where: { id: quote.id, checkoutSessionId: quote.checkoutSessionId },
+    where: { id: quote.id, status: "sent", checkoutSessionId: quote.checkoutSessionId },
     data: { checkoutSessionId: created.sessionId },
   });
   if (count === 1) return { kind: "open", sessionUrl: created.sessionUrl };
 
-  // Two requests at once (two tabs): keep theirs, withdraw this one
+  // Two requests at once (two tabs) or no longer for sale: withdraw this one
   await expireSession(created.sessionId);
   const current = await prisma.quote.findUniqueOrThrow({
     where: { id: quote.id },
@@ -110,22 +122,28 @@ export async function expireQuoteCheckout(
 }
 
 /**
- * Reserves a sent quote for the project about to be created from it. The
- * condition travels in the UPDATE, so two confirmations of the same deposit
- * (two tabs, a repeated request) cannot both create a project.
+ * The deposit arrived another way (Zelle, cash): the open session must stop
+ * being payable before the project is created. Returns "paid" when the customer
+ * has just paid it by card, so the admin does not record the deposit twice.
+ * Throws when Stripe cannot say: a session that may be paid is not "closed".
  */
-export async function claimQuoteForProject(quoteId: string): Promise<boolean> {
-  const { count } = await prisma.quote.updateMany({
-    where: { id: quoteId, status: "sent", projectId: null },
-    data: { status: "accepted" },
-  });
-  return count === 1;
-}
+export async function closeQuoteCheckout(
+  quote: Pick<Quote, "id" | "checkoutSessionId">
+): Promise<"closed" | "paid"> {
+  if (!quote.checkoutSessionId) return "closed";
 
-/** The project could not be created: the quote is open again */
-export async function releaseQuoteClaim(quoteId: string): Promise<void> {
+  let session = await retrieveSessionOrThrow(quote.checkoutSessionId);
+  if (session?.status === "open") {
+    await expireSession(session.id);
+    // Paid in the instant between reading it and expiring it?
+    session = await retrieveSessionOrThrow(session.id);
+  }
+  if (session?.status === "complete") return "paid";
+  if (session?.status === "open") throw new Error("The Checkout Session of the quote could not be closed");
+
   await prisma.quote.updateMany({
-    where: { id: quoteId, status: "accepted", projectId: null },
-    data: { status: "sent" },
+    where: { id: quote.id, checkoutSessionId: quote.checkoutSessionId },
+    data: { checkoutSessionId: null },
   });
+  return "closed";
 }

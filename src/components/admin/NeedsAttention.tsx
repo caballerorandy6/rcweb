@@ -6,7 +6,9 @@ import {
   UserPlusIcon,
   ClipboardDocumentListIcon,
   BanknotesIcon,
+  EnvelopeIcon,
   FlagIcon,
+  ReceiptRefundIcon,
   ShieldExclamationIcon,
   WrenchScrewdriverIcon,
   DocumentChartBarIcon,
@@ -74,6 +76,73 @@ export default async function NeedsAttention() {
           },
         ];
 
+  // Money matters left halfway: each card only shows while there is one
+  const invoices: Group[] =
+    data.undeliveredInvoices.count === 0
+      ? []
+      : [
+          {
+            key: "invoices",
+            title: "Invoices not sent",
+            icon: EnvelopeIcon,
+            count: data.undeliveredInvoices.count,
+            allHref: ADMIN_ROUTES.invoices,
+            empty: "",
+            rows: data.undeliveredInvoices.items.map((i) => ({
+              key: i.id,
+              href: `${ADMIN_ROUTES.projects}/${i.projectId}` as Route,
+              primary: i.customerName,
+              secondary: i.invoiceNumber,
+              note: "send again",
+              urgent: true,
+            })),
+          },
+        ];
+
+  const refundTax: Group[] =
+    data.refundsWithTax.count === 0
+      ? []
+      : [
+          {
+            key: "refund-tax",
+            title: "Tax of refunds",
+            icon: ReceiptRefundIcon,
+            count: data.refundsWithTax.count,
+            allHref: ADMIN_ROUTES.projects,
+            empty: "",
+            rows: data.refundsWithTax.items.map((r) => ({
+              key: r.id,
+              href: `${ADMIN_ROUTES.projects}/${r.payment.project.id}` as Route,
+              primary: r.payment.project.name,
+              secondary: "Stripe Tax still counts it",
+              note: `${money(r.amount)} refunded`,
+              urgent: true,
+            })),
+          },
+        ];
+
+  const stuckQuotes: Group[] =
+    data.stuckQuotes.count === 0
+      ? []
+      : [
+          {
+            key: "stuck-quotes",
+            title: "Quotes without a project",
+            icon: ClipboardDocumentListIcon,
+            count: data.stuckQuotes.count,
+            allHref: ADMIN_ROUTES.quotes,
+            empty: "",
+            rows: data.stuckQuotes.items.map((q) => ({
+              key: q.id,
+              href: `${ADMIN_ROUTES.quotes}/${q.id}` as Route,
+              primary: q.name,
+              secondary: q.quoteNumber,
+              note: "deposit left halfway",
+              urgent: true,
+            })),
+          },
+        ];
+
   // A new maintenance customer is rare too: the card only shows while one is
   // waiting for monitoring, backups and access to be set up
   const onboarding: Group[] =
@@ -125,6 +194,9 @@ export default async function NeedsAttention() {
 
   const groups: Group[] = [
     ...disputes,
+    ...invoices,
+    ...refundTax,
+    ...stuckQuotes,
     ...onboarding,
     ...reports,
     {

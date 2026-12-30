@@ -1,13 +1,16 @@
 ---
 title: "Building RC Web Solutions: From Simple Portfolio to Full-Featured Business Application"
+metaTitle: "Building RC Web Solutions: From Portfolio to Business App"
 description: "A deep dive into the technologies, architecture, and evolution of rcweb.dev - transforming a portfolio site into a comprehensive business web application with payment processing, email campaigns, and advanced features."
 date: "2025-01-22"
-updated: "2026-12-28"
+updated: "2026-12-30"
 author: "Randy Caballero"
 tags: ["Tech Stack", "Web Development", "Case Study", "Next.js"]
 ---
 
 # Building RC Web Solutions: From Portfolio to Production-Ready Business Application
+
+> **Updated December 2026:** this post describes the site as I built it in January 2025. Since then it has moved to Next.js 16 and React 19, the animations are plain CSS instead of Framer Motion and the database is hosted on Railway instead of Neon. The code samples are simplified, and the roadmap at the end is the one I had back then.
 
 When I first started RC Web Solutions, like most developers, I began with a simple portfolio website. A few pages showcasing my work, a contact form, and some basic information about my services.
 

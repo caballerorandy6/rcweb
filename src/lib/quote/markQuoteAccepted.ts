@@ -2,10 +2,12 @@ import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 
 /**
- * Called by the Stripe webhook once the deposit of a quoted project is paid:
- * marks the quote accepted, links it to the Project and ties the project to
- * the quote's lead (WON). Idempotent and never throws: the payment is
- * already recorded and must not be retried because of bookkeeping.
+ * Finishes the bookkeeping between a quote and its project. New projects
+ * already accept their quote as they are created (acceptQuoteForProject); this
+ * ties the project to the quote's lead when no other lead matched its email,
+ * and links the pair when an interrupted run left them apart. Returns whether
+ * it linked them. Idempotent and never throws: the payment is already recorded
+ * and must not be retried because of bookkeeping.
  */
 export async function markQuoteAccepted(
   quoteId: string,
@@ -27,11 +29,7 @@ export async function markQuoteAccepted(
         return false;
       }
 
-      // Retry of the same event: nothing left to do
-      if (quote.projectId === projectId) return false;
-
-      if (quote.projectId) {
-        // The customer paid the same quote twice from two Checkout Sessions
+      if (quote.projectId && quote.projectId !== projectId) {
         Sentry.captureMessage("Quote already belongs to another project", {
           level: "error",
           tags: { feature: "quotes" },
@@ -40,14 +38,17 @@ export async function markQuoteAccepted(
         return false;
       }
 
-      await tx.quote.update({
-        where: { id: quoteId },
-        data: {
-          status: "accepted",
-          acceptedAt: quote.acceptedAt ?? new Date(),
-          projectId,
-        },
-      });
+      const linking = quote.projectId === null;
+      if (linking) {
+        await tx.quote.update({
+          where: { id: quoteId },
+          data: {
+            status: "accepted",
+            acceptedAt: quote.acceptedAt ?? new Date(),
+            projectId,
+          },
+        });
+      }
 
       if (quote.contactId) {
         // linkProjectToContact() may already have matched the lead by email;
@@ -62,13 +63,16 @@ export async function markQuoteAccepted(
             data: { contactId: quote.contactId },
           });
         }
-        await tx.contact.update({
-          where: { id: quote.contactId },
-          data: { leadStatus: "WON" },
-        });
+        // A retry of an old event must not touch a lead that moved on since
+        if (linking || !project.contactId) {
+          await tx.contact.update({
+            where: { id: quote.contactId },
+            data: { leadStatus: "WON" },
+          });
+        }
       }
 
-      return true;
+      return linking;
     });
   } catch (error) {
     console.error("Error marking quote as accepted:", error);

@@ -1,5 +1,6 @@
 import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
+import { sendCountedEmail } from "@/lib/sendEmailWithQuota";
 import { render } from "@react-email/components";
 import NewLeadNotificationEmail from "../templates/NewLeadNotificationEmail";
 import { ADMIN_EMAIL } from "../adminEmail";
@@ -56,7 +57,7 @@ export async function sendNewLeadNotification({
 
     const sourceLabel = sourceLabels[source] || source;
 
-    const { error } = await resend.emails.send({
+    const { error } = await sendCountedEmail(resend, {
       from: "RC Web CRM <crm@rcweb.dev>",
       to: ADMIN_EMAIL,
       // "Reply" goes to the lead when they left an address (an SMS opt-in has none)

@@ -47,7 +47,7 @@ const Process = async () => {
                   <div className="text-left">
                     <h3 className="font-inter font-semibold text-white">{step.title}</h3>
                     <p className="text-xs sm:text-sm font-inter text-gold/80">
-                      {step.week}
+                      {step.timing}
                     </p>
                   </div>
                 </div>

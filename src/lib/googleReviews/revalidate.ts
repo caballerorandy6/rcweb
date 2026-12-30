@@ -1,12 +1,12 @@
 import { revalidatePath } from "next/cache";
 
 /**
- * Pages that show the Google reviews (Testimonials and the LocalBusiness
- * JSON-LD) are prerendered: regenerate them, in both languages, whenever the
+ * What shows the Google reviews (the home, its LocalBusiness JSON-LD and
+ * /llms.txt) is prerendered: regenerate it, in both languages, whenever the
  * stored reviews change. They also expire on their own after
- * GOOGLE_REVIEWS_REFRESH_DAYS as a safety net (`revalidate` in each page).
+ * GOOGLE_REVIEWS_REFRESH_DAYS as a safety net (`revalidate` in each route).
  */
 export function revalidatePagesWithReviews(): void {
   revalidatePath("/[locale]", "page");
-  revalidatePath("/[locale]/web-developer-houston-tx", "page");
+  revalidatePath("/llms.txt");
 }

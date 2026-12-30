@@ -310,7 +310,7 @@ export const AdminNotificationEmail: React.FC<AdminNotificationEmailProps> = ({
             {/* Action Reminder */}
             {type === "initial_payment" && (
               <Text style={styles.reminderText}>
-                Remember to contact the client within 24 hours to discuss project
+                Remember to contact the client within one business day to discuss project
                 details.
               </Text>
             )}

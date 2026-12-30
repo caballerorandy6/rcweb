@@ -5,8 +5,8 @@ import Heading from "@/components/ui/Heading";
 import Button from "@/components/ui/Button";
 import { UserPlusIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { getLocale, getTranslations } from "next-intl/server";
-import { localizePathname } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
+import { ORGANIZATION_ADDRESS, organizationNode, personNode } from "@/lib/seo/entities";
 import { serializeJsonLd } from "@/lib/seo/jsonLd";
 
 const About = async () => {
@@ -20,48 +20,41 @@ const About = async () => {
 
   return (
     <>
-      {/* Person schema: a plain <script> so it ships in the initial HTML */}
+      {/* ProfilePage around the Person: a plain <script> so it ships in the initial HTML */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd({
             "@context": "https://schema.org",
-            "@type": "Person",
-            name: "Randy Caballero",
-            jobTitle: t("person.jobTitle"),
-            description: t("person.description"),
-            image: `${siteConfig.baseUrl}/randy-caballero-web-developer.avif`,
-            url: `${siteConfig.baseUrl}${localizePathname("/about", locale as Locale)}`,
-            sameAs: [
-              "https://www.linkedin.com/in/caballerorandy",
-              "https://github.com/caballerorandy6",
-            ],
-            alumniOf: [
-              { "@type": "CollegeOrUniversity", name: "Nova Southeastern University" },
-              { "@type": "CollegeOrUniversity", name: "Universidad de Camagüey" },
-            ],
-            address: {
-              "@type": "PostalAddress",
-              addressLocality: "Houston",
-              addressRegion: "TX",
-              addressCountry: "US",
+            "@type": "ProfilePage",
+            mainEntity: {
+              ...personNode(locale as Locale),
+              jobTitle: t("person.jobTitle"),
+              description: t("person.description"),
+              image: `${siteConfig.baseUrl}/randy-caballero-web-developer.avif`,
+              sameAs: [
+                "https://www.linkedin.com/in/caballerorandy",
+                "https://github.com/caballerorandy6",
+              ],
+              alumniOf: [
+                { "@type": "CollegeOrUniversity", name: "Nova Southeastern University" },
+                { "@type": "CollegeOrUniversity", name: "Universidad de Camagüey" },
+              ],
+              address: ORGANIZATION_ADDRESS,
+              worksFor: organizationNode,
+              knowsAbout: [
+                "React",
+                "Next.js",
+                "TypeScript",
+                "Node.js",
+                "PostgreSQL",
+                "Prisma",
+                "Full-Stack Development",
+                "Google Ads",
+                "Meta Ads",
+                "Local SEO",
+              ],
             },
-            worksFor: {
-              "@type": "Organization",
-              name: "RC Web Solutions LLC",
-            },
-            knowsAbout: [
-              "React",
-              "Next.js",
-              "TypeScript",
-              "Node.js",
-              "PostgreSQL",
-              "Prisma",
-              "Full-Stack Development",
-              "Google Ads",
-              "Meta Ads",
-              "Local SEO",
-            ],
           }),
         }}
       />

@@ -1,5 +1,6 @@
 ---
 title: "De portafolio personal a marca profesional: la evolución de RC Web Solutions"
+metaTitle: "De portafolio a marca: la evolución de RC Web Solutions"
 description: "Cómo convertí un portafolio de desarrollador en el sitio web de un negocio en 2025, en qué me equivoqué al escribirlo en «nosotros» y cómo habla el sitio hoy."
 tags: ["Branding", "Negocios", "Emprendimiento", "Desarrollo web", "Estrategia"]
 ---

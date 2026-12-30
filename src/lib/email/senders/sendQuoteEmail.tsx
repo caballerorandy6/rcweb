@@ -11,7 +11,7 @@ export interface SendQuoteEmailParams extends QuoteEmailProps {
   customerEmail: string;
 }
 
-/** The customer's link to /quote/[token]. Fails (instead of silently skipping) when the daily quota is gone. */
+/** The customer's link to /quote/[token] */
 export async function sendQuoteEmail(
   params: SendQuoteEmailParams
 ): Promise<{ success: boolean; error?: string }> {

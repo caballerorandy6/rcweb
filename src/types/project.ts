@@ -14,6 +14,7 @@ import type {
   PaymentStatus,
 } from "@/generated/prisma/enums";
 import { ProjectStatus } from "@/generated/prisma/enums";
+import type { InvoiceEmailInfo } from "@/lib/invoice/emailState";
 import type { Milestone } from "@/types/milestone";
 
 export { ProjectStatus };
@@ -51,6 +52,16 @@ export type AdminProjectPayment = {
   refundedAmount: number;
   refundedAt: string | null;
   disputeStatus: DisputeStatus | null;
+  /** Cents the admin can still record as returned by hand; 0 for charges paid through Stripe */
+  manuallyRefundable: number;
+  /** Refunds typed by the admin, oldest first */
+  manualRefunds: {
+    id: string;
+    amount: number;
+    refundedOn: string;
+    /** The sale is in Stripe Tax and this refund was not taken out of it */
+    taxPending: boolean;
+  }[];
 };
 
 export type AdminProjectInvoice = {
@@ -62,6 +73,7 @@ export type AdminProjectInvoice = {
   status: InvoiceStatus;
   issueDate: string;
   pdfUrl: string | null;
+  email: InvoiceEmailInfo;
 };
 
 /**

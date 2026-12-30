@@ -1,13 +1,12 @@
 import { siteConfig } from "@/config/site";
 import { offers } from "@/lib/data";
 import { offerToSchemaOffer } from "@/lib/seo/offerJsonLd";
-import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getPublicGoogleReviews } from "@/lib/googleReviews/queries";
+import { organizationNode, personNode } from "@/lib/seo/entities";
 import { serializeJsonLd } from "@/lib/seo/jsonLd";
 import { isZelleAvailable } from "@/lib/company";
-
-/** Stable identifier other blocks (WebSite, Service) point at instead of repeating the company */
-export const ORGANIZATION_ID = `${siteConfig.baseUrl}/#organization`;
 
 /**
  * The company as a single entity. ProfessionalService is a LocalBusiness,
@@ -15,25 +14,23 @@ export const ORGANIZATION_ID = `${siteConfig.baseUrl}/#organization`;
  * the reviews come from the Business Profile copy in the database (weekly
  * sync); Google treats them as self-serving (no stars in the SERP), but AI
  * engines and other consumers still read them.
+ *
+ * `withReviews` only on a page that shows those reviews: Google's structured
+ * data policies forbid marking up content the visitor cannot see.
  */
-export async function JsonLdForLocalBusiness() {
-  const [google, t] = await Promise.all([
-    getPublicGoogleReviews(),
+export async function JsonLdForLocalBusiness({ withReviews = false }: { withReviews?: boolean }) {
+  const [google, t, locale] = await Promise.all([
+    withReviews ? getPublicGoogleReviews() : null,
     getTranslations("Metadata"),
+    getLocale(),
   ]);
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "@id": ORGANIZATION_ID,
-    name: siteConfig.siteName,
+    ...organizationNode,
     alternateName: siteConfig.alternateNames,
     description: t("siteDescription"),
-    url: siteConfig.baseUrl,
-    telephone: "+1-346-375-7534",
     email: siteConfig.author.email,
-    image: `${siteConfig.baseUrl}${siteConfig.logoImg}`,
-    logo: `${siteConfig.baseUrl}${siteConfig.logoImg}`,
     priceRange: "$$",
     currenciesAccepted: "USD",
     paymentAccepted: ["Credit Card", "Debit Card", ...(isZelleAvailable() ? ["Zelle"] : [])],
@@ -54,12 +51,6 @@ export async function JsonLdForLocalBusiness() {
         "@id": "https://www.wikidata.org/wiki/Q30",
       },
     ],
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Houston",
-      addressRegion: "TX",
-      addressCountry: "US",
-    },
     geo: {
       "@type": "GeoCoordinates",
       latitude: 29.7604,
@@ -67,7 +58,7 @@ export async function JsonLdForLocalBusiness() {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+1-346-375-7534",
+      telephone: organizationNode.telephone,
       contactType: "Customer Service",
       email: siteConfig.author.email,
       availableLanguage: ["English", "Spanish"],
@@ -93,11 +84,7 @@ export async function JsonLdForLocalBusiness() {
         },
       })),
     },
-    founder: {
-      "@type": "Person",
-      name: siteConfig.author.name,
-      jobTitle: "Full-Stack Developer",
-    },
+    founder: { ...personNode(locale as Locale), jobTitle: "Full-Stack Developer" },
     // Every public profile in siteConfig.social; add new ones there, not here
     sameAs: Object.values(siteConfig.social),
     ...(google && {

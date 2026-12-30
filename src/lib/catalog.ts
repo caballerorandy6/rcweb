@@ -5,11 +5,13 @@ import {
   experienceShapes,
   faqValues,
   FAQ_KEYS,
+  fillServicePageCopy,
   findOfferBySlug,
   offers,
   processSteps,
   projects,
   servicePageShapes,
+  servicePageValues,
   testimonials,
   type Offer,
   type OfferCopy,
@@ -75,7 +77,7 @@ export async function getLocalizedCatalog(locale?: Locale) {
     processSteps: processSteps.map((step) => ({
       ...step,
       title: t(`process.${step.key}.title`),
-      week: t(`process.${step.key}.week`),
+      timing: t(`process.${step.key}.timing`),
       description: t(`process.${step.key}.description`),
       details: t.raw(`process.${step.key}.details`) as string[],
     })),
@@ -98,9 +100,14 @@ export async function getLocalizedServicePages(locale?: Locale): Promise<Service
   const resolved = locale ?? ((await getLocale()) as Locale);
   const t = await getTranslations({ locale: resolved, namespace: "Services" });
   const raw = t.raw as (path: string) => unknown;
+  const { offers: localizedOffers, priceLabels } = await getLocalizedCatalog(resolved);
+  const offerOf = (id: Offer["id"]) => localizedOffers.find((offer) => offer.id === id)!;
   return servicePageShapes.map((shape) => ({
     ...shape,
-    ...(raw(`pages.${shape.offerId}`) as ServicePageCopy),
+    ...fillServicePageCopy(
+      raw(`pages.${shape.offerId}`) as ServicePageCopy,
+      servicePageValues(offerOf(shape.offerId), offerOf("maintenance"), priceLabels)
+    ),
   }));
 }
 

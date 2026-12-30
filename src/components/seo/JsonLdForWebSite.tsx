@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ORGANIZATION_ID } from "@/components/seo/JsonLdForLocalBusiness";
+import { ORGANIZATION_ID, WEBSITE_ID } from "@/lib/seo/entities";
 import { IN_LANGUAGE } from "@/lib/seo/inLanguage";
 import type { Locale } from "@/i18n/routing";
 import { serializeJsonLd } from "@/lib/seo/jsonLd";
@@ -11,7 +11,7 @@ export async function JsonLdForWebSite() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "@id": `${siteConfig.baseUrl}/#website`,
+    "@id": WEBSITE_ID,
     name: siteConfig.siteName,
     alternateName: siteConfig.alternateNames,
     url: siteConfig.baseUrl,

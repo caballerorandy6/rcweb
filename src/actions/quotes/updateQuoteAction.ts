@@ -56,8 +56,10 @@ export async function updateQuoteAction(
     // The customer chose Zelle for another price: its sales tax follows the new one
     const zelleRequest = await zelleRequestAfterEdit(current, totalAmount);
 
-    const quote = await prisma.quote.update({
-      where: { id: quoteId },
+    // Conditional on the quote still being open, like cancelling it: a deposit
+    // landing at this moment keeps the price the customer paid
+    const { count } = await prisma.quote.updateMany({
+      where: { id: quoteId, status: { in: ["draft", "sent"] }, projectId: null },
       data: {
         email: data.email,
         name: data.name,
@@ -70,6 +72,12 @@ export async function updateQuoteAction(
         ...zelleRequest,
         ...(data.contactId && { contactId: data.contactId }),
       },
+    });
+    if (count === 0) {
+      return { success: false, error: "This quote changed meanwhile (it may have just been paid); reload the page" };
+    }
+    const quote = await prisma.quote.findUniqueOrThrow({
+      where: { id: quoteId },
       include: { project: { select: { projectCode: true } } },
     });
 

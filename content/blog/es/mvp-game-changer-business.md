@@ -1,5 +1,6 @@
 ---
 title: "Por qué construir un MVP puede cambiar las reglas del juego para tu negocio"
+metaTitle: "Por qué un MVP puede cambiar las reglas para tu negocio"
 description: "Descubre cómo un producto mínimo viable (MVP) te ayuda a validar tu idea más rápido, ahorrar tiempo y dinero y hacerla realidad con opiniones de usuarios reales."
 tags: ["MVP", "Desarrollo web", "Consejos para startups", "Caso de estudio", "Next.js", "IA"]
 ---

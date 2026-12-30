@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/utils";
 import { emailTranslator } from "../i18n";
 import type { Locale } from "@/i18n/routing";
 import { Resend } from "resend";
+import { sendCountedEmail } from "@/lib/sendEmailWithQuota";
 import { render } from "@react-email/components";
 import { ADMIN_EMAIL } from "../adminEmail";
 import { ProjectReadyEmail } from "../templates";
@@ -47,7 +48,7 @@ export async function sendProjectReadyEmail(
     );
 
 
-    const { error: sendError } = await resend.emails.send({
+    const { error: sendError } = await sendCountedEmail(resend, {
       from: "RC Web Solutions <contactus@rcweb.dev>",
       to: customerEmail,
       replyTo: ADMIN_EMAIL,

@@ -48,11 +48,11 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
   return (
     <div>
-      <JsonLdForLocalBusiness />
+      <JsonLdForLocalBusiness withReviews />
       <JsonLdForWebSite />
       <JsonLdForFaq faqs={faqs} />
       {offers.map((offer) => (
-        <JsonLdForService key={offer.id} offer={offer} />
+        <JsonLdForService key={offer.id} offer={offer} locale={locale} />
       ))}
       <ScrollSpy />
       <Hero />

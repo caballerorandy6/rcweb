@@ -358,6 +358,11 @@ model Payment {
   // the status `paid`; a full one sets it to `refunded`.
   refundedAmount Int       @default(0)
   refundedAt     DateTime?
+  // The part of refundedAmount lost to chargebacks: Stripe's amount_refunded
+  // does not include it, so a refund event adds it instead of dropping it
+  disputeLostAmount Int    @default(0)
+  // Refunds of a charge collected outside Stripe, typed by the admin
+  manualRefunds  ManualRefund[]
 
   // Latest dispute (chargeback) on this charge, from the Stripe webhook
   disputeId     String?        @unique
@@ -370,6 +375,25 @@ model Payment {
   @@index([status])
   @@index([paidAt])
   @@index([disputeStatus])
+}
+
+// Money returned by hand (Zelle, cash) on a charge that was not paid through
+// Stripe. The app only records it. Payment.refundedAmount holds the total; these
+// rows are the only record of each refund, since Stripe knows nothing of them.
+model ManualRefund {
+  id        String  @id @default(uuid())
+  paymentId String
+  payment   Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  amount     Int // In cents, tax included
+  refundedOn DateTime // Day the money went back, at noon UTC like Payment.paidAt
+  // Stripe Tax reversal of this refund; null when the sale is not in Stripe Tax
+  // or the reversal could not be recorded
+  stripeTaxReversalId String? @unique
+
+  createdAt DateTime @default(now())
+
+  @@index([paymentId])
 }
 
 model TermsAcceptance {
@@ -612,6 +636,12 @@ enum InvoiceStatus {
   cancelled
 }
 
+enum InvoiceEmailStatus {
+  pending // Being sent; if it stays here the process died before knowing the outcome
+  sent
+  failed
+}
+
 enum MilestoneStatus {
   pending
   in_progress
@@ -677,6 +707,14 @@ model Invoice {
   issueDate DateTime      @default(now())
   dueDate   DateTime?
   paidDate  DateTime?
+
+  // Whether the invoice reached the customer's email. Null on invoices issued
+  // before this was recorded: unknown, never "failed".
+  emailStatus   InvoiceEmailStatus?
+  emailStatusAt DateTime? // Last change of emailStatus; two resends compare it so only one goes out
+  emailError    String? // Why the last attempt failed
+  emailedAt     DateTime? // Last time Resend accepted it; a later failed resend does not clear it
+
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
