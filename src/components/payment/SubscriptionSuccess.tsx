@@ -46,6 +46,7 @@ export default function SubscriptionSuccess({
         particleCount: 100,
         spread: 70,
         origin: { y: 0.6 },
+        disableForReducedMotion: true,
       });
       // No purchase event for Google, Meta or LinkedIn: this page loads no
       // analytics (its address carries the Checkout Session id)
