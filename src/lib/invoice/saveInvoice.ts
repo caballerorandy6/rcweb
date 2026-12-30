@@ -30,7 +30,7 @@ export class InvoiceAlreadyExistsError extends Error {
 
 type InvoiceRow = Omit<
   Prisma.InvoiceUncheckedCreateInput,
-  "projectId" | "type" | "invoiceNumber" | "pdfUrl" | "pdfBlobKey"
+  "projectId" | "type" | "invoiceNumber" | "pdfUrl" | "pdfBlobKey" | "emailStatus" | "emailStatusAt"
 >;
 
 interface SaveInvoiceParams {
@@ -84,6 +84,10 @@ export async function saveInvoice({
           invoiceNumber,
           pdfUrl,
           pdfBlobKey,
+          // Whoever saves an invoice emails it next; if that never happens,
+          // the admin sees it was not sent
+          emailStatus: "pending",
+          emailStatusAt: new Date(),
         },
       });
 

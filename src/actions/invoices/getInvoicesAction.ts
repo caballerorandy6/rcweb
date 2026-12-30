@@ -3,6 +3,7 @@
 import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
+import { toInvoiceEmailInfo, type InvoiceEmailInfo } from "@/lib/invoice/emailState";
 import type { ActionResult } from "@/types/common";
 import type { InvoiceStatus, InvoiceType } from "@/generated/prisma/enums";
 
@@ -22,6 +23,9 @@ export type AdminInvoice = {
   taxAmount: number;
   issueDate: Date;
   pdfUrl: string | null;
+  /** Where a resend goes: the project's current email */
+  sendTo: string;
+  email: InvoiceEmailInfo;
 };
 
 /** Every invoice, newest first, with just the columns the admin list shows */
@@ -50,10 +54,25 @@ export async function getInvoicesAction(): Promise<
         taxAmount: true,
         issueDate: true,
         pdfUrl: true,
+        emailStatus: true,
+        emailStatusAt: true,
+        emailError: true,
+        emailedAt: true,
+        project: { select: { email: true } },
       },
     });
 
-    return { success: true, data: { invoices } };
+    const now = new Date();
+    return {
+      success: true,
+      data: {
+        invoices: invoices.map(({ emailStatus, emailStatusAt, emailError, emailedAt, project, ...invoice }) => ({
+          ...invoice,
+          sendTo: project.email,
+          email: toInvoiceEmailInfo({ emailStatus, emailStatusAt, emailError, emailedAt }, now),
+        })),
+      },
+    };
   } catch (error) {
     reportError("Error fetching invoices", error, { tags: { feature: "invoices" } });
     return { success: false, error: "Failed to fetch invoices" };

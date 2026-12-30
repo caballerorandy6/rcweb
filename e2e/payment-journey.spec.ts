@@ -149,6 +149,22 @@ test.describe("payment journey", () => {
       expect(await db().payment.count({ where: { project: { email: customerEmail } } })).toBe(2);
     });
 
+    await test.step("a second deposit for the same quote creates no project", async () => {
+      const second = await deliverCheckoutCompleted(
+        baseURL!,
+        checkoutSession({
+          id: `${depositSessionId}_again`,
+          amount: depositAmount,
+          metadata: { ...depositSession.metadata, projectCode: projectCode() },
+        })
+      );
+      expect(second.status).toBe(200);
+      expect(second.body.warning).toContain("already has a project");
+      expect(await db().project.count({ where: { email: customerEmail } })).toBe(1);
+      const kept = await db().quote.findUniqueOrThrow({ where: { id: quote.id }, include: { project: true } });
+      expect(kept.project?.projectCode).toBe(code);
+    });
+
     const project = await projectRow();
 
     await test.step("the quote page shows it accepted and links to the project", async () => {
@@ -228,6 +244,120 @@ test.describe("payment journey", () => {
       await expect(page).toHaveURL(/\/payment-complete$/);
       await expect(page.getByRole("heading", { name: /Project Fully Paid/ })).toBeVisible();
     });
+  });
+
+  test("the admin records a refund made by hand and resends an invoice that failed", async ({ page }) => {
+    test.slow();
+    const stamp = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const paidAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const invoiceNumber = `INV-E2E-${stamp}`;
+    const project = await db().project.create({
+      data: {
+        projectCode: projectCode(),
+        email: `refund-e2e-${stamp}@rcweb.test`,
+        name: "Refund Customer",
+        planName: `Zelle site ${stamp}`,
+        totalAmount: 200_000,
+        status: "in_progress",
+        payments: {
+          create: [
+            { kind: "deposit", amount: 100_000, status: "paid", method: "zelle", paidAt },
+            { kind: "final", amount: 100_000 },
+          ],
+        },
+      },
+      include: { payments: true },
+    });
+    const invoice = await db().invoice.create({
+      data: {
+        projectId: project.id,
+        invoiceNumber,
+        type: "initial",
+        customerName: project.name,
+        customerEmail: project.email,
+        projectCode: project.projectCode,
+        planName: project.planName,
+        description: "Deposit",
+        subtotal: 100_000,
+        taxRate: 0,
+        taxAmount: 0,
+        total: 100_000,
+        paymentMethod: "zelle",
+        emailStatus: "failed",
+        emailStatusAt: paidAt,
+        emailError: "Invalid address",
+      },
+    });
+    const deposit = () =>
+      db().payment.findFirstOrThrow({
+        where: { projectId: project.id, kind: "deposit" },
+        include: { manualRefunds: true },
+      });
+
+    await signIn(page);
+    await page.goto(`/projects/${project.id}`);
+    const payments = page.getByRole("region", { name: "Payments" });
+
+    await test.step("a partial refund leaves the charge paid", async () => {
+      await payments.getByRole("button", { name: "Record refund" }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toContainText("the website does not send any money");
+      await dialog.getByLabel(/Amount returned/).fill("400");
+      await dialog.getByLabel(/I have already returned/).check();
+      await dialog.getByRole("button", { name: "Record refund" }).click();
+      await expect(payments).toContainText("$400.00 refunded", { timeout: 15_000 });
+      expect(await deposit()).toMatchObject({ status: "paid", refundedAmount: 40_000, manualRefunds: [{ amount: 40_000 }] });
+    });
+
+    await test.step("returning the rest marks it refunded and offers no more refunds", async () => {
+      await payments.getByRole("button", { name: "Record refund" }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toContainText("Up to $600.00");
+      await dialog.getByLabel(/Amount returned/).fill("600");
+      await dialog.getByLabel(/I have already returned/).check();
+      await dialog.getByRole("button", { name: "Record refund" }).click();
+      await expect(payments).toContainText("Refunded in full", { timeout: 15_000 });
+      await expect(payments.getByRole("button", { name: "Record refund" })).toHaveCount(0);
+      expect(await deposit()).toMatchObject({ status: "refunded", refundedAmount: 100_000 });
+    });
+
+    await test.step("an invoice that was not emailed says so and keeps its number when resent", async () => {
+      const invoices = page.getByRole("region", { name: "Invoices" });
+      await expect(invoices).toContainText("Not emailed to the customer: Invalid address");
+      await invoices.getByRole("button", { name: /Send again/ }).click();
+      await expect(invoices).toContainText(`Email it to ${project.email}?`);
+      await invoices.getByRole("button", { name: "Yes, send" }).click();
+      // No Blob store here: it fails, says why and creates nothing
+      await expect(invoices).toContainText("The PDF could not be prepared", { timeout: 15_000 });
+      const rows = await db().invoice.findMany({ where: { projectId: project.id } });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ id: invoice.id, invoiceNumber, emailStatus: "failed" });
+    });
+  });
+
+  test("a quote left accepted without a project can be reopened", async ({ page }) => {
+    const stamp = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const quote = await db().quote.create({
+      data: {
+        quoteNumber: `Q-STUCK-${stamp}`,
+        email: `stuck-e2e-${stamp}@rcweb.test`,
+        name: "Stuck Customer",
+        planName: `Stuck site ${stamp}`,
+        scope: ["Design"],
+        totalAmount: 200_000,
+        status: "accepted",
+        sentAt: new Date(),
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      },
+    });
+
+    await signIn(page);
+    await page.goto(`/quotes/${quote.id}`);
+    await expect(page.getByText("has no project")).toBeVisible();
+    await page.getByRole("button", { name: "Reopen the quote" }).click();
+
+    await expect(page.getByText(/Did the client pay the \$1,000.00 deposit/)).toBeVisible({ timeout: 15_000 });
+    expect(await db().quote.findUniqueOrThrow({ where: { id: quote.id } })).toMatchObject({ status: "sent", projectId: null });
   });
 
   test("a final payment for a project that does not exist is answered 404", async ({ baseURL }) => {

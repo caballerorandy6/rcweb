@@ -51,6 +51,9 @@ describe("saveInvoice", () => {
         invoiceNumber: "INV-2026-012",
         pdfUrl: "https://blob.test/INV-2026-012.pdf",
         pdfBlobKey: "dev/invoices/INV-2026-012.pdf",
+        // Not sent yet: if the email never goes out, the admin sees it
+        emailStatus: "pending",
+        emailStatusAt: expect.any(Date),
       },
     });
     expect(deleteInvoicePDF).not.toHaveBeenCalled();

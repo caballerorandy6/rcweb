@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { createInvoice, createInvoiceSummary, sendInvoiceEmail } = vi.hoisted(() => ({
+const { createInvoice, createInvoiceSummary, sendInvoiceEmail, update } = vi.hoisted(() => ({
+  update: vi.fn(),
   createInvoice: vi.fn(async () => ({ invoiceId: "i", invoiceNumber: "INV-1", pdfUrl: "https://x.test/a.pdf", pdfBuffer: Buffer.from("%PDF") })),
   createInvoiceSummary: vi.fn(async () => ({ invoiceId: "i", invoiceNumber: "INV-2", pdfUrl: "https://x.test/a.pdf", pdfBuffer: Buffer.from("%PDF") })),
-  sendInvoiceEmail: vi.fn(async () => ({ success: true })),
+  sendInvoiceEmail: vi.fn(async (): Promise<{ success: boolean; error?: string }> => ({ success: true })),
 }));
 
 vi.mock("./actions", () => ({ createInvoice, createInvoiceSummary }));
 vi.mock("@/lib/email/senders", () => ({ sendInvoiceEmail }));
 
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({ prisma: { invoice: { update } } }));
 
 import { createInvoiceAndSendEmail } from "./createInvoiceAndSendEmail";
 import { InvoiceAlreadyExistsError } from "./saveInvoice";
@@ -67,6 +68,21 @@ describe("createInvoiceAndSendEmail", () => {
       expect.anything(),
       expect.objectContaining({ totalAmount: 106600 })
     );
+  });
+
+  it("records on the invoice whether the email went out", async () => {
+    await createInvoiceAndSendEmail({ project, type: "initial", resend: {} as never });
+    expect(update).toHaveBeenLastCalledWith({
+      where: { id: "i" },
+      data: expect.objectContaining({ emailStatus: "sent", emailedAt: expect.any(Date) }),
+    });
+
+    sendInvoiceEmail.mockResolvedValueOnce({ success: false, error: "Resend is down" });
+    await expect(createInvoiceAndSendEmail({ project, type: "initial", resend: {} as never })).rejects.toThrow(/Resend is down/);
+    expect(update).toHaveBeenLastCalledWith({
+      where: { id: "i" },
+      data: { emailStatus: "failed", emailStatusAt: expect.any(Date), emailError: "Resend is down" },
+    });
   });
 
   it("does not email again an invoice another delivery already created", async () => {

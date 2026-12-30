@@ -2,6 +2,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
+import { undeliveredInvoicesWhere } from "@/lib/invoice/emailState";
+import { STUCK_QUOTES_WHERE } from "@/lib/quote/quoteStatus";
 
 /** How many rows each group shows on the dashboard; the count is the real total */
 const PREVIEW = 5;
@@ -40,6 +42,21 @@ export interface AttentionItems {
       amount: number;
       project: { id: string; name: string };
     }[];
+  };
+  /** Invoices that never reached the customer's email */
+  undeliveredInvoices: {
+    count: number;
+    items: { id: string; invoiceNumber: string; customerName: string; projectId: string }[];
+  };
+  /** Refunds made by hand whose tax Stripe Tax still counts as collected */
+  refundsWithTax: {
+    count: number;
+    items: { id: string; amount: number; payment: { project: { id: string; name: string } } }[];
+  };
+  /** Accepted quotes without a project: recording the deposit was interrupted */
+  stuckQuotes: {
+    count: number;
+    items: { id: string; quoteNumber: string; name: string }[];
   };
   /** Active maintenance plans whose onboarding (monitor, backups, access) is not done */
   pendingOnboarding: {
@@ -87,6 +104,11 @@ export async function getAttentionItemsAction(): Promise<AttentionItems> {
   };
   const readyWhere = { status: "ready_for_payment" as const };
   const disputedWhere = { disputeStatus: "open" as const };
+  const undeliveredWhere = undeliveredInvoicesWhere(now);
+  const refundsWithTaxWhere = {
+    stripeTaxReversalId: null,
+    payment: { stripeTaxTransactionId: { not: null } },
+  };
   const onboardingWhere = { status: "active" as const, onboardingAt: null };
   const draftReportsWhere = { status: "draft" as const };
   const overdueWhere = {
@@ -109,6 +131,12 @@ export async function getAttentionItemsAction(): Promise<AttentionItems> {
     onboardingCount,
     draftReports,
     draftReportsCount,
+    undelivered,
+    undeliveredCount,
+    refundsWithTax,
+    refundsWithTaxCount,
+    stuckQuotes,
+    stuckQuotesCount,
   ] = await Promise.all([
     prisma.contact.findMany({
       where: newLeadsWhere,
@@ -180,6 +208,27 @@ export async function getAttentionItemsAction(): Promise<AttentionItems> {
       },
     }),
     prisma.maintenanceReport.count({ where: draftReportsWhere }),
+    prisma.invoice.findMany({
+      where: undeliveredWhere,
+      orderBy: { issueDate: "asc" },
+      take: PREVIEW,
+      select: { id: true, invoiceNumber: true, customerName: true, projectId: true },
+    }),
+    prisma.invoice.count({ where: undeliveredWhere }),
+    prisma.manualRefund.findMany({
+      where: refundsWithTaxWhere,
+      orderBy: { createdAt: "asc" },
+      take: PREVIEW,
+      select: { id: true, amount: true, payment: { select: { project: { select: { id: true, name: true } } } } },
+    }),
+    prisma.manualRefund.count({ where: refundsWithTaxWhere }),
+    prisma.quote.findMany({
+      where: STUCK_QUOTES_WHERE,
+      orderBy: { updatedAt: "asc" },
+      take: PREVIEW,
+      select: { id: true, quoteNumber: true, name: true },
+    }),
+    prisma.quote.count({ where: STUCK_QUOTES_WHERE }),
   ]);
 
   return {
@@ -193,6 +242,9 @@ export async function getAttentionItemsAction(): Promise<AttentionItems> {
     },
     readyForPayment: { count: readyCount, items: ready },
     openDisputes: { count: disputedCount, items: disputed },
+    undeliveredInvoices: { count: undeliveredCount, items: undelivered },
+    refundsWithTax: { count: refundsWithTaxCount, items: refundsWithTax },
+    stuckQuotes: { count: stuckQuotesCount, items: stuckQuotes },
     pendingOnboarding: { count: onboardingCount, items: onboarding },
     draftReports: { count: draftReportsCount, items: draftReports },
     overdueMilestones: {

@@ -3,12 +3,11 @@
 
 import { Resend } from "resend";
 import { createInvoice, createInvoiceSummary, type CreatedInvoice } from "./actions";
+import { deliverInvoice } from "./deliverInvoice";
 import { InvoiceAlreadyExistsError } from "./saveInvoice";
 import { InvoiceType } from "./types";
-import { sendInvoiceEmail } from "@/lib/email/senders";
 import { emailTranslator } from "@/lib/email/i18n";
-import { getProjectUrl } from "@/lib/projectUrl";
-import { chargeTotal, getProjectCharges, type ProjectWithPayments } from "@/lib/project/charges";
+import { getProjectCharges, type ProjectWithPayments } from "@/lib/project/charges";
 
 interface CreateInvoiceAndSendEmailParams {
   project: ProjectWithPayments;
@@ -68,24 +67,14 @@ export async function createInvoiceAndSendEmail({
 
     const { pdfBuffer, ...created } = invoiceResult;
 
-    // Enviar email usando el sender con react-email template. El sender no
-    // lanza: si falla, el invoice ya existe (fila + PDF) y el que llama debe
-    // enterarse para reenviarlo a mano.
-    const sent = await sendInvoiceEmail(resend, {
-      customerEmail: project.email,
-      customerName: project.name,
-      locale: project.locale,
-      planName: project.planName,
-      invoiceNumber: invoiceResult.invoiceNumber,
-      firstPayment: deposit.amount,
-      depositTax: deposit.taxAmount,
-      // The final and summary emails state what was paid, tax included; the
-      // initial one still shows the balance and the project before tax
-      secondPayment: type === "initial" ? final.amount : chargeTotal(final),
-      totalAmount: type === "summary" ? chargeTotal(deposit) + chargeTotal(final) : project.totalAmount,
-      type,
+    // Si el correo falla, el invoice ya existe (fila + PDF): queda anotado en
+    // la fila, el panel lo avisa y se reenvía desde allí. Además se lanza para
+    // que el que llama también se entere.
+    const sent = await deliverInvoice({
+      project,
+      invoice: { id: created.invoiceId, invoiceNumber: created.invoiceNumber, type },
       pdfBuffer,
-      projectUrl: getProjectUrl(project.accessToken, project.locale),
+      resend,
     });
     if (!sent.success) {
       throw new Error(
