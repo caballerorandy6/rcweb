@@ -18,6 +18,7 @@ function payment(overrides: Partial<Payment>): Payment {
     paidAt: null,
     refundedAmount: 0,
     refundedAt: null,
+    disputeLostAmount: 0,
     disputeId: null,
     disputeStatus: null,
     createdAt: new Date("2026-01-01"),

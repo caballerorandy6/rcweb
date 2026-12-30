@@ -1,23 +1,39 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { prisma, linkProjectToContact, markQuoteAccepted, createInvoiceAndSendEmail, captureException } =
-  vi.hoisted(() => ({
-    prisma: {
-      project: { findUnique: vi.fn(), create: vi.fn(), findUniqueOrThrow: vi.fn() },
+const {
+  prisma,
+  linkProjectToContact,
+  markQuoteAccepted,
+  createInvoiceAndSendEmail,
+  captureException,
+  captureMessage,
+} = vi.hoisted(() => {
+  const db = {
+    project: { findUnique: vi.fn(), create: vi.fn(), findUniqueOrThrow: vi.fn() },
+    quote: {
+      updateMany: vi.fn(async () => ({ count: 1 })),
+      findUnique: vi.fn(async (): Promise<unknown> => ({ projectId: "proj-1", contactId: null })),
     },
+    contact: { updateMany: vi.fn() },
+  };
+  return {
+    prisma: { ...db, $transaction: vi.fn(async (work: (tx: typeof db) => unknown) => work(db)) },
     linkProjectToContact: vi.fn(async () => true),
     markQuoteAccepted: vi.fn(async () => true),
     createInvoiceAndSendEmail: vi.fn(async () => ({ invoiceId: "i", invoiceNumber: "INV-1", pdfUrl: "u" })),
     captureException: vi.fn(),
-  }));
+    captureMessage: vi.fn(),
+  };
+});
 
 vi.mock("@/lib/prisma", () => ({ prisma }));
-vi.mock("@sentry/nextjs", () => ({ captureException }));
+vi.mock("@sentry/nextjs", () => ({ captureException, captureMessage }));
 vi.mock("@/lib/project/linkToContact", () => ({ linkProjectToContact }));
 vi.mock("@/lib/quote/markQuoteAccepted", () => ({ markQuoteAccepted }));
 vi.mock("@/lib/invoice/createInvoiceAndSendEmail", () => ({ createInvoiceAndSendEmail }));
 
 import { createProjectFromDeposit, type DepositProjectInput } from "./createProjectFromDeposit";
+import { QuoteUnavailableError } from "@/lib/quote/acceptQuote";
 import { BillingAddressSchema } from "@/lib/tax/billingAddress";
 
 const resend = {} as never;
@@ -71,6 +87,60 @@ describe("createProjectFromDeposit", () => {
     expect(linkProjectToContact).toHaveBeenCalledWith(expect.objectContaining({ id: "proj-1" }));
     expect(markQuoteAccepted).toHaveBeenCalledWith("quote-1", "proj-1");
     expect(createInvoiceAndSendEmail).toHaveBeenCalledWith(expect.objectContaining({ type: "initial" }));
+  });
+
+  it("accepts the quote in the transaction that creates the project", async () => {
+    prisma.project.findUnique.mockResolvedValueOnce(null);
+    prisma.project.create.mockResolvedValueOnce(row({ totalAmount: 240000 }));
+    prisma.quote.findUnique.mockResolvedValueOnce({ projectId: "proj-1", contactId: "lead-1" });
+
+    await createProjectFromDeposit(input, resend);
+
+    expect(prisma.$transaction).toHaveBeenCalledOnce();
+    // Stripe has the money: whatever the quote's state, only another project stops it
+    expect(prisma.quote.updateMany).toHaveBeenCalledWith({
+      where: { id: "quote-1", projectId: null },
+      data: { status: "accepted", acceptedAt: expect.any(Date), projectId: "proj-1" },
+    });
+    expect(prisma.contact.updateMany).toHaveBeenCalledWith({ where: { id: "lead-1" }, data: { leadStatus: "WON" } });
+  });
+
+  it("only takes a quote still sent at the same price when the admin confirms the deposit", async () => {
+    prisma.project.findUnique.mockResolvedValueOnce(null);
+    prisma.project.create.mockResolvedValueOnce(row({ totalAmount: 240000 }));
+
+    await createProjectFromDeposit({ ...input, quoteMustBeOpen: true }, resend);
+
+    expect(prisma.quote.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "quote-1", projectId: null, status: "sent", totalAmount: 240000 },
+      })
+    );
+  });
+
+  it("creates nothing when the quote already has a project, and says which", async () => {
+    prisma.project.findUnique.mockResolvedValueOnce(null);
+    prisma.project.create.mockResolvedValueOnce(row());
+    prisma.quote.updateMany.mockResolvedValueOnce({ count: 0 });
+    prisma.quote.findUnique.mockResolvedValueOnce({ projectId: "proj-other", contactId: null });
+
+    const error = await createProjectFromDeposit(input, resend).catch((e) => e);
+
+    // Thrown inside the transaction, so the project is rolled back with it
+    expect(error).toBeInstanceOf(QuoteUnavailableError);
+    expect(error.projectId).toBe("proj-other");
+    expect(linkProjectToContact).not.toHaveBeenCalled();
+    expect(createInvoiceAndSendEmail).not.toHaveBeenCalled();
+  });
+
+  it("goes ahead without the quote when a paid session names one that no longer exists", async () => {
+    prisma.project.findUnique.mockResolvedValueOnce(null);
+    prisma.project.create.mockResolvedValueOnce(row());
+    prisma.quote.updateMany.mockResolvedValueOnce({ count: 0 });
+    prisma.quote.findUnique.mockResolvedValueOnce(null);
+
+    expect((await createProjectFromDeposit(input, resend)).created).toBe(true);
+    expect(captureMessage).toHaveBeenCalled();
   });
 
   it("leaves out the terms record when the customer never accepted them in the app", async () => {

@@ -13,6 +13,7 @@ import { toSubscriptionStatus } from "@/lib/subscriptionStatus";
 import { getProjectCharges } from "@/lib/project/charges";
 import { markChargePaid } from "@/lib/project/markChargePaid";
 import { createProjectFromDeposit } from "@/lib/project/createProjectFromDeposit";
+import { QuoteUnavailableError } from "@/lib/quote/acceptQuote";
 import { isUniqueConstraintError } from "@/lib/prismaErrors";
 import {
   isOwnCheckoutSession,
@@ -29,6 +30,7 @@ import {
   handleChargeRefunded,
   handleDisputeClosed,
   handleDisputeCreated,
+  reportUnrecordedDeposit,
   reportUnrecordedFinalPayment,
 } from "@/lib/stripe/webhook/paymentIssues";
 import {
@@ -176,6 +178,27 @@ export async function POST(req: Request) {
           ...(emailErrors.length > 0 && { emailErrors }),
         });
       } catch (err: unknown) {
+        // The quote already has its project: the admin recorded the deposit
+        // as Zelle or cash meanwhile, or the customer paid from two sessions.
+        // No second project; the admin is told to refund this payment.
+        if (err instanceof QuoteUnavailableError && err.projectId) {
+          const project = await prisma.project.findUniqueOrThrow({
+            where: { id: err.projectId },
+            include: { payments: true },
+          });
+          const emailError = await reportUnrecordedDeposit(resend, {
+            project,
+            deposit: getProjectCharges(project.payments).deposit,
+            sessionId: session.id,
+            amountPaid: session.amount_total ?? 0,
+            paymentIntentId: stripePaymentIntentId,
+          });
+          return NextResponse.json({
+            received: true,
+            warning: "The quote already has a project; second deposit not recorded",
+            ...(emailError && { emailErrors: [emailError] }),
+          });
+        }
         console.error("❌ Error processing initial payment:", err);
         throw err;
       }

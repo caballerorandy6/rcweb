@@ -47,6 +47,7 @@ const mocks = vi.hoisted(() => {
       handleChargeRefunded: vi.fn(),
       handleDisputeCreated: vi.fn(),
       handleDisputeClosed: vi.fn(),
+      reportUnrecordedDeposit: vi.fn(),
       reportUnrecordedFinalPayment: vi.fn(),
     },
     subscriptions: {
@@ -87,6 +88,7 @@ vi.mock("@/lib/invoice/createInvoiceAndSendEmail", () => ({
 vi.mock("@/lib/stripe/webhook/paymentIssues", () => mocks.issues);
 vi.mock("@/lib/stripe/webhook/subscriptions", () => mocks.subscriptions);
 
+import { QuoteUnavailableError } from "@/lib/quote/acceptQuote";
 import { POST } from "./route";
 
 const {
@@ -373,6 +375,26 @@ describe("checkout.session.completed: deposit", () => {
     await expect(deliver("checkout.session.completed", session(initialMetadata))).rejects.toThrow(
       "already belongs to another Checkout Session"
     );
+    expect(email.sendAdminInitialPaymentNotification).not.toHaveBeenCalled();
+  });
+});
+
+describe("checkout.session.completed: deposit of a quote that already has a project", () => {
+  it("creates no second project, tells the admin to refund it and stops Stripe from retrying", async () => {
+    createProjectFromDeposit.mockRejectedValue(new QuoteUnavailableError(QUOTE_ID, PROJECT_ID));
+    prisma.project.findUniqueOrThrow.mockResolvedValue(project());
+
+    const response = await deliver("checkout.session.completed", session(initialMetadata, { id: "cs_test_second" }));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ received: true, warning: expect.stringContaining("already has a project") });
+    expect(issues.reportUnrecordedDeposit.mock.calls[0][1]).toMatchObject({
+      project: { id: PROJECT_ID },
+      deposit: { id: "dep" },
+      sessionId: "cs_test_second",
+      amountPaid: 106_600,
+      paymentIntentId: "pi_test_1",
+    });
     expect(email.sendAdminInitialPaymentNotification).not.toHaveBeenCalled();
   });
 });

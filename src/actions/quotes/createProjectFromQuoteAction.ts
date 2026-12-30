@@ -9,7 +9,11 @@ import { LEGAL_LAST_UPDATED } from "@/lib/company";
 import { getProjectCharges, splitDepositAmount } from "@/lib/project/charges";
 import { uniqueProjectCode } from "@/lib/project/uniqueProjectCode";
 import { createProjectFromDeposit } from "@/lib/project/createProjectFromDeposit";
-import { claimQuoteForProject, expireQuoteCheckout, releaseQuoteClaim } from "@/lib/quote/quoteCheckout";
+import { QuoteUnavailableError } from "@/lib/quote/acceptQuote";
+import { closeQuoteCheckout } from "@/lib/quote/quoteCheckout";
+import { isQuoteStuck } from "@/lib/quote/quoteStatus";
+import { reportError } from "@/lib/reportError";
+import { isFutureManualDate, toManualDate } from "@/lib/project/manualDate";
 import { MANUAL_PAYMENT_METHODS } from "@/lib/project/paymentMethod";
 import { BillingAddressSchema, parseStoredBillingAddress } from "@/lib/tax/billingAddress";
 import { OffStripeTaxSchema } from "@/lib/tax/offStripeTax";
@@ -40,11 +44,6 @@ export type CreateProjectFromQuoteData = {
   taxWarning: string | null;
 };
 
-/** A day entered in the admin, stored at noon UTC so it reads the same in every US timezone */
-function toPaidAt(paidOn: string): Date {
-  return new Date(`${paidOn}T12:00:00.000Z`);
-}
-
 /**
  * The deposit of a sent quote arrived outside Stripe (Zelle, cash). Creates
  * the project exactly as the webhook would: deposit paid with its method,
@@ -70,14 +69,17 @@ export async function createProjectFromQuoteAction(
       return { success: false, error: z.prettifyError(parsed.error) };
     }
     const { method, paidOn, taxCents, calculation: typedCalculation, billingAddress: typedAddress } = parsed.data;
-    const paidAt = toPaidAt(paidOn);
-    if (paidAt.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
+    const paidAt = toManualDate(paidOn);
+    if (isFutureManualDate(paidAt)) {
       return { success: false, error: "The payment date cannot be in the future" };
     }
 
     const quote = await prisma.quote.findUnique({ where: { id: quoteId } });
     if (!quote) {
       return { success: false, error: "Quote not found" };
+    }
+    if (isQuoteStuck(quote)) {
+      return { success: false, error: "This quote was left halfway. Open it from Quotes and fix it first" };
     }
     if (quote.projectId || quote.status === "accepted") {
       return { success: false, error: "This quote already has a project" };
@@ -94,12 +96,14 @@ export async function createProjectFromQuoteAction(
       return { success: false, error: "Enter the customer's billing address to calculate the sales tax" };
     }
 
-    // Only one confirmation of this deposit goes on (two tabs, a repeated request)
-    if (!(await claimQuoteForProject(quote.id))) {
-      return { success: false, error: "This quote already has a project" };
-    }
     // The deposit arrived another way: the card payment must not go through too
-    await expireQuoteCheckout(quote);
+    if ((await closeQuoteCheckout(quote)) === "paid") {
+      return {
+        success: false,
+        error:
+          "The customer has just paid this deposit by card, so its project is being created. If they also sent the money another way, return it to them",
+      };
+    }
 
     const { deposit, balance } = splitDepositAmount(quote.totalAmount);
     const projectCode = await uniqueProjectCode();
@@ -124,14 +128,23 @@ export async function createProjectFromQuoteAction(
             }
           : null,
         quoteId: quote.id,
+        quoteMustBeOpen: true,
         billingAddress,
       },
       new Resend(process.env.RESEND_API_KEY!)
-    ).catch(async (error) => {
-      // No project: the quote is open again
-      await releaseQuoteClaim(quote.id);
-      throw error;
-    });
+    );
+
+    // The customer may have opened Checkout while the project was being
+    // created. If they manage to pay it, the webhook reports a second deposit
+    await prisma.quote
+      .findUniqueOrThrow({ where: { id: quote.id }, select: { id: true, checkoutSessionId: true } })
+      .then(closeQuoteCheckout)
+      .catch((error) =>
+        reportError("Checkout of a quote paid outside Stripe may still be open", error, {
+          tags: { feature: "quotes" },
+          extra: { quoteId: quote.id },
+        })
+      );
 
     // After the project exists: a Stripe Tax problem must not lose the deposit
     const taxResult = await recordChargeTax({
@@ -171,6 +184,15 @@ export async function createProjectFromQuoteAction(
       },
     };
   } catch (error) {
+    // Another confirmation of the same deposit, a card payment or an edit won
+    if (error instanceof QuoteUnavailableError) {
+      return {
+        success: false,
+        error: error.projectId
+          ? "This quote already has a project: the deposit was confirmed or paid by card at the same time. If the customer paid twice, return one of the payments"
+          : "This quote has just changed. Reload the page and check it before trying again",
+      };
+    }
     console.error("Error creating project from quote:", error);
     Sentry.captureException(error, { tags: { feature: "quotes" }, extra: { quoteId } });
     return { success: false, error: "Failed to create the project" };
