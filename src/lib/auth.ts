@@ -1,15 +1,32 @@
 import { reportError } from "@/lib/reportError";
 import NextAuth, { CredentialsSignin } from "next-auth";
-import { rateLimiters } from "@/lib/rateLimit";
 import Credentials from "next-auth/providers/credentials";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import type { NextAuthConfig } from "next-auth";
+import { normalizeEmail } from "@/lib/contactEmail";
+import { DEVICE_COOKIE, DEVICE_MAX_AGE_S, issueDeviceToken, readDeviceToken, startLoginAttempt } from "@/lib/loginGuard";
+import { getClientIp } from "@/lib/rateLimit";
 import { isSessionCurrent } from "@/lib/sessionVersion";
+import { LoginSchema } from "@/lib/zod";
 
 // Surfaces as `code: "locked"` on the client so the form can explain it
 class AccountLockedError extends CredentialsSignin {
   code = "locked";
+}
+
+// Hash of a random value nobody knows. Compared when the email has no admin, so
+// the answer takes as long as with a wrong password and does not tell them apart
+const NOBODY_HASH = "$2b$10$3TpT461bLSifCepJ0CeIa.LjqtdRPfb7bX4VjZnU3H8UYyOuK4IyC";
+
+/** The active admin with that address, whatever capitals it was saved with */
+async function findAdmin(email: string) {
+  const candidates = await prisma.admin.findMany({
+    where: { isActive: true, email: { equals: email, mode: "insensitive" } },
+  });
+  // The database compares with ILIKE, where "_" and "%" are wildcards
+  return candidates.find((admin) => normalizeEmail(admin.email) === email) ?? null;
 }
 
 export const authConfig: NextAuthConfig = {
@@ -20,47 +37,38 @@ export const authConfig: NextAuthConfig = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null;
-        }
+      async authorize(credentials, request) {
+        // Lowercased by the schema: phones capitalize the first letter
+        const parsed = LoginSchema.safeParse(credentials);
+        if (!parsed.success) return null;
+        const { email, password } = parsed.data;
 
-        const email = credentials.email as string;
-        const password = credentials.password as string;
-
-        // Five failed attempts lock the account for 15 minutes
-        const loginKey = email.toLowerCase();
-        if (await rateLimiters.login.isBlocked(loginKey)) {
+        const jar = await cookies();
+        const attempt = await startLoginAttempt({
+          email,
+          ip: getClientIp(request),
+          deviceId: readDeviceToken(jar.get(DEVICE_COOKIE)?.value, email),
+        });
+        if (!attempt) {
+          console.warn("Admin sign-in refused: too many failed attempts");
           throw new AccountLockedError();
         }
 
         try {
           // Admin is the only role; there is no client login
-          const admin = await prisma.admin.findFirst({
-            where: {
-              email: email,
-              isActive: true,
-            },
+          const admin = await findAdmin(email);
+          const isPasswordValid = await bcrypt.compare(password, admin?.password ?? NOBODY_HASH);
+          if (!admin || !isPasswordValid) return null;
+
+          await attempt.succeeded();
+          // This browser keeps its own limit from now on (see lib/loginGuard)
+          jar.set(DEVICE_COOKIE, issueDeviceToken(email), {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            path: "/api/auth",
+            maxAge: DEVICE_MAX_AGE_S,
           });
-
-          // Unknown or inactive accounts count as failed attempts too, so an
-          // attacker cannot tell which emails exist
-          if (!admin) {
-            await rateLimiters.login.hit(loginKey);
-            return null;
-          }
-
-          const isPasswordValid = await bcrypt.compare(
-            password,
-            admin.password
-          );
-
-          if (!isPasswordValid) {
-            await rateLimiters.login.hit(loginKey);
-            return null;
-          }
-
-          await rateLimiters.login.reset(loginKey);
 
           // Actualizar último login
           await prisma.admin.update({
@@ -76,7 +84,6 @@ export const authConfig: NextAuthConfig = {
             sessionVersion: admin.sessionVersion,
           };
         } catch (error) {
-          if (error instanceof AccountLockedError) throw error;
           reportError("Auth error", error, { tags: { feature: "auth" } });
           return null;
         }

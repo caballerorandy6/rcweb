@@ -85,14 +85,33 @@ describe("createLimiter", () => {
     expect(captureException).toHaveBeenCalledOnce();
   });
 
-  it("isBlocked / hit / reset support the login lockout", async () => {
+  it("take records a hit that can be given back without touching the others", async () => {
+    db.count.mockResolvedValue(2);
+    db.create.mockResolvedValue({ id: "hit-1" });
+
+    const giveBack = await limiter.take("k");
+    expect(db.create).toHaveBeenCalledWith({ data: { key: "test:k" } });
+
+    await giveBack!();
+    expect(db.deleteMany).toHaveBeenCalledWith({ where: { id: "hit-1" } });
+  });
+
+  it("take records nothing once the limit is reached", async () => {
     db.count.mockResolvedValue(3);
-    expect(await limiter.isBlocked("ana@example.com")).toBe(true);
 
-    await limiter.hit("ana@example.com");
-    expect(db.create).toHaveBeenCalledWith({ data: { key: "test:ana@example.com" } });
+    expect(await limiter.take("k")).toBeNull();
+    expect(db.create).not.toHaveBeenCalled();
+  });
 
-    await limiter.reset("ana@example.com");
-    expect(db.deleteMany).toHaveBeenCalledWith({ where: { key: "test:ana@example.com" } });
+  it("take allows the attempt and reports when the database fails", async () => {
+    db.count.mockRejectedValue(new Error("db down"));
+
+    expect(await limiter.take("k")).toBeTypeOf("function");
+    expect(captureException).toHaveBeenCalledOnce();
+  });
+
+  it("reset forgets every hit of the key", async () => {
+    await limiter.reset("k");
+    expect(db.deleteMany).toHaveBeenCalledWith({ where: { key: "test:k" } });
   });
 });
