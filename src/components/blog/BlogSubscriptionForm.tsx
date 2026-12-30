@@ -2,11 +2,7 @@
 
 import Button from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
-import { useForm, SubmitHandler } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ErrorMessage } from "@hookform/error-message";
-import { buildEmailSchema, type BlogSubscriptionData } from "@/lib/zod";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { EnvelopeIcon } from "@heroicons/react/24/outline";
@@ -15,6 +11,10 @@ import { startContactFormAction } from "@/actions/contacts/startContactFormActio
 import { trackFBLead } from "@/components/tracking/FacebookPixel";
 import { trackLinkedInConversion } from "@/lib/linkedin";
 import { trackSubmitLeadForm } from "@/lib/analytics";
+
+// One field does not justify the 41 KB of React Hook Form and Zod on every blog
+// page. This only catches typos; the server validates with BlogSubscriptionSchema.
+const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface BlogSubscriptionFormProps {
   /** A post shows the form twice: only one of them should be a heading */
@@ -25,7 +25,10 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
   const t = useTranslations("BlogSubscribe");
   // The form appears twice in a post: ids must not repeat
   const emailId = useId();
-  const schema = useMemo(() => buildEmailSchema(t("invalidEmail")), [t]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [email, setEmail] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   // The server's signed start time, asked for on the first touch so the
   // server can tell how long the form was open (same check as the contact form)
   const formStart = useRef<Promise<string | undefined> | null>(null);
@@ -36,19 +39,18 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
       formStart.current = null; // retried on submit
       return undefined;
     }));
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    reset,
-  } = useForm<BlogSubscriptionData>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      email: "",
-    },
-  });
 
-  const onSubmit: SubmitHandler<BlogSubscriptionData> = async (data) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    const address = email.trim();
+    if (!LOOKS_LIKE_EMAIL.test(address)) {
+      setInvalid(true);
+      inputRef.current?.focus();
+      return;
+    }
+
+    setIsSubmitting(true);
     const toastId = toast.loading(t("toasts.subscribing"));
 
     try {
@@ -62,22 +64,24 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
 
       // The honeypot travels to the server, which decides: an error here
       // would only teach a bot what to fake
-      const result = await subscribeToBlogAction(data, formStartToken, honeypot);
+      const result = await subscribeToBlogAction({ email: address }, formStartToken, honeypot);
 
       if (result.success) {
         // Track conversions
         trackFBLead();
         trackLinkedInConversion();
-        trackSubmitLeadForm(data.email);
+        trackSubmitLeadForm(address);
 
         toast.success(result.message, { id: toastId });
-        reset();
+        setEmail("");
       } else {
         toast.error(result.message, { id: toastId });
       }
     } catch (error) {
       console.error(error);
       toast.error(t("toasts.failed"), { id: toastId });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -94,7 +98,7 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
         <p className="text-gray-400 text-sm font-inter mb-6">{t("text")}</p>
 
         <form
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmit}
           onFocus={() => void requestFormStart()}
           className="relative space-y-4"
         >
@@ -116,27 +120,29 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
               {t("email")}
             </label>
             <input
-              {...register("email")}
+              ref={inputRef}
               id={emailId}
+              name="email"
               type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (invalid) setInvalid(!LOOKS_LIKE_EMAIL.test(e.target.value.trim()));
+              }}
               autoComplete="email"
               inputMode="email"
               spellCheck={false}
               aria-required="true"
-              aria-invalid={errors.email ? true : undefined}
-              aria-describedby={errors.email ? `${emailId}-error` : undefined}
+              aria-invalid={invalid ? true : undefined}
+              aria-describedby={invalid ? `${emailId}-error` : undefined}
               placeholder={t("placeholder")}
               className="w-full p-3 bg-gray-800/80 text-white rounded-xl border border-gray-700/60 focus:outline-hidden focus:border-gold focus:ring-2 focus:ring-gold/20 transition duration-300 font-inter placeholder-gray-400"
             />
-            <ErrorMessage
-              errors={errors}
-              name="email"
-              render={({ message }) => (
-                <p id={`${emailId}-error`} role="alert" className="text-red-400 text-sm mt-2 font-inter">
-                  {message}
-                </p>
-              )}
-            />
+            {invalid ? (
+              <p id={`${emailId}-error`} role="alert" className="text-red-400 text-sm mt-2 font-inter">
+                {t("invalidEmail")}
+              </p>
+            ) : null}
           </div>
 
           {/* Submit Button */}
