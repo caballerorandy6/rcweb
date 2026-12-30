@@ -27,10 +27,11 @@ updates:
     groups:
       production:
         dependency-type: "production"
-        # Sentry comes in its own pull request: from 11.9 the SDK serves the
-        # /monitoring tunnel in a different way (`tunnelRoute` is deprecated),
+        # Sentry comes in its own pull request: `tunnelRoute` is deprecated and
+        # on Vercel the SDK writes the /monitoring handler itself while building,
         # so an update has to be tried on a preview with a real browser error
-        # before it is merged. Drop this exclusion once the tunnel is migrated.
+        # before it is merged. It stays until the SDK's replacement
+        # (`tunnel: true`) can keep a fixed path that src/proxy.ts skips.
         exclude-patterns:
           - "@sentry/*"
         update-types:
