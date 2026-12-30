@@ -17,8 +17,8 @@
 ## What it does
 
 ### Public site (English and Spanish)
-- Services, portfolio, case studies, blog (Markdown) and a local landing page, all translated with `next-intl` (`/en`, `/es`).
-- AI chat assistant (OpenAI) that answers questions about services.
+- Services, portfolio, case studies, blog (Markdown) and a local landing page, all translated with `next-intl` (English at the root, Spanish under `/es`).
+- AI chat assistant (AI SDK with Google Gemini) that answers questions about services.
 - Contact and scheduling flow with reCAPTCHA, Calendly and email notifications (Resend).
 - SEO: per-page metadata, sitemap, robots, `llms.txt` and structured data.
 
@@ -32,7 +32,7 @@
 - Dashboard with contacts, quotes, projects, invoices and subscriptions.
 - Email campaigns (Resend + React Email) with daily quota, delivery logs and unsubscribe links.
 - SMS campaigns and a business phone line with Twilio (incoming SMS, call forwarding, recordings and transcriptions).
-- Google Search Console and Google Business Profile reviews, synced daily by Vercel Cron and charted with Recharts.
+- Google Search Console figures (daily) and Google Business Profile reviews (weekly), synced by Vercel Cron; charts with Recharts.
 
 ## Tech stack
 
@@ -44,7 +44,7 @@
 | Auth | NextAuth v5 (credentials, bcrypt) for the admin area |
 | Payments | Stripe (Checkout, subscriptions, webhooks) |
 | Messaging | Resend + React Email, Twilio (SMS and voice) |
-| Integrations | OpenAI, Google Search Console, Google Business Profile, Vercel Blob |
+| Integrations | AI SDK + Google Gemini, Google Search Console, Google Business Profile, Vercel Blob |
 | State and forms | Zustand, React Hook Form |
 | Monitoring | Sentry |
 | Testing | Vitest (unit), Playwright (end-to-end) |
@@ -55,7 +55,7 @@
 ```
 src/
   app/
-    [locale]/        public pages (en/es), with analytics
+    [locale]/        public pages (English at /, Spanish at /es), with analytics
     (private)/       customer links (quote, project, payment, unsubscribe): no analytics
     (backoffice)/    admin login and dashboard
     api/             chat, auth, Stripe webhook, Twilio, cron jobs, invoices
@@ -76,7 +76,7 @@ e2e/                 Playwright tests
 git clone https://github.com/caballerorandy6/rcweb.git
 cd rcweb
 npm install          # also runs prisma generate
-# create .env.local with the variables below
+# create .env with the variables below (Prisma reads only that file)
 npm run migrate      # create the database tables
 npm run seed         # create the admin user
 cp .env.test.example .env.test && npm run seed:dev   # optional test accounts
@@ -90,11 +90,11 @@ Minimum to run the site locally:
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string |
-| `NEXTAUTH_SECRET` | NextAuth secret |
+| `AUTH_SECRET` | Signs sessions, unsubscribe links and form timers |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First admin user (seed) |
 | `NEXT_PUBLIC_BASE_URL` | Site URL, e.g. `http://localhost:3000` |
 
-Optional, by feature: `STRIPE_*` (payments), `RESEND_API_KEY` (email), `TWILIO_*` (SMS and voice), `OPENAI_API_KEY` (chat), `RECAPTCHA_*` (forms), `INVOICES_STORE_ID` / `INVOICES_READ_WRITE_TOKEN` (invoice PDFs, private Blob store), `GOOGLE_OAUTH_*`, `GBP_*` and `SEARCH_CONSOLE_SITE_URL` (Google data), `CRON_SECRET` (cron routes), `SENTRY_*` (monitoring), `NEXT_PUBLIC_GA_MEASUREMENT_ID` and other `NEXT_PUBLIC_*` IDs (analytics).
+Optional, by feature: `STRIPE_*` (payments), `RESEND_API_KEY` (email), `TWILIO_*` (SMS and voice), `GOOGLE_GENERATIVE_AI_API_KEY` (chat), `RECAPTCHA_*` (forms), `INVOICES_STORE_ID` / `INVOICES_READ_WRITE_TOKEN` (invoice PDFs, private Blob store), `GCP_*` and `SEARCH_CONSOLE_SITE_URL` (Search Console), `GOOGLE_OAUTH_*` and `GBP_*` (Google reviews), `CRON_SECRET` (cron routes), `SENTRY_*` (monitoring), `NEXT_PUBLIC_GA_MEASUREMENT_ID` and other `NEXT_PUBLIC_*` IDs (analytics).
 
 ## Scripts
 
@@ -110,7 +110,7 @@ Optional, by feature: `STRIPE_*` (payments), `RESEND_API_KEY` (email), `TWILIO_*
 
 ## Deployment
 
-Deployed on Vercel from `main`. The build runs `prisma migrate deploy` before `next build`. Two Vercel Cron jobs (`vercel.json`) sync Search Console data daily and Google reviews weekly.
+Deployed on Vercel from `main`. The build runs `prisma migrate deploy` before `next build`. Four Vercel Cron jobs (`vercel.json`) sync Search Console data and send the active email campaigns daily, sync Google reviews weekly and prepare the maintenance reports monthly.
 
 ## Author
 

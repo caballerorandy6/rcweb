@@ -32,11 +32,11 @@ RC Web Solutions (rcweb.dev) is the public site of a one-person web studio run b
 
 ## Capabilities and Constraints
 
-- Next.js 16 App Router, React 19, Tailwind 4, Prisma 7 on Postgres, Stripe, Resend, Twilio, Sentry; Node runtime on Vercel. Headless UI for interactive components, Heroicons, no shadcn.
+- Next.js 16 App Router, React 19, Tailwind 4, Prisma 7 on Postgres, Stripe, Resend, Twilio, Sentry; Node runtime on Vercel. Interactive components are native HTML and React (no component library), Heroicons, no shadcn.
 - One role (admin). There is no client portal and no registered clients: token links only. Do not design account flows.
 - Prices are fixed and not to be raised or lowered: Business Website from $1,000, Redesign $3,500, Admin Dashboard $7,500, Online Store & Custom Apps $8,000, Maintenance $200/month. Only the landing-page plan and maintenance are purchasable online; the rest go to a quote call.
-- Blog: Markdown in `content/blog/` (12 posts), categories derived from tags.
-- Site is English-first; bilingual delivery is a service, not a UI toggle (undecided: whether rcweb.dev itself gets a Spanish version).
+- Blog: Markdown in `content/blog/` (Spanish translations in `content/blog/es/`), categories derived from tags.
+- The site is bilingual: English at the historical URLs, Spanish under `/es` with translated slugs, and a language switch. The admin stays in English.
 - No promotions, countdowns, "special offers" or urgency devices anywhere.
 
 ## Brand Commitments
@@ -48,7 +48,7 @@ RC Web Solutions (rcweb.dev) is the public site of a one-person web studio run b
 ## Evidence on Hand
 
 - Portfolio: client sites (GSM A/C, Clínica Airline, Clínica Hispana Nueva Salud Gessner, Leo's Home Experts, and past client Dulce Antojo) and labelled demos (MIRA Eyewear, Order System, RC Beauty Salon, Limo Renting) in `src/lib/data.ts`; case studies for GSM and Dulce Antojo.
-- Three Google reviews (Michel Chapelli / GSM A/C, Leonardo Lecour Acosta / Leo's Home Experts, Yoannis Aguilar Fonseca) rendered statically until the Business Profile API access is granted.
+- Three Google reviews (Michel Chapelli / GSM A/C, Leonardo Lecour Acosta / Leo's Home Experts, Yoannis Aguilar Fonseca) plus any new ones: synced weekly from the Business Profile API, and the admin can hide one.
 - Clinic-network results above (stated by Randy on 2026-10-19; underlying Search Console / call data not yet in the repo — obtain it before publishing the numbers on the site).
 - Absent, do not fabricate: client logos beyond the portfolio, press, awards, certifications beyond those listed on /about, team members.
 
