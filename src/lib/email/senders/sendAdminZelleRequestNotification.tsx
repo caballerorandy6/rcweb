@@ -1,5 +1,6 @@
 import { reportError } from "@/lib/reportError";
 import { Resend } from "resend";
+import { sendCountedEmail } from "@/lib/sendEmailWithQuota";
 import { render } from "@react-email/components";
 import { ZelleRequestAdminEmail, type ZelleRequestAdminEmailProps } from "../templates";
 import { ADMIN_EMAIL } from "../adminEmail";
@@ -11,7 +12,7 @@ export async function sendAdminZelleRequestNotification(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const html = await render(<ZelleRequestAdminEmail {...props} />);
-    const { error: sendError } = await resend.emails.send({
+    const { error: sendError } = await sendCountedEmail(resend, {
       from: "RC Web Solutions <no-reply@rcweb.dev>",
       to: ADMIN_EMAIL,
       subject: `Zelle deposit coming for quote ${props.quoteNumber} - ${props.customerName}`,

@@ -2,6 +2,7 @@
 
 import { emailTranslator } from "../i18n";
 import { Resend } from "resend";
+import { sendCountedEmail } from "@/lib/sendEmailWithQuota";
 import { render } from "@react-email/components";
 import { subscriptionPlanName } from "@/lib/maintenancePlan";
 import {
@@ -39,7 +40,7 @@ export async function sendSubscriptionCancelled(
     );
 
     // The email invites the customer to reply, so replies reach the admin.
-    const { error: sendError } = await resend.emails.send({
+    const { error: sendError } = await sendCountedEmail(resend, {
       from: "RC Web Solutions <contactus@rcweb.dev>",
       to: customerEmail,
       replyTo: ADMIN_EMAIL,

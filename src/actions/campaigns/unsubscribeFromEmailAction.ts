@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { optOutEmail } from "@/lib/emailOptOut";
 import { Resend } from "resend";
+import { sendCountedEmail } from "@/lib/sendEmailWithQuota";
 import { auth } from "@/lib/auth";
 import { checkActionRateLimit, rateLimiters } from "@/lib/rateLimit";
 import { escapeHtml } from "@/lib/sanitize";
@@ -59,7 +60,7 @@ export async function unsubscribeFromEmailAction(
     // unsubscribe already happened
     const te = emailTranslator(contact.locale);
     const home = `${SITE_BASE_URL}${localizePathname("/", contact.locale)}`;
-    const { error: sendError } = await resend.emails.send({
+    const { error: sendError } = await sendCountedEmail(resend, {
       from: "RC Web Solutions <no-reply@rcweb.dev>",
       to: address,
       subject: te("unsubscribe.subject"),
