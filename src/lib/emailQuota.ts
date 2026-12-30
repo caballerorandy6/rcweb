@@ -5,8 +5,6 @@ import {
   CAMPAIGN_DAILY_LIMIT,
   DAILY_LIMIT,
   TRANSACTIONAL_RESERVE,
-  canSendNextCampaignBatch,
-  nextQuotaReset,
   startOfUtcDay,
 } from "@/lib/emailQuotaLimits";
 
@@ -134,49 +132,4 @@ export async function releaseEmailQuota(emailCount: number): Promise<void> {
       },
     },
   });
-}
-
-/**
- * Get time until next reset (midnight UTC)
- */
-export async function getTimeUntilReset(): Promise<{
-  hours: number;
-  minutes: number;
-  resetTime: Date;
-}> {
-  const now = new Date();
-  const tomorrow = nextQuotaReset(now);
-
-  const diffMs = tomorrow.getTime() - now.getTime();
-  const hours = Math.floor(diffMs / (1000 * 60 * 60));
-  const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-
-  return {
-    hours,
-    minutes,
-    resetTime: tomorrow,
-  };
-}
-
-/**
- * Check if we can send today (based on last sent date, not 24 hours)
- */
-export async function canSendTodayForCampaign(lastBatchSentAt: Date | null): Promise<{
-  canSend: boolean;
-  message?: string;
-  hoursUntilReset?: number;
-}> {
-  // Same rule the Newsletter panel shows: one batch per UTC day
-  if (canSendNextCampaignBatch(lastBatchSentAt)) {
-    return { canSend: true };
-  }
-
-  // Last sent was today, need to wait until tomorrow
-  const resetInfo = await getTimeUntilReset();
-
-  return {
-    canSend: false,
-    message: `Campaign already sent today. Please wait until midnight UTC (${resetInfo.hours}h ${resetInfo.minutes}m remaining).`,
-    hoursUntilReset: resetInfo.hours,
-  };
 }

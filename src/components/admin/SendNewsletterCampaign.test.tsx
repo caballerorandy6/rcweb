@@ -1,14 +1,17 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("@/actions/campaigns/sendBatchNewsletterAction", () => ({
   createAndSendBatchCampaign: vi.fn(),
   continueBatchCampaign: vi.fn(),
   getAllCampaigns: vi.fn(),
+  pauseCampaignAction: vi.fn(),
+  resumeCampaignAction: vi.fn(),
   refreshCampaignDeliveryAction: vi.fn(),
 }));
 
-import SendNewsletterCampaign, { CampaignDeliveryResults } from "./SendNewsletterCampaign";
+import SendNewsletterCampaign from "./SendNewsletterCampaign";
+import CampaignCard, { CampaignDeliveryResults, type Campaign } from "./CampaignCard";
 import { COMPANY } from "@/lib/company";
 import { CAMPAIGN_DAILY_LIMIT, DAILY_LIMIT, TRANSACTIONAL_RESERVE, campaignBatchCount } from "@/lib/emailQuotaLimits";
 
@@ -45,7 +48,9 @@ describe("SendNewsletterCampaign", () => {
     expect(html).toContain(
       `Then at least ${eligible - CAMPAIGN_DAILY_LIMIT} more emails, in ${campaignBatchCount(eligible) - 1} or more daily batches`
     );
-    expect(html).toContain("the limit resets at midnight UTC");
+    expect(html).toContain("that go out on their own");
+    expect(html).toContain("One batch a day, weekends included");
+    expect(html).not.toContain("Continue the next day");
     expect(html).not.toContain("24 hours");
     expect(html).not.toContain(`${DAILY_LIMIT} emails sent immediately`);
   });
@@ -69,6 +74,7 @@ describe("CampaignDeliveryResults", () => {
     emailsSent: 80,
     totalEmails: 427,
     status: "in_progress",
+    autoSend: true,
     lastBatchSentAt: new Date("2026-12-30T16:00:00Z"),
   };
   const figure = (html: string, label: string) => html.match(new RegExp(`${label}</dt><dd[^>]*>(\\d+)<`))?.[1];
@@ -103,5 +109,79 @@ describe("CampaignDeliveryResults", () => {
 
   it("shows nothing for a campaign with no emails logged", () => {
     expect(renderToStaticMarkup(<CampaignDeliveryResults campaign={campaign} />)).toBe("");
+  });
+});
+
+describe("CampaignCard", () => {
+  const card = (data: Partial<Campaign>, notice: { success: boolean; message: string; needsBounceConfirmation?: boolean } | null = null) =>
+    renderToStaticMarkup(
+      <CampaignCard
+        campaign={{
+          id: "c1",
+          name: "News",
+          subject: "News",
+          createdAt: new Date("2026-12-30T16:00:00Z"),
+          emailsSent: 80,
+          totalEmails: 427,
+          status: "in_progress",
+          autoSend: true,
+          lastBatchSentAt: new Date("2026-12-30T16:00:00Z"),
+          ...data,
+        }}
+        waitsForOlder={false}
+        notice={notice && { campaignId: "c1", ...notice }}
+        loading={false}
+        onSendNow={vi.fn()}
+        onPause={vi.fn()}
+        onResume={vi.fn()}
+        onDismissNotice={vi.fn()}
+      />
+    );
+  const lastBatch = { awaiting: 0, delivered: 72, bounced: 8, complained: 0, suppressed: 0 };
+
+  beforeEach(() => vi.useFakeTimers({ now: new Date("2026-12-30T20:00:00Z") }));
+  afterEach(() => vi.useRealTimers());
+
+  it("says when an active campaign goes on, in Houston time, and lets it be paused", () => {
+    const html = card({});
+    expect(html).toContain(">ACTIVE<");
+    expect(html).toContain("80 sent, 347 to go");
+    expect(html).toContain("Dec 31, 2026, 10:00");
+    expect(html).toContain("(Houston time)");
+    expect(html).toContain("Pause campaign");
+    expect(html).not.toContain("Send today");
+    expect(html).not.toContain("Resume campaign");
+  });
+
+  it("offers today's batch when it has not gone out", () => {
+    vi.setSystemTime(new Date("2026-12-31T18:00:00Z"));
+    const html = card({ skippedAt: new Date("2026-12-31T16:05:00Z"), skipReason: "Bounces could not be checked in Resend." });
+    expect(html).toContain("Send today");
+    expect(html).toContain("did not go out. Bounces could not be checked in Resend.");
+    expect(html).toContain("Jan 1, 2027, 10:00");
+  });
+
+  it("shows a campaign stopped by bounces with its figures, and no next date", () => {
+    const html = card({ autoSend: false, bouncesOverLimit: true, lastBatch });
+    expect(html).toContain(">PAUSED<");
+    expect(html).toContain("8 of the 80 emails in the last batch bounced (10%; the limit is 5%)");
+    expect(html).toContain("Resume campaign");
+    expect(html).not.toContain("Next batch");
+  });
+
+  it("asks for an explicit yes when the server says the last batch bounced too much", () => {
+    const html = card(
+      { autoSend: false, bouncesOverLimit: true, lastBatch },
+      { success: false, message: "8 of the 80 bounced.", needsBounceConfirmation: true }
+    );
+    expect(html).toContain("Resume anyway");
+    expect(html).toContain("Keep it paused");
+    expect(html).not.toContain("Resume campaign");
+  });
+
+  it("offers nothing on a campaign that ended", () => {
+    const html = card({ status: "completed", autoSend: false, emailsSent: 427 });
+    expect(html).toContain("Campaign completed successfully");
+    expect(html).not.toContain("<button");
   });
 });

@@ -25,7 +25,7 @@ describe("claimNewCampaign", () => {
     const result = await claimNewCampaign(DATA, NOW);
 
     expect(result).toEqual({ ok: true, campaign: { id: "c1" } });
-    expect(campaign.create.mock.calls[0][0].data).toMatchObject({ status: "sending", lastBatchSentAt: NOW });
+    expect(campaign.create.mock.calls[0][0].data).toMatchObject({ status: "sending", autoSend: true, lastBatchSentAt: NOW });
     expect(transaction.mock.calls[0][1]).toEqual({ isolationLevel: "Serializable" });
   });
 
@@ -57,14 +57,15 @@ describe("claimNewCampaign", () => {
 });
 
 describe("claimCampaignBatch", () => {
-  it("takes the batch only if nothing went out today (UTC)", async () => {
+  it("takes the batch only of an active campaign that sent nothing today", async () => {
     campaign.updateMany.mockResolvedValue({ count: 1 });
 
     expect(await claimCampaignBatch("c1", NOW)).toBe(true);
     expect(campaign.updateMany).toHaveBeenCalledWith({
       where: {
         id: "c1",
-        status: { not: "completed" },
+        status: { in: ["in_progress", "sending"] },
+        autoSend: true,
         OR: [{ lastBatchSentAt: null }, { lastBatchSentAt: { lt: new Date("2026-12-13T00:00:00Z") } }],
       },
       data: { status: "sending", lastBatchSentAt: NOW },

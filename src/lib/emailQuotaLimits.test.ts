@@ -4,8 +4,8 @@ import {
   DAILY_LIMIT,
   TRANSACTIONAL_RESERVE,
   campaignBatchCount,
+  campaignDayStart,
   canSendNextCampaignBatch,
-  nextQuotaReset,
 } from "./emailQuotaLimits";
 
 describe("campaign limits", () => {
@@ -24,16 +24,28 @@ describe("campaign limits", () => {
 });
 
 describe("next campaign batch", () => {
-  const sent = new Date("2026-12-29T23:50:00Z");
+  const can = (last: string, now: string) => canSendNextCampaignBatch(new Date(last), new Date(now));
 
-  it("resets at the next midnight UTC", () => {
-    expect(nextQuotaReset(sent).toISOString()).toBe("2026-12-30T00:00:00.000Z");
-    expect(nextQuotaReset(new Date("2026-12-31T00:00:00Z")).toISOString()).toBe("2027-01-01T00:00:00.000Z");
+  it("waits for the next day, not for 24 hours", () => {
+    expect(can("2026-12-30T16:40:00Z", "2026-12-30T23:59:59Z")).toBe(false);
+    expect(can("2026-12-30T16:40:00Z", "2026-12-31T16:00:00Z")).toBe(true);
   });
 
-  it("waits for the rest of the UTC day, not for 24 hours", () => {
-    expect(canSendNextCampaignBatch(sent, new Date("2026-12-29T23:59:59Z"))).toBe(false);
-    expect(canSendNextCampaignBatch(sent, new Date("2026-12-30T00:00:00Z"))).toBe(true);
+  it("does not allow a second batch the same Houston evening, when the UTC day has changed", () => {
+    // 10 am and 7 pm on December 30 in Houston
+    expect(can("2026-12-30T16:00:00Z", "2026-12-31T01:00:00Z")).toBe(false);
+    expect(can("2026-12-30T16:00:00Z", "2026-12-31T06:00:00Z")).toBe(true);
+  });
+
+  it("does not allow two batches in one UTC day, which shares one quota", () => {
+    // 7 pm on December 30 and 10 am on December 31 in Houston
+    expect(can("2026-12-31T01:00:00Z", "2026-12-31T16:00:00Z")).toBe(false);
+    expect(can("2026-12-31T01:00:00Z", "2027-01-01T16:00:00Z")).toBe(true);
+  });
+
+  it("follows daylight time", () => {
+    expect(campaignDayStart(new Date("2027-07-02T04:30:00Z")).toISOString()).toBe("2027-07-01T05:00:00.000Z");
+    expect(campaignDayStart(new Date("2027-07-02T15:30:00Z")).toISOString()).toBe("2027-07-02T00:00:00.000Z");
   });
 
   it("lets a campaign that never sent a batch go out", () => {

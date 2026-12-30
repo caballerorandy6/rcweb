@@ -128,9 +128,33 @@ model EmailCampaign {
   lastBatchSentAt DateTime? // Última vez que se envió un lote
   // Last time Resend was asked what happened to this campaign's emails
   deliveryCheckedAt DateTime?
+  // The daily cron sends the next batch only while this is on. Creating a
+  // campaign or resuming it turns it on; everything else (a pause, the end, a
+  // campaign from before this column) is off, so none starts by surprise
+  autoSend        Boolean              @default(false)
+  pauseReason     CampaignPauseReason?
+  pausedAt        DateTime?
+  // The batch (its lastBatchSentAt) whose high bounce rate the admin accepted
+  bouncesAcceptedFor DateTime?
+  // An email the admin is still owed about this campaign: set with the change
+  // it tells about, cleared by whoever sends it, so it goes out once
+  pendingNotice   CampaignNotice?
+  // Last time the cron could not send this campaign's batch, and why
+  skippedAt       DateTime?
+  skipReason      String?
   emailLogs       CampaignEmailLog[]
 
   @@index([status])
+}
+
+enum CampaignPauseReason {
+  manual // The admin paused it
+  bounces // Its last batch bounced over the limit
+}
+
+enum CampaignNotice {
+  paused_bounces
+  completed
 }
 
 model CampaignEmailLog {
