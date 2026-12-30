@@ -278,7 +278,7 @@ We reserve the right to modify these Terms of Service at any time. Changes will 
 
 Marketing emails and marketing text messages (SMS) are handled separately, and both are optional. Neither is a condition of purchase.
 
-- **Emails:** Every marketing email includes an unsubscribe link. Unsubscribing stops marketing emails only
+- **Emails:** Every marketing email includes an unsubscribe link. Unsubscribing stops marketing emails only. An address that bounces permanently or marks our email as spam stops receiving marketing emails
 - **Text messages:** You allow them for a phone number by texting START to +1 346-375-7534, by checking the text message box on our contact form or by asking us directly. Message frequency varies, up to 4 marketing messages per month, and message and data rates may apply. Reply STOP to opt out or HELP for help. STOP stops text messages to that phone number only, and only a START sent from that number turns them on again
 - **Hours:** We send marketing text messages Monday through Saturday from 11:00 a.m. to 8:00 p.m. and Sunday from 2:00 p.m. to 8:00 p.m., Houston time (Central Time)
 

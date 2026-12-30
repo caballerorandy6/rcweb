@@ -283,6 +283,8 @@ Google Analytics no se carga en las páginas a las que te enviamos un enlace pri
 
 Enviamos correos de marketing a quienes pidieron recibirlos y a nuestros contactos. Todos incluyen un enlace para darse de baja, y puedes hacerlo en cualquier momento. Esa baja detiene solo los correos de marketing: no afecta a los mensajes de texto, que se detienen enviando STOP.
 
+Para no escribir a direcciones que ya no funcionan, preguntamos a nuestro proveedor de correo, Resend, qué pasó con cada correo de marketing: si se entregó, si rebotó o si se marcó como spam. Guardamos ese resultado junto con la dirección de correo. Una dirección que rebota de forma definitiva, o desde la que se marca nuestro correo como spam, no recibe más correos de marketing, y tratamos un aviso de spam como una solicitud de baja. Conservamos esa dirección en una lista de direcciones a las que no escribir, para que no vuelva a añadirse por error. Esto no afecta a los correos que necesitas para tu proyecto, como presupuestos, facturas y avisos.
+
 #### Resend
 
 Puedes consultar su Política de privacidad en: [https://resend.com/legal/privacy-policy](https://resend.com/legal/privacy-policy)
