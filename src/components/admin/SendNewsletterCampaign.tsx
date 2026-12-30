@@ -3,7 +3,15 @@
 import { useState } from "react";
 import { formatDateTime } from "@/lib/utils";
 import Image from "next/image";
-import { COMPANY_POSTAL_ADDRESS } from "@/lib/company";
+import { COMPANY, COMPANY_POSTAL_ADDRESS } from "@/lib/company";
+import {
+  CAMPAIGN_DAILY_LIMIT,
+  DAILY_LIMIT,
+  TRANSACTIONAL_RESERVE,
+  campaignBatchCount,
+  canSendNextCampaignBatch,
+  nextQuotaReset,
+} from "@/lib/emailQuotaLimits";
 import { siteConfig } from "@/config/site";
 import {
   createAndSendBatchCampaign,
@@ -784,6 +792,9 @@ export default function SendNewsletterCampaign({
 </html>`);
   };
 
+  // Batches after the first one, when every day's campaign quota is free
+  const moreBatches = campaignBatchCount(stats.emails.eligible) - 1;
+
   return (
     <div className="min-h-screen bg-gray-900 pb-8 px-8 pt-24 sm:pt-32">
       <div className="max-w-4xl mx-auto">
@@ -812,7 +823,7 @@ export default function SendNewsletterCampaign({
           </div>
 
           {/* Batch Info Alert */}
-          {stats.emails.eligible > 100 && (
+          {stats.emails.eligible > CAMPAIGN_DAILY_LIMIT && (
             <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg font-inter">
               <div className="flex items-start gap-3">
                 <span className="text-2xl">📬</span>
@@ -821,18 +832,16 @@ export default function SendNewsletterCampaign({
                     Batch Campaign Mode
                   </h3>
                   <p className="text-sm text-gray-300 mb-2">
-                    You have {stats.emails.eligible} emails to send. Due to
-                    Resend&apos;s 100 emails/day limit, your campaign will be
-                    sent in batches:
+                    {`You have ${stats.emails.eligible} emails to send. A campaign can send up to ${CAMPAIGN_DAILY_LIMIT} emails a day: Resend allows ${DAILY_LIMIT}, and ${TRANSACTIONAL_RESERVE} stay free for quotes, invoices and notices. Your campaign will go out in batches:`}
                   </p>
                   <ul className="text-sm text-gray-400 space-y-1 ml-4">
-                    <li>• First batch: 100 emails sent immediately</li>
                     <li>
-                      • Remaining: {stats.emails.eligible - 100} emails (sent in{" "}
-                      {Math.ceil((stats.emails.eligible - 100) / 100)} more
-                      batches)
+                      {`• First batch: up to ${CAMPAIGN_DAILY_LIMIT} emails now (fewer if other emails already went out today)`}
                     </li>
-                    <li>• Wait 24 hours between each batch</li>
+                    <li>
+                      {`• Then at least ${stats.emails.eligible - CAMPAIGN_DAILY_LIMIT} more emails, in ${moreBatches} or more daily ${moreBatches === 1 ? "batch" : "batches"}`}
+                    </li>
+                    <li>• One batch per day: the limit resets at midnight UTC</li>
                     <li>• Track progress in Campaign History below</li>
                   </ul>
                 </div>
@@ -867,7 +876,7 @@ export default function SendNewsletterCampaign({
                 type="file"
                 accept="image/*"
                 onChange={handleImageUpload}
-                className="flex-1 p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:border-gold focus:outline-hidden font-inter file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-gold file:text-black file:font-semibold hover:file:bg-gold/90"
+                className="flex-1 min-w-0 p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:border-gold focus:outline-hidden font-inter file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-gold file:text-black file:font-semibold hover:file:bg-gold/90"
               />
               {imageBase64 && (
                 <button
@@ -919,7 +928,7 @@ export default function SendNewsletterCampaign({
             <label htmlFor="testMode" className="text-white font-inter">
               Test Mode
               <span className="text-gray-400 text-sm ml-2">
-                (Send only to first contact)
+                (Sends one copy to the admin inbox only, never to contacts)
               </span>
             </label>
           </div>
@@ -1057,17 +1066,14 @@ export default function SendNewsletterCampaign({
                 const isCompleted = campaign.status === "completed";
                 const isInProgress = campaign.status === "in_progress";
 
-                // Calculate time until next batch
-                let canSendNext = true;
-                let hoursRemaining = 0;
-                if (campaign.lastBatchSentAt && isInProgress) {
-                  const hoursSinceLastBatch =
-                    (new Date().getTime() -
-                      new Date(campaign.lastBatchSentAt).getTime()) /
-                    (1000 * 60 * 60);
-                  canSendNext = hoursSinceLastBatch >= 24;
-                  hoursRemaining = Math.ceil(24 - hoursSinceLastBatch);
-                }
+                // Same rule as the server: one batch per UTC day, so the
+                // next one opens at midnight UTC, not 24 hours later
+                const now = new Date();
+                const lastBatch = campaign.lastBatchSentAt ? new Date(campaign.lastBatchSentAt) : null;
+                const canSendNext = !isInProgress || canSendNextCampaignBatch(lastBatch, now);
+                const minutesRemaining = lastBatch
+                  ? Math.max(0, Math.ceil((nextQuotaReset(lastBatch).getTime() - now.getTime()) / 60000))
+                  : 0;
 
                 return (
                   <div
@@ -1125,14 +1131,14 @@ export default function SendNewsletterCampaign({
                             disabled={loading}
                             className="w-full py-2 bg-gold hover:bg-gold/90 text-black rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            Continue Campaign (Send Next 100 Emails)
+                            {`Continue Campaign (send up to ${CAMPAIGN_DAILY_LIMIT} more emails)`}
                           </button>
                         ) : (
                           <div className="text-center text-sm text-gray-400 py-2 bg-gray-700/30 rounded-lg">
-                            ⏰ Next batch available in ~{hoursRemaining} hours
+                            {`⏰ Next batch available in ${Math.floor(minutesRemaining / 60)}h ${minutesRemaining % 60}m (midnight UTC)`}
                             <br />
                             <span className="text-xs">
-                              (Resend 100 emails/day limit)
+                              {`(One batch per day, up to ${CAMPAIGN_DAILY_LIMIT} campaign emails)`}
                             </span>
                           </div>
                         )}
@@ -1163,8 +1169,11 @@ export default function SendNewsletterCampaign({
             💡 Pro Tips:
           </h3>
           <ul className="text-sm text-gray-400 space-y-1 font-inter">
-            <li>• Campaigns automatically pause after 100 emails</li>
-            <li>• Continue sending after 24 hours (Resend free plan limit)</li>
+            <li>
+              {`• Campaigns pause when the day's ${CAMPAIGN_DAILY_LIMIT} campaign emails are used (${TRANSACTIONAL_RESERVE} of Resend's ${DAILY_LIMIT} stay free for quotes, invoices and notices)`}
+            </li>
+            <li>• Continue the next day: the limit resets at midnight UTC</li>
+            <li>{`• Replies to a campaign arrive at ${COMPANY.contactEmail}`}</li>
             <li>• Always test before sending to all contacts</li>
             <li>• Keep subject lines under 50 characters</li>
           </ul>
