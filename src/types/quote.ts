@@ -40,4 +40,6 @@ export type AdminQuote = {
   projectId: string | null;
   /** Code of the project created when the deposit was paid */
   projectCode: string | null;
+  /** Accepted without a project: "Deposit received" was interrupted (see isQuoteStuck) */
+  stuck: boolean;
 };

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { DocumentArrowDownIcon } from "@heroicons/react/24/outline";
+import InvoiceEmailNote from "@/components/admin/InvoiceEmailNote";
+import ResendInvoiceButton from "@/components/admin/ResendInvoiceButton";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { INVOICE_TYPE_CLASSES, INVOICE_TYPE_LABELS } from "@/lib/invoice/labels";
 import type { AdminInvoice } from "@/actions/invoices/getInvoicesAction";
@@ -126,6 +128,9 @@ export default function InvoiceManagement({ invoices, revenue }: InvoiceManageme
                           {INVOICE_TYPE_LABELS[invoice.type]}
                         </span>
                         <div className="sm:hidden text-xs text-gray-500 mt-1">{formatDate(invoice.issueDate)}</div>
+                        <div className="max-w-[13rem]">
+                          <InvoiceEmailNote email={invoice.email} />
+                        </div>
                       </td>
                       <td className="px-4 sm:px-6 py-4 align-top">
                         <div className="text-sm text-white font-semibold">{invoice.customerName}</div>
@@ -158,7 +163,7 @@ export default function InvoiceManagement({ invoices, revenue }: InvoiceManageme
                       <td className="hidden sm:table-cell px-6 py-4 align-top text-sm text-gray-300 whitespace-nowrap">
                         {formatDate(invoice.issueDate)}
                       </td>
-                      <td className="px-4 sm:px-6 py-4 align-top">
+                      <td className="px-4 sm:px-6 py-4 align-top min-w-[14rem]">
                         <div className="flex flex-wrap gap-2">
                           {invoice.pdfUrl ? (
                             <a href={`/api/invoice/${invoice.invoiceNumber}`} target="_blank" rel="noopener noreferrer" className={button}>
@@ -171,6 +176,10 @@ export default function InvoiceManagement({ invoices, revenue }: InvoiceManageme
                           <Link href={projectHref} className={button}>
                             Project
                           </Link>
+                          <ResendInvoiceButton
+                            invoice={{ id: invoice.id, invoiceNumber: invoice.invoiceNumber, email: invoice.email }}
+                            customerEmail={invoice.sendTo}
+                          />
                         </div>
                       </td>
                     </tr>

@@ -5,9 +5,27 @@ const { quota } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { dailyEmailQuota: quota } }));
 
-import { checkAndReserveEmailQuota } from "./emailQuota";
+import { checkAndReserveEmailQuota, countEmails, getCurrentQuota } from "./emailQuota";
 
 beforeEach(() => vi.clearAllMocks());
+
+describe("countEmails", () => {
+  it("adds to today's figure in one statement and without a ceiling", async () => {
+    await countEmails(1);
+
+    expect(quota.createMany).toHaveBeenCalledWith(expect.objectContaining({ skipDuplicates: true }));
+    expect(quota.updateMany).toHaveBeenCalledExactlyOnceWith({
+      where: { date: expect.any(Date) },
+      data: { emailsSent: { increment: 1 } },
+    });
+  });
+
+  it("leaves a campaign with nothing available, never a negative figure, once past the limit", async () => {
+    quota.findUnique.mockResolvedValue({ emailsSent: 104 });
+
+    expect(await getCurrentQuota({ campaign: true })).toMatchObject({ used: 104, available: 0 });
+  });
+});
 
 describe("checkAndReserveEmailQuota", () => {
   it("creates today's row without failing when it already exists", async () => {

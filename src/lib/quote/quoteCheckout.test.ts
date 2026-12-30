@@ -11,7 +11,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: { quote: db } }));
 vi.mock("@/lib/stripe", () => ({ default: { checkout: { sessions } } }));
 vi.mock("@/lib/project/initialPaymentCheckout", () => ({ createInitialPaymentCheckout }));
 
-import { claimQuoteForProject, expireQuoteCheckout, openQuoteCheckout, releaseQuoteClaim } from "./quoteCheckout";
+import { closeQuoteCheckout, expireQuoteCheckout, openQuoteCheckout } from "./quoteCheckout";
 
 const quote = (overrides: Record<string, unknown> = {}) => ({
   id: "q1",
@@ -58,7 +58,7 @@ describe("openQuoteCheckout", () => {
       ...options,
     });
     expect(db.updateMany).toHaveBeenCalledWith({
-      where: { id: "q1", checkoutSessionId: null },
+      where: { id: "q1", status: "sent", checkoutSessionId: null },
       data: { checkoutSessionId: "cs_new" },
     });
   });
@@ -92,7 +92,7 @@ describe("openQuoteCheckout", () => {
     expect(sessions.expire).toHaveBeenCalledWith("cs_old");
     expect(result).toEqual({ kind: "open", sessionUrl: "https://checkout.stripe.test/cs_new" });
     expect(db.updateMany).toHaveBeenCalledWith({
-      where: { id: "q1", checkoutSessionId: "cs_old" },
+      where: { id: "q1", status: "sent", checkoutSessionId: "cs_old" },
       data: { checkoutSessionId: "cs_new" },
     });
   });
@@ -145,24 +145,47 @@ describe("expireQuoteCheckout", () => {
   });
 });
 
-describe("claimQuoteForProject", () => {
-  it("lets one caller turn a sent quote into a project", async () => {
-    expect(await claimQuoteForProject("q1")).toBe(true);
-    expect(db.updateMany).toHaveBeenCalledWith({
-      where: { id: "q1", status: "sent", projectId: null },
-      data: { status: "accepted" },
-    });
+describe("closeQuoteCheckout", () => {
+  const open = { id: "q1", checkoutSessionId: "cs_old" };
 
-    db.updateMany.mockResolvedValue({ count: 0 });
-    expect(await claimQuoteForProject("q1")).toBe(false);
+  it("has nothing to close without a session", async () => {
+    expect(await closeQuoteCheckout({ id: "q1", checkoutSessionId: null })).toBe("closed");
+    expect(sessions.retrieve).not.toHaveBeenCalled();
   });
 
-  it("gives the quote back when the project could not be created", async () => {
-    await releaseQuoteClaim("q1");
+  it("closes the open session, checks it is closed and forgets it", async () => {
+    sessions.retrieve.mockResolvedValueOnce(session()).mockResolvedValueOnce(session({ status: "expired" }));
 
+    expect(await closeQuoteCheckout(open)).toBe("closed");
+    expect(sessions.expire).toHaveBeenCalledWith("cs_old");
     expect(db.updateMany).toHaveBeenCalledWith({
-      where: { id: "q1", status: "accepted", projectId: null },
-      data: { status: "sent" },
+      where: { id: "q1", checkoutSessionId: "cs_old" },
+      data: { checkoutSessionId: null },
     });
+  });
+
+  it("says so when the customer already paid, or pays while it is being closed", async () => {
+    sessions.retrieve.mockResolvedValueOnce(session({ status: "complete" }));
+    expect(await closeQuoteCheckout(open)).toBe("paid");
+
+    sessions.retrieve.mockResolvedValueOnce(session()).mockResolvedValueOnce(session({ status: "complete" }));
+    sessions.expire.mockRejectedValueOnce(new Error("Only open sessions can be expired"));
+    expect(await closeQuoteCheckout(open)).toBe("paid");
+
+    expect(db.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("takes a session Stripe does not know as closed", async () => {
+    sessions.retrieve.mockRejectedValue(Object.assign(new Error("No such session"), { code: "resource_missing" }));
+
+    expect(await closeQuoteCheckout(open)).toBe("closed");
+  });
+
+  it("does not guess when Stripe cannot answer or the session stays open", async () => {
+    sessions.retrieve.mockRejectedValueOnce(new Error("Stripe is down"));
+    await expect(closeQuoteCheckout(open)).rejects.toThrow("Stripe is down");
+
+    sessions.retrieve.mockReset().mockResolvedValue(session());
+    await expect(closeQuoteCheckout(open)).rejects.toThrow(/could not be closed/);
   });
 });

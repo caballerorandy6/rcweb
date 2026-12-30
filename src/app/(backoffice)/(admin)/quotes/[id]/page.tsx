@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/authGuard";
 import { prisma } from "@/lib/prisma";
-import { isQuoteOpen, QUOTE_STATUS_LABELS } from "@/lib/quote/quoteStatus";
+import { findProjectOfStuckQuote } from "@/lib/quote/quoteRecovery";
+import { isQuoteOpen, isQuoteStuck, QUOTE_STATUS_LABELS } from "@/lib/quote/quoteStatus";
 import { quoteOfferOptions } from "@/lib/quote/offerOptions";
 import { toAdminQuote } from "@/lib/quote/toAdminQuote";
 import QuoteForm from "@/components/admin/QuoteForm";
+import RecoverQuoteButton from "@/components/admin/RecoverQuoteButton";
 import CreateProjectFromQuoteButton from "@/components/admin/CreateProjectFromQuoteButton";
 import { splitDepositAmount } from "@/lib/project/charges";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -29,6 +31,30 @@ export default async function EditQuotePage(props: { params: Params }) {
     include: { project: { select: { projectCode: true } } },
   });
   if (!quote) notFound();
+
+  if (isQuoteStuck(quote)) {
+    const project = await findProjectOfStuckQuote(quote);
+    return (
+      <div className="px-4 sm:px-6 lg:px-8 py-6 font-inter space-y-4 max-w-2xl">
+        <h1 className="text-3xl text-gold font-iceland">Quote {quote.quoteNumber}</h1>
+        <p className="text-gray-300">
+          This quote is marked as accepted but has no project: recording its deposit was interrupted halfway.
+        </p>
+        <p className="text-gray-300">
+          {project
+            ? `Project ${project.projectCode} was created for the same client, plan and price, so the quote can be linked to it.`
+            : "No project was created. Reopen the quote, then record the deposit again."}
+        </p>
+        <RecoverQuoteButton
+          quoteId={quote.id}
+          label={project ? `Link to project ${project.projectCode}` : "Reopen the quote"}
+        />
+        <Link href="/quotes" className="block text-gold hover:underline">
+          ← Back to quotes
+        </Link>
+      </div>
+    );
+  }
 
   if (!isQuoteOpen(quote)) {
     return (

@@ -62,10 +62,13 @@ export async function sendQuote(quote: Quote): Promise<SendQuoteResult> {
       });
     }
 
-    return tx.quote.update({
-      where: { id: quote.id },
+    // Only while it is still open: a deposit that landed while the email was
+    // going out has accepted the quote, and must not see it back on sale
+    await tx.quote.updateMany({
+      where: { id: quote.id, status: { in: ["draft", "sent"] }, projectId: null },
       data: { status: "sent", sentAt, expiresAt, contactId },
     });
+    return tx.quote.findUniqueOrThrow({ where: { id: quote.id } });
   });
 
   return { success: true, quote: updated };

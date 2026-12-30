@@ -11,6 +11,7 @@ import {
   EyeIcon,
   PaperAirplaneIcon,
   PencilSquareIcon,
+  WrenchScrewdriverIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import Button from "@/components/ui/Button";
@@ -172,6 +173,7 @@ export default function QuoteManagement({ quotes }: QuoteManagementProps) {
                         >
                           {QUOTE_STATUS_LABELS[quote.displayStatus]}
                         </span>
+                        {quote.stuck ? <p className="text-xs text-amber-400 mt-1.5">Without a project</p> : null}
                         {quote.status === "sent" ? (
                           <div className="flex items-center gap-1 text-xs text-gray-400 mt-1.5">
                             <EyeIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -225,6 +227,15 @@ export default function QuoteManagement({ quotes }: QuoteManagementProps) {
                             >
                               <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
                               Edit
+                            </Link>
+                          ) : null}
+                          {quote.stuck ? (
+                            <Link
+                              href={`/quotes/${quote.id}` as Route}
+                              className={`${iconButton} bg-gold/10 text-gold border-gold/30 hover:bg-gold/20`}
+                            >
+                              <WrenchScrewdriverIcon className="w-4 h-4" aria-hidden="true" />
+                              Fix
                             </Link>
                           ) : null}
                           {isOpen && confirmCancelId !== quote.id ? (

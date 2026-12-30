@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { PaymentMethod } from "@/generated/prisma/enums";
 import { createInvoiceAndSendEmail } from "@/lib/invoice/createInvoiceAndSendEmail";
 import { linkProjectToContact } from "@/lib/project/linkToContact";
+import { acceptQuoteForProject } from "@/lib/quote/acceptQuote";
 import { markQuoteAccepted } from "@/lib/quote/markQuoteAccepted";
 import { getProjectCharges } from "@/lib/project/charges";
 import { isUniqueConstraintError } from "@/lib/prismaErrors";
@@ -47,6 +48,8 @@ export interface DepositProjectInput {
   } | null;
   /** Written quote the deposit pays; it is marked accepted and linked */
   quoteId?: string;
+  /** Only if that quote is still sent and at this price: the admin acts on what they saw */
+  quoteMustBeOpen?: boolean;
   /** Checkout customer address or the one typed with the Zelle request */
   billingAddress?: BillingAddress | null;
 }
@@ -66,6 +69,9 @@ export interface DepositProjectResult {
  * (deposit paid, balance pending) and the terms acceptance, ties it to the
  * lead and the quote, and emails the initial invoice. Idempotent on
  * projectCode: a second call for the same deposit returns the existing row.
+ *
+ * A quote has one project: when it already has another, nothing is created and
+ * QuoteUnavailableError says which one (the deposit was paid twice).
  */
 export async function createProjectFromDeposit(
   input: DepositProjectInput,
@@ -99,7 +105,8 @@ export async function createProjectFromDeposit(
       throw error;
     }
   } else {
-    // Project, its two charges and the terms acceptance in one write
+    // Project, its two charges, the terms acceptance and the accepted quote:
+    // all of it or nothing
     const data = {
       projectCode: input.projectCode,
       email: input.customerEmail,
@@ -138,7 +145,13 @@ export async function createProjectFromDeposit(
     } satisfies Prisma.ProjectCreateInput;
 
     try {
-      project = await prisma.project.create({ data, include });
+      project = await prisma.$transaction(async (tx) => {
+        const row = await tx.project.create({ data, include });
+        if (input.quoteId) {
+          await acceptQuoteForProject(tx, input.quoteId, row, { mustBeOpen: input.quoteMustBeOpen });
+        }
+        return row;
+      });
       created = true;
     } catch (createError) {
       // Two deliveries of the same event raced: keep the row that won
@@ -153,7 +166,7 @@ export async function createProjectFromDeposit(
   // Revenue attribution: tie the project to the lead with the same email (never throws)
   await linkProjectToContact(project);
 
-  // Sold through a written quote: mark it accepted and link it (never throws)
+  // Sold through a written quote: tie its lead to the project (never throws)
   if (input.quoteId) {
     await markQuoteAccepted(input.quoteId, project.id);
   }

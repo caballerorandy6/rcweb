@@ -3,6 +3,7 @@
 import { reportError } from "@/lib/reportError";
 import { emailTranslator } from "../i18n";
 import { Resend } from "resend";
+import { sendCountedEmail } from "@/lib/sendEmailWithQuota";
 import { render } from "@react-email/components";
 import { subscriptionPlanName } from "@/lib/maintenancePlan";
 import { ADMIN_EMAIL } from "../adminEmail";
@@ -36,7 +37,7 @@ export async function sendSubscriptionPortalLink(
       />
     );
 
-    const { error: sendError } = await resend.emails.send({
+    const { error: sendError } = await sendCountedEmail(resend, {
       from: "RC Web Solutions <contactus@rcweb.dev>",
       to: customerEmail,
       replyTo: ADMIN_EMAIL,

@@ -50,6 +50,28 @@ export async function getCurrentQuota(scope?: QuotaScope): Promise<{
   };
 }
 
+/** Today's row may not exist yet, and two first sends must not both create it */
+async function ensureQuotaRow(date: Date): Promise<void> {
+  await prisma.dailyEmailQuota.createMany({
+    data: [{ date, emailsSent: 0 }],
+    skipDuplicates: true,
+  });
+}
+
+/**
+ * Counts emails that go out whatever the counter says (invoices, notices,
+ * confirmations). It can pass the daily limit: the figure then says what was
+ * really attempted, and campaigns see that nothing is left for them.
+ */
+export async function countEmails(emailCount: number): Promise<void> {
+  const today = getTodayUTC();
+  await ensureQuotaRow(today);
+  await prisma.dailyEmailQuota.updateMany({
+    where: { date: today },
+    data: { emailsSent: { increment: emailCount } },
+  });
+}
+
 /**
  * Check if we can send the requested number of emails
  * If yes, reserve the quota (increment the counter)
@@ -75,12 +97,7 @@ export async function checkAndReserveEmailQuota(
   const today = getTodayUTC();
   const limit = ceiling(scope);
 
-  // Today's row may not exist yet: two first sends of the day must not both
-  // try to create it (that threw a unique violation)
-  await prisma.dailyEmailQuota.createMany({
-    data: [{ date: today, emailsSent: 0 }],
-    skipDuplicates: true,
-  });
+  await ensureQuotaRow(today);
 
   // Check and reserve in one statement: two reservations at the same instant
   // cannot both take the last free emails

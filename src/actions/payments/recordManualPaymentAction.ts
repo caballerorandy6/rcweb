@@ -9,6 +9,7 @@ import { getProjectCharges, isPaid } from "@/lib/project/charges";
 import { closeFinalPaymentCheckout } from "@/lib/project/finalPaymentCheckout";
 import { markChargePaid } from "@/lib/project/markChargePaid";
 import { createInvoiceAndSendEmail } from "@/lib/invoice/createInvoiceAndSendEmail";
+import { isFutureManualDate, toManualDate } from "@/lib/project/manualDate";
 import { MANUAL_PAYMENT_METHODS } from "@/lib/project/paymentMethod";
 import { BillingAddressSchema, parseStoredBillingAddress } from "@/lib/tax/billingAddress";
 import { OffStripeTaxSchema } from "@/lib/tax/offStripeTax";
@@ -39,11 +40,6 @@ export type RecordManualPaymentData = {
   taxWarning: string | null;
 };
 
-/** A day entered in the admin, stored at noon UTC so it reads the same in every US timezone */
-function toPaidAt(paidOn: string): Date {
-  return new Date(`${paidOn}T12:00:00.000Z`);
-}
-
 /**
  * Records a charge the customer paid outside Stripe (Zelle, cash, other).
  * Mirrors what the webhook does after a Checkout Session: the charge is
@@ -71,8 +67,8 @@ export async function recordManualPaymentAction(
     }
     const { kind, method, paidOn, taxCents, calculation, billingAddress: typedAddress } = parsed.data;
 
-    const paidAt = toPaidAt(paidOn);
-    if (paidAt.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
+    const paidAt = toManualDate(paidOn);
+    if (isFutureManualDate(paidAt)) {
       return { success: false, error: "The payment date cannot be in the future" };
     }
 

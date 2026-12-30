@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   applyLostDispute,
+  applyManualRefund,
   applyRefund,
   netRefunded,
   recognizedRevenue,
+  refundableAmount,
   toDisputeStatus,
 } from "./refunds";
 
@@ -13,6 +15,7 @@ const paid = {
   taxAmount: 6600,
   refundedAmount: 0,
   refundedAt: null,
+  disputeLostAmount: 0,
 };
 const at = new Date("2026-11-10T20:00:00Z");
 
@@ -63,6 +66,7 @@ describe("applyLostDispute", () => {
       status: "refunded",
       refundedAmount: 106600,
       refundedAt: at,
+      disputeLostAmount: 106600,
     });
   });
 
@@ -73,6 +77,7 @@ describe("applyLostDispute", () => {
       status: "refunded",
       refundedAmount: 106600,
       refundedAt: at,
+      disputeLostAmount: 50000,
     });
   });
 
@@ -81,7 +86,55 @@ describe("applyLostDispute", () => {
       status: "paid",
       refundedAmount: 30000,
       refundedAt: at,
+      disputeLostAmount: 30000,
     });
+  });
+});
+
+describe("a refund and a lost dispute on the same charge", () => {
+  it("adds up the same in either order", () => {
+    const refund = { amountRefunded: 20000, refunded: false };
+
+    const disputeFirst = { ...paid, ...applyLostDispute(paid, 30000, at) };
+    const refundFirst = { ...paid, ...applyRefund(paid, refund, at) };
+
+    expect(applyRefund(disputeFirst, refund, at)?.refundedAmount).toBe(50000);
+    expect(applyLostDispute(refundFirst, 30000, at)?.refundedAmount).toBe(50000);
+  });
+
+  it("stays idempotent after a dispute, and never passes the total", () => {
+    const both = { ...paid, refundedAmount: 50000, refundedAt: at, disputeLostAmount: 30000 };
+
+    expect(applyRefund(both, { amountRefunded: 20000, refunded: false }, at)).toBeNull();
+    expect(applyRefund(both, { amountRefunded: 90000, refunded: false }, at)).toMatchObject({
+      status: "refunded",
+      refundedAmount: 106600,
+    });
+  });
+});
+
+describe("applyManualRefund", () => {
+  it("adds each refund to the ones before it and keeps the first date", () => {
+    const first = { ...paid, ...applyManualRefund(paid, 40000, at) };
+    expect(first).toMatchObject({ status: "paid", refundedAmount: 40000, refundedAt: at });
+
+    expect(applyManualRefund(first, 66600, new Date("2026-12-01T12:00:00Z"))).toEqual({
+      status: "refunded",
+      refundedAmount: 106600,
+      refundedAt: at,
+    });
+  });
+
+  it("refuses more than what is left, nothing, fractions and charges that are not paid", () => {
+    const partly = { ...paid, refundedAmount: 100000, refundedAt: at };
+
+    expect(refundableAmount(partly)).toBe(6600);
+    expect(applyManualRefund(partly, 6601, at)).toBeNull();
+    expect(applyManualRefund(paid, 0, at)).toBeNull();
+    expect(applyManualRefund(paid, -500, at)).toBeNull();
+    expect(applyManualRefund(paid, 10.5, at)).toBeNull();
+    expect(applyManualRefund({ ...paid, status: "pending" }, 100, at)).toBeNull();
+    expect(applyManualRefund({ ...paid, status: "refunded", refundedAmount: 106600 }, 100, at)).toBeNull();
   });
 });
 

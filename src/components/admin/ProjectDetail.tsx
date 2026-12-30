@@ -10,7 +10,11 @@ import { LEAD_STATUS_LABELS } from "@/lib/leadStatus";
 import CopyLinkButton from "@/components/admin/CopyLinkButton";
 import MilestoneManager from "@/components/admin/MilestoneManager";
 import ProjectStatusActions from "@/components/admin/ProjectStatusActions";
+import InvoiceEmailNote from "@/components/admin/InvoiceEmailNote";
 import RecordPaymentButton from "@/components/admin/RecordPaymentButton";
+import RecordRefundButton from "@/components/admin/RecordRefundButton";
+import ResendInvoiceButton from "@/components/admin/ResendInvoiceButton";
+import RetryRefundTaxButton from "@/components/admin/RetryRefundTaxButton";
 import { PAYMENT_METHOD_LABELS } from "@/lib/project/paymentMethod";
 import type { AdminProjectDetail, AdminProjectPayment } from "@/types/project";
 
@@ -43,7 +47,8 @@ function paymentNote(payment: AdminProjectPayment): string {
 
 function refundNote(payment: AdminProjectPayment): string | null {
   if (payment.refundedAmount === 0) return null;
-  const when = payment.refundedAt ? ` on ${formatDate(payment.refundedAt)}` : "";
+  // Several refunds by hand are listed below, each with its own date
+  const when = payment.refundedAt && payment.manualRefunds.length < 2 ? ` on ${formatDate(payment.refundedAt)}` : "";
   const scope = payment.status === "refunded" ? "Refunded in full" : `${formatCurrency(payment.refundedAmount)} refunded`;
   return `${scope}${when} (tax included)`;
 }
@@ -189,6 +194,36 @@ export default function ProjectDetail({ project }: { project: AdminProjectDetail
                   ) : null}
                 </p>
                 {refund ? <p className="text-xs text-red-400">{refund}</p> : null}
+                {payment.manualRefunds.length > 1 ? (
+                  <ul className="text-xs text-gray-400">
+                    {payment.manualRefunds.map((r) => (
+                      <li key={r.id}>
+                        {formatCurrency(r.amount)} returned on {formatDate(r.refundedOn)}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {payment.manualRefunds
+                  .filter((r) => r.taxPending)
+                  .map((r) => (
+                    <p key={r.id} className="text-xs text-amber-400">
+                      Stripe Tax still counts the tax of the {formatCurrency(r.amount)} refund.{" "}
+                      <RetryRefundTaxButton refundId={r.id} />
+                    </p>
+                  ))}
+                {payment.manuallyRefundable > 0 ? (
+                  <div className="pt-1">
+                    <RecordRefundButton
+                      payment={{
+                        id: payment.id,
+                        method: payment.method,
+                        refundedAmount: payment.refundedAmount,
+                        manuallyRefundable: payment.manuallyRefundable,
+                      }}
+                      label={PAYMENT_LABELS[payment.kind]}
+                    />
+                  </div>
+                ) : null}
                 {payment.status === "pending" ? (
                   <div className="pt-1">
                     <RecordPaymentButton
@@ -247,27 +282,34 @@ export default function ProjectDetail({ project }: { project: AdminProjectDetail
             <ul className="space-y-3">
               {project.invoices.map((invoice) => (
                 <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-gray-200">
                       <span className="font-mono text-gold">{invoice.invoiceNumber}</span> · {INVOICE_TYPE_LABELS[invoice.type]}
                     </p>
                     <p className="text-xs text-gray-500">
                       {formatDate(invoice.issueDate)} · {formatCurrency(invoice.total)} · {invoice.status}
                     </p>
+                    <InvoiceEmailNote email={invoice.email} />
                   </div>
-                  {invoice.pdfUrl ? (
-                    <a
-                      href={`/api/invoice/${invoice.invoiceNumber}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors bg-gray-700/40 text-gray-200 border-gray-600 hover:bg-gray-700/70"
-                    >
-                      <DocumentArrowDownIcon className="w-4 h-4" aria-hidden="true" />
-                      PDF
-                    </a>
-                  ) : (
-                    <span className="text-xs text-gray-500">No PDF</span>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {invoice.pdfUrl ? (
+                      <a
+                        href={`/api/invoice/${invoice.invoiceNumber}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors bg-gray-700/40 text-gray-200 border-gray-600 hover:bg-gray-700/70"
+                      >
+                        <DocumentArrowDownIcon className="w-4 h-4" aria-hidden="true" />
+                        PDF
+                      </a>
+                    ) : (
+                      <span className="text-xs text-gray-500">No PDF</span>
+                    )}
+                    <ResendInvoiceButton
+                      invoice={{ id: invoice.id, invoiceNumber: invoice.invoiceNumber, email: invoice.email }}
+                      customerEmail={project.email}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
