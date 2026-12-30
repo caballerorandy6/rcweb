@@ -126,6 +126,8 @@ model EmailCampaign {
   totalEmails     Int                @default(0) // Total de emails a enviar
   status          String             @default("pending") // pending, in_progress, completed, failed, sending
   lastBatchSentAt DateTime? // Última vez que se envió un lote
+  // Last time Resend was asked what happened to this campaign's emails
+  deliveryCheckedAt DateTime?
   emailLogs       CampaignEmailLog[]
 
   @@index([status])
@@ -139,12 +141,39 @@ model CampaignEmailLog {
   contactName  String
   sentAt       DateTime      @default(now())
   resendId     String?
-  status       String        @default("sent") // sent, failed, bounced
+  // pending: handed to Resend, answer not saved yet. sent: accepted by Resend.
+  // failed: Resend did not accept it. Then what Resend reports later
+  // (src/lib/emailCampaign/delivery.ts): delivered, bounced, complained,
+  // suppressed (Resend held it back: the address is on its suppression list)
+  status       String        @default("sent")
   errorMessage String?
 
   @@index([campaignId])
   @@index([emailAddress])
   @@index([status])
+}
+
+enum EmailSuppressionReason {
+  bounce // The mail server rejected the address for good (hard bounce)
+  complaint // The recipient marked an email as spam
+  manual // Blocked by hand in Resend
+}
+
+// An address campaigns no longer write to. It belongs to the address, not to
+// a contact: the row is keyed by the lowercased address and has no relation,
+// so it outlives edits and deletions of the contact, and switching the
+// contact's marketing emails on again does not lift it. Transactional emails
+// (invoices, quotes, notices) do not read it. Written only through
+// src/lib/emailCampaign/suppression.ts
+model EmailSuppression {
+  id            String                 @id @default(uuid())
+  email         String                 @unique // lowercased
+  reason        EmailSuppressionReason
+  // Resend's id of the email that bounced or was reported, when it says so
+  resendEmailId String?
+  // When Resend recorded it
+  occurredAt    DateTime?
+  createdAt     DateTime               @default(now())
 }
 
 model DailyEmailQuota {

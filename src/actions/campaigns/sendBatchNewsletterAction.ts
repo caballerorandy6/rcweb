@@ -20,6 +20,10 @@ import { COMPANY } from "@/lib/company";
 import type { Locale } from "@/i18n/routing";
 import { z } from "zod";
 import { claimCampaignBatch, claimNewCampaign, releaseCampaignBatch } from "@/lib/emailCampaign/lock";
+import { campaignDelivery, checkCampaignDelivery } from "@/lib/emailCampaign/delivery";
+import { BOUNCE_RATE_LIMIT, NO_DELIVERY, bounceRate, deliveryTotal, formatRate, isOverBounceLimit } from "@/lib/emailCampaign/deliveryRules";
+import { campaignRecipients } from "@/lib/emailCampaign/recipients";
+import { normalizeEmail } from "@/lib/contactEmail";
 
 type OutgoingEmail = { to: string; contactName: string };
 
@@ -108,6 +112,8 @@ export interface BatchNewsletterResponse {
   totalEmails?: number;
   status?: string;
   failedCount?: number;
+  /** The last batch bounced over the limit: nothing was sent, the admin must confirm */
+  needsBounceConfirmation?: boolean;
 }
 
 /**
@@ -146,40 +152,26 @@ export const createAndSendBatchCampaign = async (
       return { success: true, message: "Test email sent to the admin inbox", sentCount: 1 };
     }
 
-    // Get all eligible contacts with emails
-    const contactsWithEmail = await prisma.contact.findMany({
-      where: {
-        marketingConsent: true,
-        emails: {
-          some: {},
-        },
-      },
-      select: {
-        name: true,
-        locale: true,
-        emails: {
-          select: {
-            email: true,
-          },
-        },
-      },
-    });
+    // Before any campaign email: what Resend says about the earlier ones. If
+    // it cannot be asked, nothing goes out
+    const check = await checkCampaignDelivery();
+    if (!check.ok) {
+      return { success: false, message: check.message };
+    }
 
-    if (contactsWithEmail.length === 0) {
+    // Contacts with marketing emails on, minus the addresses that bounced
+    // for good or reported spam
+    const { recipients } = await campaignRecipients();
+    if (recipients.length === 0) {
       return {
         success: false,
         message: "No eligible contacts found to send.",
       };
     }
 
-    // Create list of all emails to send
-    const allEmailsToSend = contactsWithEmail.flatMap((contact) =>
-      contact.emails.map((email) => campaignEmail(email.email, contact.name, contact.locale, subject, htmlContent))
+    const allEmailsToSend = recipients.map((recipient) =>
+      campaignEmail(recipient.to, recipient.contactName, recipient.locale, subject, htmlContent)
     );
-
-    if (allEmailsToSend.length === 0) {
-      return { success: false, message: "No valid emails to send." };
-    }
 
     // Only one request creates (and sends) the campaign
     const claim = await claimNewCampaign({
@@ -343,7 +335,8 @@ export const createAndSendBatchCampaign = async (
  * Continue sending emails for an existing campaign
  */
 export const continueBatchCampaign = async (
-  campaignId: string
+  campaignId: string,
+  options: { confirmHighBounceRate?: boolean } = {}
 ): Promise<BatchNewsletterResponse> => {
   const authCheck = await requireAdmin();
   if (!authCheck.authorized) {
@@ -387,6 +380,32 @@ export const continueBatchCampaign = async (
       };
     }
 
+    const progress = {
+      campaignId: campaign.id,
+      sentCount: campaign.emailsSent,
+      totalEmails: campaign.totalEmails,
+      status: campaign.status,
+    };
+
+    // Before the next batch: what Resend says about the earlier ones. If it
+    // cannot be asked, nothing goes out
+    const check = await checkCampaignDelivery();
+    if (!check.ok) {
+      return { success: false, message: check.message, ...progress };
+    }
+
+    // A batch that bounced too much is a warning about the whole list: the
+    // next one waits for an explicit yes
+    const lastBatch = (await campaignDelivery([campaign])).get(campaign.id)?.lastBatch;
+    if (lastBatch && isOverBounceLimit(lastBatch) && options.confirmHighBounceRate !== true) {
+      return {
+        success: false,
+        needsBounceConfirmation: true,
+        message: `${lastBatch.bounced} of the ${deliveryTotal(lastBatch)} emails in the last batch bounced (${formatRate(bounceRate(lastBatch))}; the limit is ${formatRate(BOUNCE_RATE_LIMIT)}). Nothing was sent. Bounced addresses are already excluded; confirm to send the next batch.`,
+        ...progress,
+      };
+    }
+
     // Only one request takes today's batch (double click, second tab)
     if (!(await claimCampaignBatch(campaign.id))) {
       return {
@@ -400,50 +419,29 @@ export const continueBatchCampaign = async (
     }
     const previous = { status: campaign.status, lastBatchSentAt: campaign.lastBatchSentAt };
 
-    // Get emails already sent for this campaign ("pending": a batch whose
-    // request died after handing it to Resend; never send those twice)
+    // Every address this campaign already went to, whatever happened to it
+    // afterwards (delivered, bounced, reported). "pending" is a batch whose
+    // request died after handing it to Resend: never send those twice. Only
+    // "failed" (Resend never accepted it) may be tried again
     const sentEmailsLog = await prisma.campaignEmailLog.findMany({
       where: {
         campaignId: campaign.id,
-        status: { in: ["sent", "pending"] },
+        status: { not: "failed" },
       },
       select: {
         emailAddress: true,
       },
     });
 
-    const sentEmailAddresses = new Set(sentEmailsLog.map((log) => log.emailAddress));
+    const sentEmailAddresses = new Set(sentEmailsLog.map((log) => normalizeEmail(log.emailAddress)));
 
-    // Get all current eligible contacts
-    const contactsWithEmail = await prisma.contact.findMany({
-      where: {
-        marketingConsent: true,
-        emails: {
-          some: {},
-        },
-      },
-      select: {
-        name: true,
-        locale: true,
-        emails: {
-          select: {
-            email: true,
-          },
-        },
-      },
-    });
-
-    // Create list of all current emails
-    const allCurrentEmails = contactsWithEmail.flatMap((contact) =>
-      contact.emails.map((email) =>
-        campaignEmail(email.email, contact.name, contact.locale, campaign.subject, campaign.htmlContent)
-      )
-    );
-
-    // Filter out already sent emails
-    const remainingEmails = allCurrentEmails.filter(
-      (email) => !sentEmailAddresses.has(email.to)
-    );
+    // Today's eligible addresses: marketing emails on, not bounced, not reported
+    const { recipients } = await campaignRecipients();
+    const remainingEmails = recipients
+      .filter((recipient) => !sentEmailAddresses.has(normalizeEmail(recipient.to)))
+      .map((recipient) =>
+        campaignEmail(recipient.to, recipient.contactName, recipient.locale, campaign.subject, campaign.htmlContent)
+      );
 
     if (remainingEmails.length === 0) {
       await prisma.emailCampaign.update({
@@ -625,9 +623,15 @@ export const getAllCampaigns = async () => {
       return { success: false, campaigns: [] };
     }
 
-    const campaigns = await prisma.emailCampaign.findMany({
+    const rows = await prisma.emailCampaign.findMany({
       orderBy: { createdAt: "desc" },
     });
+    const delivery = await campaignDelivery(rows);
+    const campaigns = rows.map((campaign) => ({
+      ...campaign,
+      delivery: delivery.get(campaign.id)?.total ?? NO_DELIVERY,
+      lastBatch: delivery.get(campaign.id)?.lastBatch ?? NO_DELIVERY,
+    }));
 
     return {
       success: true,
@@ -639,5 +643,33 @@ export const getAllCampaigns = async () => {
       success: false,
       campaigns: [],
     };
+  }
+};
+
+/**
+ * Asks Resend now how the recent campaign emails ended (delivered, bounced,
+ * reported as spam) without sending anything, so the history is up to date.
+ */
+export const refreshCampaignDeliveryAction = async (): Promise<{ success: boolean; message: string }> => {
+  const authCheck = await requireAdmin();
+  if (!authCheck.authorized) {
+    return { success: false, message: authCheck.error };
+  }
+  try {
+    const check = await checkCampaignDelivery();
+    if (!check.ok) {
+      // Nothing was going to be sent here: say only why the results are missing
+      return { success: false, message: check.message.replace(/^No emails were sent\. /, "") };
+    }
+    return {
+      success: true,
+      message:
+        check.updated === 0 && check.suppressed === 0
+          ? "Delivery results are up to date."
+          : `Delivery results updated: ${check.updated} emails, ${check.suppressed} addresses newly excluded.`,
+    };
+  } catch (error) {
+    reportError("Error checking campaign delivery", error, { tags: { feature: "campaigns" } });
+    return { success: false, message: "Delivery results could not be checked." };
   }
 };
