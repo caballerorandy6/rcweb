@@ -26,6 +26,7 @@ import {
 } from "@heroicons/react/24/outline";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { organizationNode } from "@/lib/seo/entities";
 import { serializeJsonLd } from "@/lib/seo/jsonLd";
 
 type Props = PageProps<"/[locale]/restaurant-websites-houston">;
@@ -92,12 +93,7 @@ export default async function RestaurantWebsitesPage({ params }: Props) {
     url: pageUrl,
     serviceType: "Website design for restaurants",
     audience: { "@type": "BusinessAudience", name: "Restaurants, food trucks and caterers" },
-    provider: {
-      "@type": "ProfessionalService",
-      name: siteConfig.siteName,
-      url: siteConfig.baseUrl,
-      telephone: "+1-346-375-7534",
-    },
+    provider: organizationNode,
     areaServed: SERVICE_AREA_CITIES.map((city) => ({ "@type": "City", name: `${city}, TX` })),
   };
 

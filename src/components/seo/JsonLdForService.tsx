@@ -1,29 +1,14 @@
+import type { Locale } from "@/i18n/routing";
 import type { Offer } from "@/lib/data";
-import { offerToSchemaOffer } from "@/lib/seo/offerJsonLd";
-import { ORGANIZATION_ID } from "@/components/seo/JsonLdForLocalBusiness";
 import { serializeJsonLd } from "@/lib/seo/jsonLd";
+import { serviceJsonLd } from "@/lib/seo/serviceJsonLd";
 
-/** One Service entity per catalogue offer, on the home page */
-export function JsonLdForService({ offer }: { offer: Offer }) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: `${offer.title} - Web Development`,
-    description: `${offer.description}. ${offer.ideal}`,
-    provider: { "@id": ORGANIZATION_ID },
-    areaServed: {
-      "@type": "Country",
-      name: "United States",
-    },
-    offers: offerToSchemaOffer(offer),
-    estimatedDuration: offer.duration,
-    serviceType: "Web Development",
-  };
-
+/** The Service entity of a catalogue offer, on the home page and on its own page */
+export function JsonLdForService({ offer, locale }: { offer: Offer; locale: Locale }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd(offer, locale)) }}
     />
   );
 }

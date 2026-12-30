@@ -1,10 +1,13 @@
 ---
 title: "Cómo construí RC Web Solutions: de un portafolio simple a una aplicación de negocio completa"
+metaTitle: "Cómo construí RC Web Solutions: de portafolio a aplicación"
 description: "Las tecnologías, la arquitectura y la evolución de rcweb.dev: cómo un portafolio se convirtió en una aplicación web de negocio con pagos y campañas de email."
 tags: ["Stack tecnológico", "Desarrollo web", "Caso de estudio", "Next.js"]
 ---
 
 # Cómo construí RC Web Solutions: de portafolio a aplicación de negocio lista para producción
+
+> **Actualizado en diciembre de 2026:** este artículo describe el sitio tal como lo construí en enero de 2025. Desde entonces pasó a Next.js 16 y React 19, las animaciones son CSS en lugar de Framer Motion y la base de datos está en Railway en vez de Neon. El código de ejemplo está simplificado, y la hoja de ruta del final es la que tenía entonces.
 
 Cuando empecé con RC Web Solutions, como la mayoría de los desarrolladores, arranqué con un sitio web de portafolio sencillo. Unas cuantas páginas mostrando mi trabajo, un formulario de contacto y algo de información básica sobre mis servicios.
 

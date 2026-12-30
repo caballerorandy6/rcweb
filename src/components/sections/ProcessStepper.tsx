@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 
 export interface StepperStep {
   title: string;
-  week: string;
+  timing: string;
   description: string;
   details: string[];
   icon: ReactNode;
@@ -57,7 +57,7 @@ export default function ProcessStepper({ steps }: ProcessStepperProps) {
             </button>
 
             <p className="mt-3 text-xs sm:text-sm font-inter text-center text-white/60">
-              {step.week}
+              {step.timing}
             </p>
           </div>
         ))}
@@ -75,7 +75,7 @@ export default function ProcessStepper({ steps }: ProcessStepperProps) {
                 {t("step", { number: activeStep + 1, title: currentStep.title })}
               </h3>
               <p className="text-sm font-inter text-gold/80">
-                {currentStep.week}
+                {currentStep.timing}
               </p>
             </div>
           </div>

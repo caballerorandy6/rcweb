@@ -1,10 +1,13 @@
 ---
 title: "De 50 a 98: cómo optimicé rcweb.dev para una puntuación casi perfecta en PageSpeed"
+metaTitle: "De 50 a 98 en PageSpeed: cómo optimicé rcweb.dev"
 description: "Recorrido detallado por las optimizaciones de rendimiento que llevaron a rcweb.dev de 50 a 98 en PageSpeed: LCP, carga diferida, estrategia de fuentes y más."
 tags: ["Rendimiento", "Desarrollo web", "PageSpeed", "Next.js", "Optimización"]
 ---
 
 # De 50 a 98: cómo optimicé rcweb.dev para una puntuación casi perfecta en PageSpeed
+
+> **Actualizado en diciembre de 2026:** estas son las puntuaciones que medí a principios de 2026. El sitio ha cambiado desde entonces: léelas como el registro de aquel trabajo y no como las cifras de hoy.
 
 El rendimiento web no es solo una métrica técnica: es la diferencia entre un cliente que se queda y uno que se va. Google estimó en 2016 que **es probable que el 53% de las visitas a sitios móviles se abandone si la página tarda más de 3 segundos en cargar** ([The Need for Mobile Speed](https://blog.google/products/admanager/the-need-for-mobile-speed/)).
 

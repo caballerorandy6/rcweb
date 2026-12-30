@@ -8,7 +8,7 @@ const OG_LOCALE: Record<Locale, string> = { en: "en_US", es: "es_US" };
 export const rootMetadata: Metadata = {
   metadataBase: new URL(siteConfig.baseUrl),
   title: {
-    default: `${siteConfig.siteNameShort} | Custom Websites & Web Apps for Small Businesses`,
+    default: `${siteConfig.siteNameShort} | Custom Websites & Apps for Small Businesses`,
     template: `%s | ${siteConfig.siteNameShort}`,
   },
   description: siteConfig.description,
@@ -20,7 +20,7 @@ export const rootMetadata: Metadata = {
     locale: "en_US",
     url: siteConfig.baseUrl,
     siteName: siteConfig.siteName,
-    title: `${siteConfig.siteNameShort} | Custom Websites & Web Apps for Small Businesses`,
+    title: `${siteConfig.siteNameShort} | Custom Websites & Apps for Small Businesses`,
     description: siteConfig.description,
     images: [
       {
@@ -33,7 +33,7 @@ export const rootMetadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.siteNameShort} | Custom Websites & Web Apps for Small Businesses`,
+    title: `${siteConfig.siteNameShort} | Custom Websites & Apps for Small Businesses`,
     description: siteConfig.description,
     images: [siteConfig.defaultOgImg],
   },

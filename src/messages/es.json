@@ -59,11 +59,11 @@
     "rights": "Todos los derechos reservados"
   },
   "Metadata": {
-    "siteTitle": "RC Web Solutions | Sitios web y aplicaciones web a medida para pequeños negocios",
+    "siteTitle": "RC Web Solutions | Sitios web y apps para pequeños negocios",
     "siteDescription": "Randy Caballero crea y mantiene sitios web y aplicaciones web rápidos para pequeños negocios de servicios: reservas, pagos con Stripe y SEO local incluidos. Con sede en Houston, TX, trabaja con pequeños negocios de cualquier lugar. Next.js, React, inglés y español.",
     "ogAlt": "RC Web Solutions - Servicios de desarrollo web de Randy Caballero",
     "home": {
-      "title": "RC Web Solutions | Sitios web y aplicaciones web a medida para pequeños negocios",
+      "title": "RC Web Solutions | Sitios web y apps para pequeños negocios",
       "description": "Randy Caballero crea sitios web y aplicaciones web rápidos para pequeños negocios de servicios: reservas, pagos con Stripe y SEO local incluidos. Con sede en Houston, TX, trabaja con clientes de cualquier lugar. Desde $1,000. Consulta gratis."
     }
   },
@@ -114,7 +114,7 @@
           "Optimización del rendimiento",
           "Adaptación completa al móvil",
           "Migración de contenido",
-          "Posicionamiento conservado y mejorado",
+          "Cuidado de tu posicionamiento actual en Google",
           "45 días de soporte"
         ],
         "ideal": "Ideal para: negocios con webs antiguas, código heredado o mal rendimiento",
@@ -199,7 +199,7 @@
     "process": {
       "discovery": {
         "title": "Descubrimiento",
-        "week": "Semana 1",
+        "timing": "Antes de pagar",
         "description": "Videollamada gratuita para entender tus necesidades y objetivos, estés donde estés.",
         "details": [
           "Análisis de requisitos",
@@ -210,7 +210,7 @@
       },
       "design": {
         "title": "Diseño y planificación",
-        "week": "Semanas 1-2",
+        "timing": "Tras el depósito",
         "description": "Creación de wireframes y definición de la arquitectura de tu aplicación.",
         "details": [
           "Maquetas interactivas",
@@ -221,7 +221,7 @@
       },
       "development": {
         "title": "Desarrollo iterativo",
-        "week": "Semanas 2-5",
+        "timing": "La mayor parte del proyecto",
         "description": "Construcción de tu aplicación con demos semanales y ajustes continuos.",
         "details": [
           "Sprints semanales",
@@ -232,7 +232,7 @@
       },
       "launch": {
         "title": "Lanzamiento y soporte",
-        "week": "Semana 6",
+        "timing": "Cuando está listo",
         "description": "Despliegue en producción con capacitación y soporte posterior al lanzamiento (de 30 a 90 días según el servicio).",
         "details": [
           "Despliegue seguro",
@@ -266,7 +266,7 @@
       },
       "progress": {
         "question": "¿Puedo ver el avance durante el desarrollo?",
-        "answer": "¡Por supuesto! Envío actualizaciones semanales y tendrás acceso a un entorno de pruebas donde podrás ver el avance en tiempo real. Respondo en menos de 24 horas (normalmente mucho antes) a cualquier duda. La transparencia es clave en mi proceso."
+        "answer": "¡Por supuesto! Envío actualizaciones semanales y tendrás acceso a un entorno de pruebas donde podrás ver el avance en tiempo real. Respondo en un día hábil como máximo (normalmente mucho antes) a cualquier duda. La transparencia es clave en mi proceso."
       }
     },
     "projects": {
@@ -376,7 +376,7 @@
     "label": "{rating} de 5 estrellas"
   },
   "FloatingCta": {
-    "chatWith": "Chatea con Maria",
+    "chatWith": "Pregunta a la asistente de IA",
     "callNow": "Llamar ahora",
     "whatsapp": "WhatsApp",
     "connectOn": "Conecta en {network}",
@@ -385,17 +385,18 @@
     "contactBar": "Llamar o WhatsApp"
   },
   "Chat": {
-    "dialogLabel": "Chat con Maria",
+    "dialogLabel": "Chat con Maria, la asistente automática",
     "title": "Maria",
-    "assistant": "Asistente con IA",
+    "assistant": "Asistente automática (IA)",
     "close": "Cerrar chat",
-    "welcome": "¡Hola! Soy Maria, tu asistente virtual de RC Web Solutions. Estoy aquí para ayudarte con información sobre nuestros servicios, precios, proyectos y cualquier duda que tengas. ¿En qué puedo ayudarte hoy?",
+    "welcome": "¡Hola! Soy Maria, la asistente automática (IA) de RC Web Solutions, no una persona. Pregúntame por servicios, precios, plazos o condiciones. Para un presupuesto o un proyecto te responde Randy directamente.",
     "error": "Lo siento, algo salió mal de mi lado. Inténtalo de nuevo en un momento o llama al +1 (346) 375-7534.",
     "typing": "Maria está escribiendo…",
     "yourMessage": "Tu mensaje",
     "placeholder": "Escribe tu mensaje…",
     "send": "Enviar mensaje",
-    "disclaimer": "La IA puede cometer errores. Verifica la información importante."
+    "disclaimer": "La IA puede equivocarse. Solo un presupuesto escrito de Randy fija un precio o una fecha.",
+    "limit": "Llegué a mi límite de mensajes por ahora. Inténtalo más tarde o contacta a Randy en el +1 (346) 375-7534 o en contactus@rcweb.dev."
   },
   "Forms": {
     "contact": {
@@ -638,7 +639,7 @@
     },
     "pages": {
       "business-website": {
-        "metaTitle": "Diseño web para negocios en Houston TX | Sitios a medida desde $1,000",
+        "metaTitle": "Diseño web para negocios en Houston TX | Desde $1,000",
         "metaDescription": "Sitios web para negocios construidos con Next.js: pensados para el móvil, rápidos, con SEO local y versión bilingüe inglés/español. Con sede en Houston, TX, trabajo con clientes de cualquier lugar. Desde $1,000.",
         "headline": "Diseño de sitios web para negocios en Houston, TX",
         "subheadline": "Desde una landing de una página hasta un sitio completo de 5 a 10 páginas: diseño a medida, pensado primero para el móvil y hecho para convertir visitas en llamadas, citas y formularios.",
@@ -672,13 +673,86 @@
             "description": "Después del lanzamiento sigo disponible para ajustes y dudas. El código fuente, el dominio y el hosting son tuyos."
           }
         ],
-        "cta": "Quiero un sitio web a medida"
+        "cta": "Quiero un sitio web a medida",
+        "faqs": [
+          {
+            "question": "¿Cuánto cuesta un sitio web para un negocio?",
+            "answer": "Una landing page de una sola página tiene un precio fijo de {price}. Un sitio completo de 5 a 10 páginas se presupuesta después de una conversación corta, normalmente hasta {rangeMax} según el alcance. Ves el precio por escrito antes de pagar nada."
+          },
+          {
+            "question": "¿Cuánto se tarda en hacer un sitio web?",
+            "answer": "{duration}, según el tamaño. Una landing page suele estar publicada en una semana más o menos; un sitio de 5 a 10 páginas lleva de dos a cuatro. El plazo también depende de cuándo me envíes tus fotos y comentarios."
+          },
+          {
+            "question": "¿Cómo se paga el sitio web?",
+            "answer": "En dos mitades, con tarjeta y a través de Stripe: el {deposit} % antes de empezar y el resto al terminar. Puedes cancelar sin costo antes del primer pago; una vez hecho, no es reembolsable, porque el trabajo empieza de inmediato. El impuesto sobre las ventas se suma al pagar cuando corresponde."
+          },
+          {
+            "question": "¿De quién es el sitio web cuando está terminado?",
+            "answer": "Tuyo. Cuando el proyecto está pagado por completo, el código a medida, el diseño y el contenido son tuyos, igual que el dominio y el hosting."
+          },
+          {
+            "question": "¿Qué pasa después de publicar el sitio?",
+            "answer": "Tienes {support} días de soporte sin costo adicional: corrijo errores de mi trabajo y hago ajustes menores dentro de lo acordado. Las funciones nuevas se presupuestan aparte. Después, el plan de mantenimiento cuesta {maintenancePrice} y es opcional."
+          }
+        ],
+        "comparison": {
+          "title": "¿Landing page o sitio completo?",
+          "columns": [
+            "Landing page",
+            "Sitio completo"
+          ],
+          "rows": [
+            {
+              "label": "Páginas",
+              "values": [
+                "Una",
+                "De 5 a 10"
+              ]
+            },
+            {
+              "label": "Precio",
+              "values": [
+                "{price}, fijo",
+                "Con presupuesto, normalmente hasta {rangeMax}"
+              ]
+            },
+            {
+              "label": "Plazo",
+              "values": [
+                "Una semana más o menos",
+                "De dos a cuatro semanas"
+              ]
+            },
+            {
+              "label": "Cómo se empieza",
+              "values": [
+                "Se paga en el sitio: {deposit} % para empezar",
+                "Una conversación corta y un presupuesto escrito"
+              ]
+            },
+            {
+              "label": "Soporte",
+              "values": [
+                "{support} días",
+                "{support} días"
+              ]
+            },
+            {
+              "label": "Conviene si",
+              "values": [
+                "Ofreces un servicio principal o lanzas algo nuevo",
+                "Tienes varios servicios y quieres una página para cada uno"
+              ]
+            }
+          ]
+        }
       },
       "website-redesign": {
         "metaTitle": "Rediseño web en Houston TX | Moderniza tu sitio desde $3,500",
-        "metaDescription": "Rediseño y modernización web: tu sitio actual reconstruido con Next.js, más rápido y adaptado al móvil, con tu contenido y tu posicionamiento migrados. Con sede en Houston, TX. Desde $3,500.",
+        "metaDescription": "Rediseño y modernización web: tu sitio reconstruido con Next.js, más rápido y adaptado al móvil, con tu contenido migrado y tus URL conservadas o redirigidas. Con sede en Houston, TX. Desde $3,500.",
         "headline": "Rediseño y modernización web",
-        "subheadline": "Tu sitio actual reconstruido con tecnología moderna: más rápido, adaptado al móvil y más fácil de usar para tus clientes, conservando tu contenido y tu posicionamiento en Google.",
+        "subheadline": "Tu sitio actual reconstruido con tecnología moderna: más rápido, adaptado al móvil y más fácil de usar para tus clientes, con tu contenido migrado y cuidando tu posicionamiento actual en Google.",
         "content": "Un sitio web antiguo te cuesta clientes sin que lo notes: carga lento en el teléfono, se ve anticuado junto a la competencia y es difícil de actualizar. Un rediseño no es solo una mano de pintura. Reconstruyo el sitio con Next.js, conservo cada página y URL que ya posiciona, configuro redirecciones para todo lo que cambie de lugar y migro tu contenido, fotos y reseñas. El resultado es un sitio que carga en menos de dos segundos, funciona en cualquier pantalla y que puedes seguir actualizando sin romperlo. Eso fue lo que hice para GSM A/C, cuyo sitio pasó de una plantilla lenta a un sitio rápido y enfocado en conversiones que ahora agenda trabajos por sí solo. El precio depende de cuántas páginas tienes y de qué hay que reescribir, así que primero acordamos el alcance.",
         "localHeading": "Rediseño de sitios web para negocios de Houston",
         "localContent": "Muchas empresas de Houston tienen un sitio que hace años estaba bien y hoy pierde frente a quien aparece primero en el móvil. GSM A/C llegó con un sitio lento hecho sobre una plantilla, y tanto Clínica Hispana Airline como Clínica Hispana Nueva Salud Gessner reemplazaron sitios antiguos de WordPress. El trabajo siempre es el mismo: conservar lo que el negocio ya tenía en Google y hacer que el sitio funcione para quienes llaman desde Houston y sus alrededores, en inglés y también en español cuando los clientes lo necesitan. Trabajo con negocios de toda el área metropolitana, de The Heights a Pearland y Katy, y podemos hablar en cualquiera de los dos idiomas.",
@@ -701,18 +775,44 @@
             "description": "Páginas, publicaciones del blog, imágenes y reseñas trasladadas. Nada de lo que has construido se pierde en la mudanza."
           },
           {
-            "title": "Posicionamiento conservado",
-            "description": "URLs existentes conservadas o redirigidas, datos estructurados añadidos y Search Console revisado tras el lanzamiento para que Google siga enviando tráfico."
+            "title": "Cuidado de tu posicionamiento en Google",
+            "description": "URLs existentes conservadas o redirigidas, datos estructurados añadidos y Search Console revisado tras el lanzamiento, para que Google pueda seguir el cambio."
           },
           {
             "title": "45 días de soporte",
             "description": "Tiempo para pulir los detalles que solo aparecen cuando clientes reales usan el nuevo sitio."
           }
         ],
-        "cta": "Presupuestar mi rediseño"
+        "cta": "Presupuestar mi rediseño",
+        "faqs": [
+          {
+            "question": "¿Cuánto cuesta rediseñar un sitio web?",
+            "answer": "Desde {price}. El rango habitual es de {range}; la cifra depende de cuántas páginas tienes y de cuánto haya que reescribir. Acordamos el alcance y recibes un presupuesto escrito antes de pagar."
+          },
+          {
+            "question": "¿Cuánto tarda un rediseño?",
+            "answer": "{duration}, contando el diseño, la reconstrucción y la migración del contenido."
+          },
+          {
+            "question": "¿Voy a perder mis posiciones en Google?",
+            "answer": "Nadie puede garantizar una posición en Google, y yo tampoco. Lo que hago es proteger lo que ya tienes: conservo las URL que posicionan, redirijo las que cambian y reviso Search Console después de publicar."
+          },
+          {
+            "question": "¿Puedes rediseñar un sitio en WordPress o hecho por otra persona?",
+            "answer": "Sí. Lo reconstruyo en Next.js y paso tus páginas, artículos, imágenes y reseñas. A partir de ahí el sitio ya no depende de WordPress ni de sus plugins."
+          },
+          {
+            "question": "¿Cómo se paga el rediseño?",
+            "answer": "En dos mitades, con tarjeta y a través de Stripe: el {deposit} % antes de empezar y el resto al terminar. Puedes cancelar sin costo antes del primer pago; una vez hecho, no es reembolsable, porque el trabajo empieza de inmediato. El impuesto sobre las ventas se suma al pagar cuando corresponde."
+          },
+          {
+            "question": "¿Qué pasa después de publicar el sitio nuevo?",
+            "answer": "Tienes {support} días de soporte sin costo adicional: corrijo errores de mi trabajo y hago ajustes menores dentro de lo acordado. Las funciones nuevas se presupuestan aparte. Después, el plan de mantenimiento cuesta {maintenancePrice} y es opcional."
+          }
+        ]
       },
       "admin-dashboard": {
-        "metaTitle": "Panel de administración a medida en Houston TX | Automatización desde $7,500",
+        "metaTitle": "Panel de administración a medida en Houston TX | Desde $7,500",
         "metaDescription": "Paneles de administración a medida para pequeños negocios: prospectos, clientes, pagos, campañas por email y SMS y reportes en un panel privado, con el trabajo repetitivo automatizado. Desde $7,500.",
         "headline": "Panel de administración y automatización",
         "subheadline": "Un panel privado para gestionar prospectos, clientes, pagos y campañas desde un solo lugar, con el trabajo repetitivo automatizado.",
@@ -746,10 +846,36 @@
             "description": "Conexiones con los servicios que ya pagas y dos meses de soporte para ajustar el panel cuando tu equipo lo use a diario."
           }
         ],
-        "cta": "Presupuestar mi panel"
+        "cta": "Presupuestar mi panel",
+        "faqs": [
+          {
+            "question": "¿Cuánto cuesta un panel de administración a medida?",
+            "answer": "Desde {price}, y normalmente dentro de {range}. Depende de lo que tenga que hacer la primera versión y de con cuántos servicios se conecte. Recibes un presupuesto escrito después de repasar juntos tu rutina diaria."
+          },
+          {
+            "question": "¿Cuánto se tarda en construirlo?",
+            "answer": "{duration} para la primera versión, con demos semanales para que puedas corregir el rumbo pronto."
+          },
+          {
+            "question": "¿Qué puedo gestionar desde el panel?",
+            "answer": "Prospectos y clientes con sus notas y su historial, depósitos, pagos finales y facturas, campañas por email y SMS, y reportes. Elegimos juntos qué entra en la primera versión."
+          },
+          {
+            "question": "¿Se conecta con las herramientas que ya uso?",
+            "answer": "Sí, cuando la herramienta tiene una API. Las habituales son Stripe, Google y Twilio. Confirmo cada conexión antes de presupuestarla."
+          },
+          {
+            "question": "¿Cómo se paga el panel?",
+            "answer": "En dos mitades, con tarjeta y a través de Stripe: el {deposit} % antes de empezar y el resto al terminar. Puedes cancelar sin costo antes del primer pago; una vez hecho, no es reembolsable, porque el trabajo empieza de inmediato. El impuesto sobre las ventas se suma al pagar cuando corresponde."
+          },
+          {
+            "question": "¿Qué pasa cuando mi equipo ya lo está usando?",
+            "answer": "Tienes {support} días de soporte sin costo adicional: corrijo errores de mi trabajo y hago ajustes menores dentro de lo acordado. Las funciones nuevas se presupuestan aparte. Después, el plan de mantenimiento cuesta {maintenancePrice} y es opcional."
+          }
+        ]
       },
       "store-and-apps": {
-        "metaTitle": "Tienda en línea y aplicaciones web a medida en Houston TX | Desde $8,000",
+        "metaTitle": "Tienda en línea y apps web a medida en Houston TX | Desde $8,000",
         "metaDescription": "Tiendas en línea a medida con pagos de Stripe y aplicaciones web personalizadas: sistemas de reservas, áreas de miembros y herramientas internas construidas con Next.js. Sin cuotas mensuales de plataforma. Desde $8,000.",
         "headline": "Tienda en línea y aplicaciones web a medida",
         "subheadline": "Tiendas en línea completas con Stripe y plataformas a medida construidas alrededor de tu negocio: sistemas de reservas, áreas de miembros, herramientas internas. Sin cuotas mensuales de plataforma.",
@@ -783,7 +909,33 @@
             "description": "Sin suscripción mensual a un creador de tiendas, y tres meses de soporte tras el lanzamiento mientras llegan los primeros pedidos."
           }
         ],
-        "cta": "Presupuestar mi proyecto"
+        "cta": "Presupuestar mi proyecto",
+        "faqs": [
+          {
+            "question": "¿Cuánto cuesta una tienda en línea o una aplicación web a medida?",
+            "answer": "Desde {price}. El rango habitual es de {range}, según el catálogo, los pagos y las funciones hechas solo para ti. Todo proyecto de este tamaño empieza con una conversación y un presupuesto escrito."
+          },
+          {
+            "question": "¿Cuánto se tarda en construirla?",
+            "answer": "{duration}. Una tienda con un catálogo claro está en la parte corta; una plataforma con varios tipos de usuario lleva más tiempo."
+          },
+          {
+            "question": "¿Hay cuotas mensuales de plataforma?",
+            "answer": "No. No pagas una suscripción a un creador de tiendas. Lo que queda es tu hosting y la comisión estándar de Stripe por cada pago."
+          },
+          {
+            "question": "¿Mis clientes pueden reservar y pagar en línea?",
+            "answer": "Sí. Puedo construir citas, reservas, pagos únicos y suscripciones, con tarjeta, Apple Pay y Google Pay a través de Stripe."
+          },
+          {
+            "question": "¿Cómo se paga el proyecto?",
+            "answer": "En dos mitades, con tarjeta y a través de Stripe: el {deposit} % antes de empezar y el resto al terminar. Puedes cancelar sin costo antes del primer pago; una vez hecho, no es reembolsable, porque el trabajo empieza de inmediato. El impuesto sobre las ventas se suma al pagar cuando corresponde."
+          },
+          {
+            "question": "¿Qué pasa después del lanzamiento?",
+            "answer": "Tienes {support} días de soporte sin costo adicional: corrijo errores de mi trabajo y hago ajustes menores dentro de lo acordado. Las funciones nuevas se presupuestan aparte. Después, el plan de mantenimiento cuesta {maintenancePrice} y es opcional."
+          }
+        ]
       },
       "maintenance": {
         "metaTitle": "Mantenimiento web en Houston | $200 al mes, cancela cuando quieras",
@@ -880,7 +1032,7 @@
     "resultsHighlight": "resultados",
     "items": {
       "alBarril": {
-        "metaTitle": "Caso de éxito Al Barril - Web bilingüe con pedidos y catering online para un food truck de Houston",
+        "metaTitle": "Caso de éxito Al Barril - Web bilingüe para un food truck",
         "metaDescription": "Cómo llevé a Al Barril, un food truck de BBQ colombiano en Houston, de una web antigua solo en inglés a una web bilingüe con pedidos para recoger, pagos con Square y reservas de catering de principio a fin.",
         "crumb": "Al Barril",
         "name": "Al Barril",
@@ -964,7 +1116,7 @@
         ]
       },
       "gsmactx": {
-        "metaTitle": "Caso de éxito GSM AC - Automatización de un negocio de aire acondicionado",
+        "metaTitle": "Caso de éxito GSM AC - Automatización para aire acondicionado",
         "metaDescription": "Cómo ayudé a GSM A/C & General Contractor a ahorrar 15 horas a la semana con un panel de administración a medida, campañas de email automatizadas y un sitio web moderno. Caso de éxito completo con resultados.",
         "crumb": "GSM AC",
         "name": "GSM A/C &",
@@ -1052,7 +1204,7 @@
         ]
       },
       "dulceAntojo": {
-        "metaTitle": "Caso de éxito Dulce Antojo - Sitio web y pagos con Stripe para un catering de Houston",
+        "metaTitle": "Caso de éxito Dulce Antojo - Web y pagos para un catering",
         "metaDescription": "Cómo llevé a Dulce Antojo Snack Carts de estar solo en Instagram a un sitio web completo con pagos con tarjeta por Stripe, construido para que un catering de eventos de Houston pudiera atender empresas y escuelas.",
         "crumb": "Dulce Antojo",
         "name": "Dulce Antojo",
@@ -1136,7 +1288,7 @@
         ]
       },
       "clinicaGessner": {
-        "metaTitle": "Caso de éxito Clínica Hispana Nueva Salud Gessner - Sitio web bilingüe para salud",
+        "metaTitle": "Caso de éxito Nueva Salud Gessner - Web bilingüe para clínica",
         "metaDescription": "Cómo ayudé a Clínica Hispana Nueva Salud Gessner a reemplazar su sitio anticuado en WordPress por un sitio web bilingüe moderno. Captura de prospectos, integración con Google Business y SEO local.",
         "crumb": "Clínica Hispana Nueva Salud Gessner",
         "name": "Clínica Hispana Nueva Salud",
@@ -1220,7 +1372,7 @@
         ]
       },
       "clinicaAirline": {
-        "metaTitle": "Caso de éxito Clínica Hispana Airline - Sitio web bilingüe para salud",
+        "metaTitle": "Caso de éxito Clínica Hispana Airline - Web bilingüe de salud",
         "metaDescription": "Cómo ayudé a Clínica Hispana Airline a reemplazar su sitio en WordPress por un sitio web bilingüe moderno. Captura de prospectos, integración con Google Business y SEO local para Houston.",
         "crumb": "Clínica Airline",
         "name": "Clínica Hispana",
@@ -1304,7 +1456,7 @@
         ]
       },
       "leosHomeExperts": {
-        "metaTitle": "Caso de éxito Leo's Home Experts - Sitio web de servicios para el hogar en Houston",
+        "metaTitle": "Caso de éxito Leo's Home Experts - Web de servicios del hogar",
         "metaDescription": "Cómo construí un sitio web moderno para Leo's Home Experts, una empresa de servicios para el hogar de Houston. Captura de prospectos, galería de video, SEO local e integración con Google Business.",
         "crumb": "Leo's Home Experts",
         "name": "Leo's Home",
@@ -1396,20 +1548,20 @@
   "Schedule": {
     "metadata": {
       "title": "Hablemos de tu proyecto",
-      "description": "Cuéntale a RC Web Solutions qué necesitas y cómo prefieres que te contacten: formulario, teléfono, WhatsApp, correo o una llamada gratuita de 30 minutos. Recibes un presupuesto claro en menos de 24 horas."
+      "description": "Cuéntale a RC Web Solutions qué necesitas y cómo prefieres que te contacten: formulario, teléfono, WhatsApp, correo o una llamada gratuita de 30 minutos. Respondo en un día hábil como máximo."
     },
     "back": "Volver a contacto",
     "heading": "Hablemos de tu proyecto",
     "subheading": "Cuéntame qué necesitas y cómo prefieres que te contacte. Sin cuenta, sin compromiso: recibes un presupuesto claro y decides a partir de ahí.",
     "talkNow": "¿Prefieres hablar ahora?",
-    "talkNowText": "La misma persona en todos los canales. Si no puedo contestar, te respondo el mismo día hábil.",
+    "talkNowText": "La misma persona en todos los canales. Si no puedo contestar, te respondo en un día hábil como máximo.",
     "bookCall": "O reserva una llamada gratuita de 30 minutos",
     "bookCallText": "Por video o por teléfono, como prefieras. Elige el horario que te convenga y te envío la invitación.",
     "whatNext": "Qué pasa después",
     "steps": [
       {
         "title": "Cuéntame qué necesitas",
-        "description": "Envía el formulario o escríbeme por el canal que prefieras. Respondo en menos de 24 horas, normalmente mucho antes."
+        "description": "Envía el formulario o escríbeme por el canal que prefieras. Respondo en un día hábil como máximo, normalmente mucho antes."
       },
       {
         "title": "Acordamos el alcance",
@@ -1424,7 +1576,7 @@
   },
   "Houston": {
     "metadata": {
-      "title": "Desarrollador web en Houston, TX | Sitios web a medida para negocios locales",
+      "title": "Desarrollador web en Houston, TX | Sitios para negocios locales",
       "description": "¿Buscas un desarrollador web en Houston, TX? Randy Caballero crea sitios web rápidos y a medida para pequeños negocios en Katy, Sugar Land, The Heights, East Houston y más. Bilingüe inglés y español. Consulta gratis."
     },
     "badge": "Houston, Texas",
@@ -1504,7 +1656,7 @@
   },
   "Contractors": {
     "metadata": {
-      "title": "Páginas web para empresas de aire acondicionado y contratistas en Houston | RC Web Solutions",
+      "title": "Páginas web para aire acondicionado y contratistas en Houston",
       "description": "Páginas web para empresas de aire acondicionado, remodelación y servicios del hogar en Houston: llamada con un toque, formulario de servicio, tus trabajos a la vista y SEO local. Clientes reales, precios claros."
     },
     "badge": "Aire acondicionado, remodelación y servicios del hogar",
@@ -1599,7 +1751,7 @@
   },
   "Restaurants": {
     "metadata": {
-      "title": "Páginas web para restaurantes y food trucks en Houston | RC Web Solutions",
+      "title": "Páginas web para restaurantes y food trucks en Houston",
       "description": "Páginas web para restaurantes, food trucks y catering en Houston: un menú que se lee bien en el móvil, pedidos en línea para recoger, reservas de catering y SEO local, en español e inglés. Clientes reales, precios claros."
     },
     "badge": "Restaurantes, food trucks y catering",
@@ -1709,7 +1861,7 @@
       },
       {
         "title": "Respuesta rápida",
-        "description": "Reviso cada mensaje personalmente y respondo en 24-48 horas en días hábiles."
+        "description": "Reviso cada mensaje personalmente y respondo en un día hábil como máximo."
       },
       {
         "title": "Consulta personalizada",
@@ -1902,7 +2054,7 @@
       "text": "¡No te preocupes! Si tu pago se completó en Stripe, lo procesaré en breve. Guarda tu correo de confirmación."
     },
     "title": "¡Pago realizado! 🎉",
-    "thanks": "Gracias por tu pago. Tu proyecto ya está en marcha y me pondré en contacto contigo en menos de 24 horas.",
+    "thanks": "Gracias por tu pago. Tu proyecto ya está en marcha y me pondré en contacto contigo en un día hábil como máximo.",
     "codeLabel": "El código de tu proyecto",
     "copy": "Copiar al portapapeles",
     "copied": "¡Código copiado!",
@@ -1915,7 +2067,7 @@
     "next": {
       "title": "¿Qué pasa después?",
       "items": [
-        "Te contactaré en menos de 24 horas para hablar de los detalles del proyecto",
+        "Te contactaré en un día hábil como máximo para hablar de los detalles del proyecto",
         "El desarrollo empezará según el cronograma del plan elegido",
         "Recibirás novedades durante todo el proceso de desarrollo",
         "El pago final se realiza al terminar el proyecto"
@@ -2113,7 +2265,7 @@
       "subject": "¡Recibimos tu mensaje! - RC Web Solutions",
       "heading": "¡Gracias por escribir!",
       "subheading": "Recibimos tu mensaje",
-      "body": "Gracias por contactar a RC Web Solutions. Tu mensaje llegó bien y te responderé en 24 a 48 horas en días hábiles.",
+      "body": "Gracias por contactar a RC Web Solutions. Tu mensaje llegó bien y te responderé en un día hábil como máximo.",
       "fasterTitle": "¿Necesitas una respuesta más rápida?",
       "callOrText": "Llama o envía un mensaje de texto al",
       "orReply": ", o simplemente responde a este correo.",

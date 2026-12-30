@@ -1,4 +1,5 @@
 import Button from "@/components/ui/Button";
+import ServiceComparison from "@/components/sections/ServiceComparison";
 import { COMPANY } from "@/lib/company";
 import type { Metadata, Route } from "next";
 import { Link, type Href } from "@/i18n/navigation";
@@ -7,6 +8,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLdForBreadcrumb } from "@/components/seo/JsonLdForBreadcrumb";
 import { JsonLdForFaq } from "@/components/seo/JsonLdForFaq";
+import { JsonLdForService } from "@/components/seo/JsonLdForService";
 import { siteConfig } from "@/config/site";
 import { localizePathname } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
@@ -14,9 +16,7 @@ import { getPostBySlug, type BlogPost } from "@/lib/blog";
 import { getLocalizedCatalog, getLocalizedServicePage } from "@/lib/catalog";
 import { offerPriceParts, offerSlug, offers } from "@/lib/data";
 import { localizedBreadcrumbs } from "@/lib/seo/breadcrumbs";
-import { offerToSchemaOffer } from "@/lib/seo/offerJsonLd";
 import { genPageMetadata } from "@/utils/genPageMetadata";
-import { serializeJsonLd } from "@/lib/seo/jsonLd";
 import {
   CalendarDaysIcon,
   PhoneIcon,
@@ -105,42 +105,11 @@ export default async function ServicePage({ params }: Props) {
     .map((postSlug) => getPostBySlug(postSlug, locale))
     .filter((post): post is BlogPost => post !== null);
 
-  const serviceJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: offer.title,
-    description: service.subheadline,
-    offers: offerToSchemaOffer(offer),
-    provider: {
-      "@type": "ProfessionalService",
-      name: siteConfig.siteName,
-      url: siteConfig.baseUrl,
-      telephone: "+1-346-375-7534",
-      areaServed: {
-        "@type": "City",
-        name: "Houston",
-        "@id": "https://www.wikidata.org/wiki/Q16555",
-      },
-    },
-    areaServed: {
-      "@type": "City",
-      name: "Houston",
-    },
-    availableChannel: {
-      "@type": "ServiceChannel",
-      serviceUrl: `${siteConfig.baseUrl}${localizePathname("/schedule", locale)}`,
-      servicePhone: "+1-346-375-7534",
-    },
-  };
-
   return (
     <>
       <JsonLdForBreadcrumb itemList={crumbs} />
       {service.faqs && service.faqs.length > 0 && <JsonLdForFaq faqs={service.faqs} />}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd) }}
-      />
+      <JsonLdForService offer={offer} locale={locale} />
 
       <div className="bg-gray-950">
         {/* Hero */}
@@ -240,6 +209,9 @@ export default async function ServicePage({ params }: Props) {
             </div>
           </div>
         </section>
+
+        {/* Comparison */}
+        {service.comparison ? <ServiceComparison comparison={service.comparison} /> : null}
 
         {/* FAQ */}
         {service.faqs && service.faqs.length > 0 && (

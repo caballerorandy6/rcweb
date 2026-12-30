@@ -5,7 +5,6 @@ import { genPageMetadata } from "@/utils/genPageMetadata";
 import { JsonLdForBreadcrumb } from "@/components/seo/JsonLdForBreadcrumb";
 import { JsonLdForArticle } from "@/components/seo/JsonLdForArticle";
 import { localizedBreadcrumbs } from "@/lib/seo/breadcrumbs";
-import { IN_LANGUAGE } from "@/lib/seo/inLanguage";
 import { siteConfig } from "@/config/site";
 import { getAllSlugs, getPostBySlug } from "@/lib/blog";
 import { localizePathname } from "@/i18n/paths";
@@ -34,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return genPageMetadata({
-    title: post.title,
+    title: post.metaTitle ?? post.title,
     description: post.description,
     locale,
     pathname: "/blog/[slug]",
@@ -78,12 +77,8 @@ export default async function BlogPostPage({ params }: Props) {
         image={`${postUrl}/opengraph-image`}
         datePublished={post.date}
         dateModified={post.updated ?? post.date}
-        inLanguage={IN_LANGUAGE[locale]}
         keywords={post.tags}
-        author={{
-          name: siteConfig.author.name,
-          url: `${siteConfig.baseUrl}${localizePathname("/about", locale)}`,
-        }}
+        locale={locale}
       />
       <BlogPost post={post} />
     </>

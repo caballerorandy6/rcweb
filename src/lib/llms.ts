@@ -31,6 +31,14 @@ const SOCIAL_LABELS: Record<keyof typeof siteConfig.social, string> = {
   googleMaps: "Google Maps",
 };
 
+export type LlmsReview = { author: string; rating: number; text: string };
+
+const fixedTestimonials: LlmsReview[] = testimonials.map((t) => ({
+  author: t.company ? `${t.author}, ${t.company}` : t.author,
+  rating: t.rating,
+  text: t.content,
+}));
+
 const link = (label: string, href: string) => `[${label}](${href})`;
 
 function servicesSection(): string[] {
@@ -92,7 +100,8 @@ function spanishSection(): string[] {
   ];
 }
 
-export function buildLlmsTxt(): string {
+/** `reviews` are the Google reviews the home page shows; without them, its fixed testimonials */
+export function buildLlmsTxt(reviews: LlmsReview[] = fixedTestimonials): string {
   const social = (Object.keys(SOCIAL_LABELS) as (keyof typeof SOCIAL_LABELS)[]).map(
     (name) => `- ${link(SOCIAL_LABELS[name], siteConfig.social[name])}`
   );
@@ -136,7 +145,7 @@ export function buildLlmsTxt(): string {
     "",
     "## Development Process",
     "",
-    ...processSteps.map((step, i) => `${i + 1}. ${step.title} (${step.week}) — ${step.description}`),
+    ...processSteps.map((step, i) => `${i + 1}. ${step.title} (${step.timing}) — ${step.description}`),
     "",
     "## Portfolio",
     "",
@@ -144,10 +153,10 @@ export function buildLlmsTxt(): string {
     "",
     ...portfolioSection(),
     "",
-    "## Client Testimonials",
+    "## Client Reviews",
     "",
-    ...testimonials.flatMap((t) => [
-      `"${t.content}" — ${t.author}${t.company ? `, ${t.company}` : ""} (${t.rating} stars)`,
+    ...reviews.flatMap((review) => [
+      `"${review.text}" — ${review.author} (${review.rating} stars)`,
       "",
     ]),
     "## Areas Served",

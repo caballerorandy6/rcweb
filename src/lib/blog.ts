@@ -8,7 +8,7 @@ import { routing, type Locale } from "@/i18n/routing";
  * Posts are Markdown files in `content/blog/<slug>.md` (English, the
  * canonical version: it owns the slug, dates, author and image). A Spanish
  * translation is `content/blog/es/<slug>.md` with the same slug and a front
- * matter of only `title`, `description` and `tags`; everything else is
+ * matter of only `title`, `metaTitle`, `description` and `tags`; everything else is
  * inherited from the English file. A post without translation is simply
  * absent from `/es/blog`, and its English page carries no hreflang.
  */
@@ -25,6 +25,8 @@ export interface BlogPost {
   /** Languages this post exists in; always includes English */
   translations: Locale[];
   title: string;
+  /** Shorter `<title>` for search results when `title` is too long; the page and its h1 keep `title` */
+  metaTitle?: string;
   description: string;
   /** Publication date, YYYY-MM-DD */
   date: string;
@@ -93,6 +95,7 @@ function readPost(slug: string, locale: Locale): BlogPost | null {
     locale: routing.defaultLocale,
     translations: translationsOf(slug),
     title: english.data.title || "",
+    ...(english.data.metaTitle && { metaTitle: english.data.metaTitle }),
     description: english.data.description || "",
     date: toDateString(english.data.date),
     ...(updated && { updated }),
@@ -111,6 +114,8 @@ function readPost(slug: string, locale: Locale): BlogPost | null {
     ...base,
     locale,
     title: translated.data.title || base.title,
+    // Never the English one: a translation without its own falls back to its title
+    metaTitle: translated.data.metaTitle || undefined,
     description: translated.data.description || base.description,
     tags: translated.data.tags || base.tags,
     content: translated.content,

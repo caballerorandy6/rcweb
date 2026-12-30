@@ -1,8 +1,9 @@
 ---
 title: "How Tailwind CSS Transformed rcweb.dev: A Case Study in Modern Web Development"
+metaTitle: "How Tailwind CSS Transformed rcweb.dev: A Case Study"
 description: "Discover how Tailwind CSS helped RC Web Solutions create a more polished, maintainable, and professional website. Learn about the real impact of utility-first CSS on development speed, consistency, and user experience."
 date: "2025-01-23"
-updated: "2026-12-28"
+updated: "2026-12-30"
 author: "Randy Caballero"
 tags:
   [
@@ -16,6 +17,8 @@ tags:
 ---
 
 # How Tailwind CSS Transformed rcweb.dev: A Case Study in Modern Web Development
+
+> **Updated December 2026:** the button below is the one I had in January 2025. The site now runs on Tailwind CSS v4, where the theme lives in the CSS file (`@theme`) instead of a config file and unused styles are left out without a separate purge step.
 
 Recently, I completed a comprehensive UI overhaul for **rcweb.dev** using Tailwind CSS. The transformation wasn't just cosmetic—it fundamentally improved how I build and maintain my website. In this article, I'll share what I achieved, why it matters, and the real impact on my business.
 

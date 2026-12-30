@@ -1,10 +1,13 @@
 ---
 title: "Cómo Tailwind CSS transformó rcweb.dev: un caso de estudio de desarrollo web moderno"
+metaTitle: "Cómo Tailwind CSS transformó rcweb.dev: caso de estudio"
 description: "Descubre cómo Tailwind CSS ayudó a RC Web Solutions a crear un sitio más pulido y mantenible, y su impacto real en velocidad de desarrollo y experiencia de usuario."
 tags: ["Tailwind CSS", "Desarrollo web", "CSS", "Desarrollo Frontend", "Caso de estudio", "RC Web Solutions"]
 ---
 
 # Cómo Tailwind CSS transformó rcweb.dev: un caso de estudio de desarrollo web moderno
+
+> **Actualizado en diciembre de 2026:** el botón de abajo es el que tenía en enero de 2025. El sitio usa ahora Tailwind CSS v4, donde el tema vive en el archivo CSS (`@theme`) en lugar de un archivo de configuración y los estilos que no se usan se quedan fuera sin un paso de purga aparte.
 
 Hace poco completé una renovación integral de la interfaz de **rcweb.dev** con Tailwind CSS. La transformación no fue solo estética: cambió de raíz la forma en que construyo y mantengo mi sitio web. En este artículo te cuento qué logré, por qué importa y el impacto real en nuestro negocio.
 
