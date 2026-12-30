@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, useTransition, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
@@ -9,17 +9,19 @@ import { formatDate } from "@/lib/utils";
 import { createContactAction } from "@/actions/contacts/createContactAction";
 import { deleteContactAction } from "@/actions/contacts/deleteContactAction";
 import { updateContactAction } from "@/actions/contacts/updateContactAction";
-import type { ContactWithRelations as Contact } from "@/actions/contacts/getContactsAction";
+import type { ContactWithRelations as Contact, ContactsPage } from "@/actions/contacts/getContactsAction";
 import type { ContactChannel, LeadStatus, SmsConsent, SmsConsentSource } from "@/generated/prisma/enums";
 import type { ServiceOption } from "@/components/forms/DialogForm";
 import { CONTACT_CHANNELS, CONTACT_CHANNEL_LABELS } from "@/lib/contactChannel";
+import { CONTACTS_PAGE_SIZE, MAX_SEARCH_LENGTH, contactsHref } from "@/lib/contactSearch";
 import { LEAD_STATUSES, LEAD_STATUS_CLASSES, LEAD_STATUS_LABELS } from "@/lib/leadStatus";
 import { leadSourceLabel } from "@/lib/leadSources";
 import { SUPPRESSION_LABELS } from "@/lib/emailCampaign/deliveryRules";
 import ContactMessages from "@/components/admin/ContactMessages";
 
-type ContactManagementProps = {
-  contacts: Contact[];
+type ContactManagementProps = ContactsPage & {
+  /** The search the list was read with (`?q=`) */
+  search: string;
   /** Offers for the "Interested in" select (id + title only) */
   serviceOptions: ServiceOption[];
   /** Open the "new contact" form on load (dashboard shortcut) */
@@ -49,8 +51,8 @@ const emptyContact: NewContactForm = {
   preferredChannel: "",
 };
 
-// Pipeline stages that still need work (everything before won/lost)
-const OPEN_STATUSES = new Set<LeadStatus>(["NEW", "CONTACTED", "INTERESTED", "PROPOSAL_SENT"]);
+/** Wait after the last key before asking the server */
+const SEARCH_DELAY_MS = 300;
 
 const ACCENTS = {
   gold: "border-gold/20 hover:border-gold/40 text-white",
@@ -120,14 +122,47 @@ function Th({ children, className = "" }: { children: React.ReactNode; className
   );
 }
 
+function PageLink({
+  href,
+  disabled,
+  rel,
+  children,
+}: {
+  href: string;
+  disabled: boolean;
+  rel: "prev" | "next";
+  children: React.ReactNode;
+}) {
+  const className = `${neutralButton} px-4 py-2.5 text-sm`;
+  return disabled ? (
+    <span aria-disabled="true" className={`${className} opacity-50 cursor-not-allowed`}>
+      {children}
+    </span>
+  ) : (
+    <Link href={href as Route} rel={rel} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 const percent = (part: number, total: number) =>
   total > 0 ? `${Math.round((part / total) * 100)}%` : "0%";
 
 /**
- * Contacts and their place in the pipeline. The list is server data: after
- * every action the route is refreshed instead of re-fetching from the client.
+ * Contacts and their place in the pipeline. The list is server data: the
+ * search and the page live in the URL, and after every action the route is
+ * refreshed instead of re-fetching from the client.
  */
-export default function ContactManagement({ contacts, serviceOptions, openNew }: ContactManagementProps) {
+export default function ContactManagement({
+  contacts,
+  matches,
+  page,
+  pageCount,
+  totals,
+  search,
+  serviceOptions,
+  openNew,
+}: ContactManagementProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [showForm, setShowForm] = useState(openNew);
@@ -136,37 +171,33 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   // The contact whose form messages are open, one at a time
   const [messagesOpenId, setMessagesOpenId] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(search);
+  // The last search this page asked for. When the URL shows another one (the
+  // sidebar link, the Back button), the box follows the URL
+  const [requested, setRequested] = useState(search);
+  const [isSearching, startSearch] = useTransition();
+  const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  if (!isSearching && search !== requested) {
+    setRequested(search);
+    setSearchTerm(search);
+  }
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
+
+  const handleSearch = (typed: string) => {
+    setSearchTerm(typed);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
+      const next = typed.trim();
+      if (next === requested) return;
+      setRequested(next);
+      startSearch(() => router.replace(contactsHref(next) as Route, { scroll: false }));
+    }, SEARCH_DELAY_MS);
+  };
 
   const serviceTitle = (id: string | null) =>
     serviceOptions.find((option) => option.id === id)?.title ?? null;
 
-  let withEmailConsent = 0;
-  let phones = 0;
-  let phonesWithConsent = 0;
-  let open = 0;
-  let won = 0;
-  for (const contact of contacts) {
-    if (contact.marketingConsent) withEmailConsent++;
-    phones += contact.phones.length;
-    phonesWithConsent += contact.phones.filter((p) => p.smsConsent === "granted").length;
-    if (OPEN_STATUSES.has(contact.leadStatus)) open++;
-    if (contact.leadStatus === "WON") won++;
-  }
-
-  const term = searchTerm.trim().toLowerCase();
-  // Phones are saved as +13463757534: "(346) 375" must find them too
-  const termDigits = /^[\d\s().+-]+$/.test(term) ? term.replace(/\D/g, "") : "";
-  const filteredContacts = term
-    ? contacts.filter(
-        (contact) =>
-          contact.name.toLowerCase().includes(term) ||
-          contact.emails.some((e) => e.email.toLowerCase().includes(term)) ||
-          contact.phones.some(
-            (p) => p.phone.includes(term) || (termDigits !== "" && p.phone.replace(/\D/g, "").includes(termDigits))
-          )
-      )
-    : contacts;
+  const first = (page - 1) * CONTACTS_PAGE_SIZE + 1;
 
   const handleCreateContact = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -182,6 +213,8 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
         toast.success(result.message);
         setShowForm(false);
         setFormData(emptyContact);
+        // The newest contact is on the first page
+        if (page > 1) router.replace(contactsHref(search) as Route);
         router.refresh();
       } else {
         toast.error(
@@ -394,24 +427,24 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
       ) : null}
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 max-lg:[&>*:first-child]:col-span-2">
-        <StatCard label="Total contacts" value={contacts.length} accent="gold" />
+        <StatCard label="Total contacts" value={totals.contacts} accent="gold" />
         <StatCard
           label="Email permission"
-          value={withEmailConsent}
-          hint={`${percent(withEmailConsent, contacts.length)} of contacts`}
+          value={totals.emailPermission}
+          hint={`${percent(totals.emailPermission, totals.contacts)} of contacts`}
           accent="blue"
         />
         <StatCard
           label="SMS permission"
-          value={phonesWithConsent}
-          hint={`${percent(phonesWithConsent, phones)} of phones`}
+          value={totals.smsPermission}
+          hint={`${percent(totals.smsPermission, totals.phones)} of phones`}
           accent="blue"
         />
-        <StatCard label="Open leads" value={open} hint="New to proposal sent" accent="orange" />
-        <StatCard label="Won" value={won} hint={percent(won, contacts.length)} accent="green" />
+        <StatCard label="Open leads" value={totals.openLeads} hint="New to proposal sent" accent="orange" />
+        <StatCard label="Won" value={totals.won} hint={percent(totals.won, totals.contacts)} accent="green" />
       </div>
 
-      <div>
+      <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
         <label htmlFor="contact-search" className="sr-only">
           Search contacts
         </label>
@@ -420,16 +453,24 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
           type="search"
           placeholder="Search by name, email, or phone…"
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          maxLength={MAX_SEARCH_LENGTH}
+          onChange={(e) => handleSearch(e.target.value)}
           className="w-full md:w-96 p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:border-gold focus:outline-hidden"
         />
+        <p role="status" className="text-sm text-gray-400 tabular-nums">
+          {isSearching
+            ? "Searching…"
+            : matches === 0
+              ? null
+              : `${first}–${first + contacts.length - 1} of ${matches}${search ? " matches" : ""}`}
+        </p>
       </div>
 
       <div className="bg-linear-to-br from-gray-800/80 to-gray-900/80 border border-gray-700/50 rounded-xl overflow-hidden shadow-xl shadow-black/20">
-        {filteredContacts.length === 0 ? (
+        {contacts.length === 0 ? (
           <div className="p-10 text-center text-gray-400">
-            <p className="mb-2">{contacts.length === 0 ? "No contacts yet." : "No contacts match that search."}</p>
-            {contacts.length === 0 ? (
+            <p className="mb-2">{totals.contacts === 0 ? "No contacts yet." : "No contacts match that search."}</p>
+            {totals.contacts === 0 ? (
               <p className="text-sm text-gray-500">
                 Leads arrive from the contact form, the newsletter and SMS opt-ins, or add one by hand.
               </p>
@@ -451,7 +492,7 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-700/30">
-                {filteredContacts.map((contact) => {
+                {contacts.map((contact) => {
                   const isEditing = editing?.id === contact.id;
                   const interest = serviceTitle(contact.serviceInterest);
                   const messageCount = contact._count.messages;
@@ -712,6 +753,20 @@ export default function ContactManagement({ contacts, serviceOptions, openNew }:
           </div>
         )}
       </div>
+
+      {pageCount > 1 ? (
+        <nav aria-label="Contact pages" className="flex items-center justify-between gap-4 text-sm text-gray-400">
+          <PageLink href={contactsHref(search, page - 1)} disabled={page === 1} rel="prev">
+            Previous
+          </PageLink>
+          <span className="tabular-nums">
+            Page {page} of {pageCount}
+          </span>
+          <PageLink href={contactsHref(search, page + 1)} disabled={page === pageCount} rel="next">
+            Next
+          </PageLink>
+        </nav>
+      ) : null}
     </div>
   );
 }
