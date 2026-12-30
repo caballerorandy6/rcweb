@@ -130,7 +130,8 @@ export type QuoteData = z.output<typeof QuoteInputSchema>;
 
 // Schema de validación
 export const LoginSchema = z.object({
-  email: z.email({ message: "Invalid email address" }),
+  // Lowercased: the server counts failed attempts per address
+  email: normalizedEmail("Invalid email address").pipe(z.string().max(254, { message: "Invalid email address" })),
   password: z
     .string()
     .min(8, { message: "Password must be at least 8 characters" }),

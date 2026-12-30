@@ -14,46 +14,44 @@ export default function PaymentComplete() {
   // El webhook de Stripe es la única fuente de verdad para marcar el pago final:
   // esta página solo celebra y muestra el código de referencia.
   useEffect(() => {
-    // Efecto de confetti
-    if (typeof window !== "undefined") {
-      import("canvas-confetti").then((confettiModule) => {
-        const confetti = confettiModule.default;
-        const duration = 3000;
-        const animationEnd = Date.now() + duration;
-        const defaults = {
-          startVelocity: 30,
-          spread: 360,
-          ticks: 60,
-          zIndex: 0,
-        };
+    // Three seconds of confetti, except for who asked for less motion: then the
+    // library is not even downloaded
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-        function randomInRange(min: number, max: number) {
-          return Math.random() * (max - min) + min;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    let left = false;
+    import("canvas-confetti").then(({ default: confetti }) => {
+      if (left) return;
+      const duration = 3000;
+      const animationEnd = Date.now() + duration;
+      const defaults = {
+        startVelocity: 30,
+        spread: 360,
+        ticks: 60,
+        zIndex: 0,
+        colors: ["#fbbf24", "#f59e0b", "#d97706", "#ffffff"],
+      };
+      const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+
+      interval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) return clearInterval(interval);
+
+        const particleCount = 50 * (timeLeft / duration);
+        for (const [min, max] of [[0.1, 0.3], [0.7, 0.9]]) {
+          confetti({
+            ...defaults,
+            particleCount,
+            origin: { x: randomInRange(min, max), y: Math.random() - 0.2 },
+          });
         }
+      }, 250);
+    });
 
-        const interval = setInterval(function () {
-          const timeLeft = animationEnd - Date.now();
-
-          if (timeLeft <= 0) {
-            return clearInterval(interval);
-          }
-
-          const particleCount = 50 * (timeLeft / duration);
-          confetti({
-            ...defaults,
-            particleCount,
-            origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-            colors: ["#fbbf24", "#f59e0b", "#d97706", "#ffffff"],
-          });
-          confetti({
-            ...defaults,
-            particleCount,
-            origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-            colors: ["#fbbf24", "#f59e0b", "#d97706", "#ffffff"],
-          });
-        }, 250);
-      });
-    }
+    return () => {
+      left = true;
+      clearInterval(interval);
+    };
   }, []);
 
   return (

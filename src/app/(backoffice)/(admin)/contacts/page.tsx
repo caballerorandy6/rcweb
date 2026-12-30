@@ -4,6 +4,7 @@ import ContactManagement from "@/components/admin/ContactManagement";
 import ContactManagementSkeleton from "@/components/skeletons/ContactManagementSkeleton";
 import { getContactsAction } from "@/actions/contacts/getContactsAction";
 import { genPageMetadata } from "@/utils/genPageMetadata";
+import { MAX_SEARCH_LENGTH } from "@/lib/contactSearch";
 import { serviceOptions } from "@/lib/data";
 
 export const metadata = genPageMetadata({
@@ -17,13 +18,14 @@ export const metadata = genPageMetadata({
 export const dynamic = "force-dynamic";
 
 type ContactsPageProps = {
-  // `?action=new` (the dashboard's "Add Contact" shortcut) opens the form
-  searchParams: Promise<{ action?: string }>;
+  // `?action=new` (the dashboard's "Add Contact" shortcut) opens the form;
+  // `q` and `page` are the search and the page of the list
+  searchParams: Promise<{ action?: string | string[]; q?: string | string[]; page?: string | string[] }>;
 };
 
 // The admin layout already checks the session; the actions check it again.
-async function ContactList({ openNew }: { openNew: boolean }) {
-  const result = await getContactsAction();
+async function ContactList({ openNew, search, page }: { openNew: boolean; search: string; page: string }) {
+  const result = await getContactsAction({ search, page });
 
   if (!result.success) {
     return (
@@ -38,7 +40,8 @@ async function ContactList({ openNew }: { openNew: boolean }) {
 
   return (
     <ContactManagement
-      contacts={result.data.contacts}
+      {...result.data}
+      search={search}
       serviceOptions={serviceOptions}
       openNew={openNew}
     />
@@ -46,11 +49,12 @@ async function ContactList({ openNew }: { openNew: boolean }) {
 }
 
 export default async function ContactsPage({ searchParams }: ContactsPageProps) {
-  const { action } = await searchParams;
+  const { action, q, page } = await searchParams;
+  const search = typeof q === "string" ? q.trim().slice(0, MAX_SEARCH_LENGTH) : "";
 
   return (
     <Suspense fallback={<ContactManagementSkeleton />}>
-      <ContactList openNew={action === "new"} />
+      <ContactList openNew={action === "new"} search={search} page={typeof page === "string" ? page : "1"} />
     </Suspense>
   );
 }

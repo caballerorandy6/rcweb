@@ -40,7 +40,8 @@ export default function NotFoundContent() {
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
         >
-          <source src="/404-background.webm" type="video/webm" />
+          {/* With reduced motion no source matches: nothing plays or downloads */}
+          <source src="/404-background.webm" type="video/webm" media="(prefers-reduced-motion: no-preference)" />
         </video>
 
         {/* Overlay gradients */}

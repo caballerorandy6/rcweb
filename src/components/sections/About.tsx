@@ -94,7 +94,7 @@ const About = async () => {
                   height={340}
                   sizes="(max-width: 768px) 100vw, 510px"
                   className="image-gradient rounded-2xl shadow-lg shadow-gray-900/50 hover:scale-105 transition-transform duration-300 ease-in-out border-2 border-gold/50 sepia w-full h-auto max-w-md lg:max-w-full animateProjectCard"
-                  priority
+                  preload
                 />
 
                 {/* Badge de ubicación */}

@@ -40,6 +40,7 @@ export default function PaymentSuccess({
         particleCount: 100,
         spread: 70,
         origin: { y: 0.6 },
+        disableForReducedMotion: true,
       });
 
       // No purchase event is sent to Google, Meta or LinkedIn from here: this

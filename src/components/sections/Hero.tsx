@@ -24,7 +24,7 @@ const Hero = async () => {
           src={heroImage}
           alt=""
           fill
-          priority
+          preload
           sizes="100vw"
           className="object-cover object-right md:object-center opacity-35"
           aria-hidden="true"

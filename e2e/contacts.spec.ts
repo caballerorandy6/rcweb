@@ -98,6 +98,63 @@ test.describe("admin contacts", () => {
   });
 });
 
+test.describe("admin contact pages", () => {
+  test.skip(!email || !password, "TEST_ADMIN_EMAIL / TEST_ADMIN_PASSWORD not set");
+  test.skip(!hasLocalDatabase, "writes test contacts by hand: local database only");
+
+  const stamp = Date.now().toString();
+  const tag = `E2E Page ${stamp}`;
+
+  test.beforeAll(async () => {
+    await db().contact.createMany({
+      data: Array.from({ length: 53 }, (_, i) => ({
+        // "a_b" and "a-b": the search takes "_" literally
+        name: `${tag} ${i === 0 ? "a_b" : i === 1 ? "a-b" : i}`,
+        source: "manual",
+        // Old, so they do not push the other tests' contacts off the first page
+        createdAt: new Date("2020-01-01T00:00:00Z"),
+      })),
+    });
+  });
+
+  test.afterAll(async () => {
+    await db().contact.deleteMany({ where: { name: { startsWith: tag } } });
+    await disconnect();
+  });
+
+  test("shows 50 at a time and keeps the search in the address", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/contacts");
+    const search = page.getByLabel("Search contacts");
+    const rows = page.getByRole("row");
+
+    await search.fill(tag);
+    await expect(page.getByText("1–50 of 53 matches")).toBeVisible({ timeout: 15_000 });
+    await expect(rows).toHaveCount(51); // header + 50
+
+    await page.getByRole("link", { name: "Next" }).click();
+    await expect(page.getByText("51–53 of 53 matches")).toBeVisible({ timeout: 15_000 });
+    await expect(rows).toHaveCount(4);
+    await expect(page.getByText("Page 2 of 2")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Next" })).toHaveCount(0);
+
+    await page.reload();
+    await expect(search).toHaveValue(tag);
+    await expect(rows).toHaveCount(4);
+
+    await page.goBack();
+    await expect(rows).toHaveCount(51);
+
+    await search.fill(`${tag} a_b`);
+    await expect(rows).toHaveCount(2);
+    await expect(page.getByRole("navigation", { name: "Contact pages" })).toHaveCount(0);
+
+    // Past the last page: the last one
+    await page.goto(`/contacts?q=${encodeURIComponent(tag)}&page=99`);
+    await expect(page.getByText("51–53 of 53 matches")).toBeVisible({ timeout: 15_000 });
+  });
+});
+
 test.describe("admin contact messages", () => {
   test.skip(!email || !password, "TEST_ADMIN_EMAIL / TEST_ADMIN_PASSWORD not set");
   test.skip(!hasLocalDatabase, "writes test contacts by hand: local database only");

@@ -75,7 +75,7 @@ export default async function BlogPost({ post }: BlogPostProps) {
               fill
               sizes="(max-width: 768px) 100vw, 896px"
               className="object-cover"
-              priority
+              preload
             />
           </div>
 

@@ -55,7 +55,7 @@ const Project = ({
           height={1000}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 384px, 400px"
           className="w-full h-36 object-cover rounded-t-2xl transition-transform duration-300 hover:scale-110"
-          priority={priority}
+          preload={priority}
         />
       </div>
 

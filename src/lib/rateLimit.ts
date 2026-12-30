@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
@@ -44,6 +43,22 @@ export function createLimiter({ prefix, limit, windowMs }: LimiterOptions) {
     return (oldest?.createdAt.getTime() ?? now) + windowMs;
   }
 
+  // Count and record under a lock on the key: two requests at the same instant
+  // must not both see "one left" and both get through
+  async function record(key: string, now: number) {
+    return prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${fullKey(key)}))`;
+      const recent = await countRecent(key, now, tx);
+      const hit = recent < limit ? await tx.rateLimitHit.create({ data: { key: fullKey(key) } }) : null;
+      return { recent, hit };
+    });
+  }
+
+  async function pruneSometimes(now: number) {
+    if (Math.random() >= 0.01) return;
+    await prisma.rateLimitHit.deleteMany({ where: { createdAt: { lt: new Date(now - RETENTION_MS) } } });
+  }
+
   function report(error: unknown) {
     Sentry.captureException(error, { tags: { feature: "rate-limit", prefix } });
   }
@@ -53,24 +68,11 @@ export function createLimiter({ prefix, limit, windowMs }: LimiterOptions) {
     async limit(key: string): Promise<RateLimitResult> {
       const now = Date.now();
       try {
-        // Count and record under a lock on the key: two requests at the same
-        // instant must not both see "one left" and both get through
-        const count = await prisma.$transaction(async (tx) => {
-          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${fullKey(key)}))`;
-          const recent = await countRecent(key, now, tx);
-          if (recent < limit) {
-            await tx.rateLimitHit.create({ data: { key: fullKey(key) } });
-          }
-          return recent;
-        });
+        const { recent: count } = await record(key, now);
         if (count >= limit) {
           return { success: false, limit, remaining: 0, reset: await resetAt(key, now) };
         }
-        if (Math.random() < 0.01) {
-          await prisma.rateLimitHit.deleteMany({
-            where: { createdAt: { lt: new Date(now - RETENTION_MS) } },
-          });
-        }
+        await pruneSometimes(now);
         return { success: true, limit, remaining: limit - count - 1, reset: now + windowMs };
       } catch (error) {
         report(error);
@@ -78,22 +80,26 @@ export function createLimiter({ prefix, limit, windowMs }: LimiterOptions) {
       }
     },
 
-    /** True while the key has reached the limit; records nothing */
-    async isBlocked(key: string): Promise<boolean> {
+    /**
+     * Records one hit and returns how to give that same hit back, or null when
+     * the key is already at its limit (nothing is recorded then).
+     */
+    async take(key: string): Promise<(() => Promise<void>) | null> {
+      const now = Date.now();
       try {
-        return (await countRecent(key, Date.now())) >= limit;
+        const { hit } = await record(key, now);
+        if (!hit) return null;
+        await pruneSometimes(now);
+        return async () => {
+          try {
+            await prisma.rateLimitHit.deleteMany({ where: { id: hit.id } });
+          } catch (error) {
+            report(error);
+          }
+        };
       } catch (error) {
         report(error);
-        return false;
-      }
-    },
-
-    /** Records one hit without checking the limit (e.g. a failed login) */
-    async hit(key: string): Promise<void> {
-      try {
-        await prisma.rateLimitHit.create({ data: { key: fullKey(key) } });
-      } catch (error) {
-        report(error);
+        return async () => {};
       }
     },
 
@@ -144,14 +150,17 @@ export const rateLimiters = {
   // texting in a loop must not flood it nor spend the email quota
   inboundSms: createLimiter({ prefix: "inbound-sms", limit: 5, windowMs: 60 * MINUTE }),
 
-  // Login: 5 failed attempts per account lock it for 15 minutes
-  login: createLimiter({ prefix: "login", limit: 5, windowMs: 15 * MINUTE }),
+  // Failed sign-ins, over 15 minutes. How they combine is in lib/loginGuard
+  loginPair: createLimiter({ prefix: "login-pair", limit: 5, windowMs: 15 * MINUTE }),
+  loginNetwork: createLimiter({ prefix: "login-network", limit: 20, windowMs: 15 * MINUTE }),
+  loginAccount: createLimiter({ prefix: "login-account", limit: 50, windowMs: 15 * MINUTE }),
+  loginDevice: createLimiter({ prefix: "login-device", limit: 5, windowMs: 15 * MINUTE }),
 };
 
 /**
  * Get client IP from request
  */
-export function getClientIp(request: NextRequest | Request): string {
+export function getClientIp(request: Request): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
   const realIp = request.headers.get("x-real-ip");
 
@@ -186,36 +195,6 @@ export async function checkActionRateLimit(
     return {
       success: false,
       error: "Too many requests. Please try again later.",
-    };
-  }
-
-  return { success: true };
-}
-
-/**
- * Rate limit check for route handlers; returns the 429 response when blocked.
- */
-export async function checkRateLimit(
-  request: NextRequest,
-  limiter: RateLimiter
-): Promise<{ success: boolean; response?: NextResponse }> {
-  const ip = getClientIp(request);
-  const { success, limit, reset, remaining } = await limiter.limit(ip);
-
-  if (!success) {
-    return {
-      success: false,
-      response: NextResponse.json(
-        { error: "Too many requests. Please try again later." },
-        {
-          status: 429,
-          headers: {
-            "X-RateLimit-Limit": limit.toString(),
-            "X-RateLimit-Remaining": remaining.toString(),
-            "X-RateLimit-Reset": reset.toString(),
-          },
-        }
-      ),
     };
   }
 
