@@ -1,12 +1,17 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { PaymentKind } from "@/generated/prisma/enums";
+import { toInvoiceEmailInfo } from "@/lib/invoice/emailState";
 import { toMilestone } from "@/lib/milestone/toMilestone";
+import { isStripeCharge, refundableAmount } from "@/lib/project/refunds";
 import { parseStoredBillingAddress } from "@/lib/tax/billingAddress";
 import type { AdminProjectDetail } from "@/types/project";
 
 /** The relations /projects/[id] needs, fetched in a single query */
 export const adminProjectDetailInclude = {
-  payments: { orderBy: { createdAt: "asc" } },
+  payments: {
+    orderBy: { createdAt: "asc" },
+    include: { manualRefunds: { orderBy: [{ refundedOn: "asc" }, { createdAt: "asc" }] } },
+  },
   invoices: { orderBy: { issueDate: "asc" } },
   milestones: { orderBy: { order: "asc" } },
   contact: { select: { id: true, name: true, leadStatus: true } },
@@ -21,7 +26,10 @@ export type AdminProjectDetailPayload = Prisma.ProjectGetPayload<{
 const PAYMENT_ORDER: Record<PaymentKind, number> = { deposit: 0, final: 1 };
 
 /** Prisma row → serializable shape for the admin detail page */
-export function toAdminProjectDetail(project: AdminProjectDetailPayload): AdminProjectDetail {
+export function toAdminProjectDetail(
+  project: AdminProjectDetailPayload,
+  now: Date = new Date()
+): AdminProjectDetail {
   return {
     id: project.id,
     projectCode: project.projectCode,
@@ -48,6 +56,13 @@ export function toAdminProjectDetail(project: AdminProjectDetailPayload): AdminP
         refundedAmount: p.refundedAmount,
         refundedAt: p.refundedAt?.toISOString() ?? null,
         disputeStatus: p.disputeStatus,
+        manuallyRefundable: isStripeCharge(p) ? 0 : refundableAmount(p),
+        manualRefunds: p.manualRefunds.map((r) => ({
+          id: r.id,
+          amount: r.amount,
+          refundedOn: r.refundedOn.toISOString(),
+          taxPending: p.stripeTaxTransactionId !== null && r.stripeTaxReversalId === null,
+        })),
       })),
     invoices: project.invoices.map((i) => ({
       id: i.id,
@@ -57,6 +72,7 @@ export function toAdminProjectDetail(project: AdminProjectDetailPayload): AdminP
       status: i.status,
       issueDate: i.issueDate.toISOString(),
       pdfUrl: i.pdfUrl,
+      email: toInvoiceEmailInfo(i, now),
     })),
     milestones: project.milestones.map(toMilestone),
     contact: project.contact,

@@ -72,3 +72,19 @@ export const QUOTE_STATUS_LABELS: Record<QuoteDisplayStatus, string> = {
   accepted: "Accepted",
   cancelled: "Cancelled",
 };
+
+/**
+ * Accepted, but with no project and no acceptance date: "Deposit received" was
+ * interrupted halfway, when it still reserved the quote before creating the
+ * project. A quote that is really accepted has both.
+ */
+export function isQuoteStuck(quote: Pick<Quote, "status" | "projectId" | "acceptedAt">): boolean {
+  return quote.status === "accepted" && quote.projectId === null && quote.acceptedAt === null;
+}
+
+/** isQuoteStuck, as a query */
+export const STUCK_QUOTES_WHERE = {
+  status: "accepted",
+  projectId: null,
+  acceptedAt: null,
+} as const;

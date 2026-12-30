@@ -2,6 +2,7 @@ import type { Resend } from "resend";
 import type Stripe from "stripe";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 import stripe from "@/lib/stripe";
 import { sendAdminPaymentIssueNotification } from "@/lib/email";
 import type { PaymentIssueKind } from "@/lib/email";
@@ -62,6 +63,41 @@ function findPaymentByPaymentIntent(paymentIntentId: string) {
   });
 }
 
+const MAX_WRITE_ATTEMPTS = 5;
+
+/**
+ * Applies what an event changes on a payment, computed from the row as it is.
+ * Two events can work on the same row at once (two partial refunds, a refund
+ * and a lost dispute), and the slower one must not write over the faster one
+ * from figures it read before: the UPDATE only matches the row it was computed
+ * from, and otherwise the row is read and computed again. Returns null when
+ * the event brings nothing new.
+ */
+async function applyToPayment<Patch extends Prisma.PaymentUncheckedUpdateManyInput>(
+  payment: PaymentWithProject,
+  patchFor: (current: PaymentWithProject) => Patch | null
+): Promise<Patch | null> {
+  let current = payment;
+  for (let attempt = 1; attempt <= MAX_WRITE_ATTEMPTS; attempt++) {
+    const patch = patchFor(current);
+    if (!patch) return null;
+    const { count } = await prisma.payment.updateMany({
+      where: {
+        id: current.id,
+        status: current.status,
+        refundedAmount: current.refundedAmount,
+        disputeId: current.disputeId,
+        disputeStatus: current.disputeStatus,
+      },
+      data: patch,
+    });
+    if (count === 1) return patch;
+    current = await prisma.payment.findUniqueOrThrow({ where: { id: current.id }, include: paymentInclude });
+  }
+  // The webhook answers 500 and Stripe delivers the event again later
+  throw new Error(`Payment ${payment.id} kept changing while an event was being recorded`);
+}
+
 function idOf(ref: string | { id: string } | null | undefined): string | null {
   if (!ref) return null;
   return typeof ref === "string" ? ref : ref.id;
@@ -73,6 +109,20 @@ export type ChargeLookup =
   | { kind: "pending" }
   /** Subscriptions, Payment Links, Dashboard charges… nothing to record */
   | { kind: "foreign" };
+
+/**
+ * A deposit of a quote that already has another project is a second payment: it
+ * was never recorded (reportUnrecordedDeposit) and never will be, so its refund
+ * has no row to wait for.
+ */
+async function isUnrecordedDeposit(metadata: Stripe.Metadata | null): Promise<boolean> {
+  if (!metadata?.quoteId) return false;
+  const quote = await prisma.quote.findUnique({
+    where: { id: metadata.quoteId },
+    select: { project: { select: { projectCode: true } } },
+  });
+  return Boolean(quote?.project && quote.project.projectCode !== metadata.projectCode);
+}
 
 /**
  * The Payment behind a Stripe charge. Rows created before the PaymentIntent
@@ -94,7 +144,9 @@ export async function findPaymentForCharge(paymentIntentId: string | null): Prom
   });
   if (!bySession) {
     const paymentType = session.metadata?.paymentType;
-    if (paymentType === "initial") return { kind: "pending" };
+    if (paymentType === "initial") {
+      return (await isUnrecordedDeposit(session.metadata)) ? { kind: "foreign" } : { kind: "pending" };
+    }
     if (paymentType !== "final") return { kind: "foreign" };
 
     // A final payment whose charge is settled by something else is a second
@@ -192,6 +244,23 @@ async function notify(
 const paymentUrl = (paymentIntentId: string) => `https://dashboard.stripe.com/payments/${paymentIntentId}`;
 const disputeUrl = (disputeId: string) => `https://dashboard.stripe.com/disputes/${disputeId}`;
 
+type SettledCharge = {
+  amount: number;
+  taxAmount: number;
+  stripeSessionId: string | null;
+  method: string;
+  status: string;
+};
+
+type UnrecordedPayment = {
+  /** The project whose charge was already settled */
+  project: { id: string; projectCode: string; name: string; email: string; planName: string };
+  sessionId: string;
+  /** Cents the customer paid in this session, tax included */
+  amountPaid: number;
+  paymentIntentId?: string;
+};
+
 /**
  * A Checkout Session for the final payment was paid, but the charge was
  * already settled: by another session, outside Stripe (Zelle, cash) or by a
@@ -201,18 +270,31 @@ const disputeUrl = (disputeId: string) => `https://dashboard.stripe.com/disputes
  */
 export async function reportUnrecordedFinalPayment(
   resend: Resend,
-  details: {
-    project: { id: string; projectCode: string; name: string; email: string; planName: string };
-    final: { amount: number; taxAmount: number; stripeSessionId: string | null; method: string; status: string };
-    sessionId: string;
-    /** Cents the customer paid in this session, tax included */
-    amountPaid: number;
-    paymentIntentId?: string;
-  }
+  { final, ...details }: UnrecordedPayment & { final: SettledCharge }
 ): Promise<string | undefined> {
-  const { project, final, sessionId, amountPaid, paymentIntentId } = details;
+  return reportUnrecordedPayment(resend, "final", final, details);
+}
 
-  Sentry.captureMessage("Final payment paid twice: second payment not recorded", {
+/**
+ * The deposit of a quote was paid by card when the quote already had its
+ * project: the admin had recorded it as Zelle or cash at that moment, or the
+ * customer paid from two sessions. Same outcome as a second final payment.
+ */
+export async function reportUnrecordedDeposit(
+  resend: Resend,
+  { deposit, ...details }: UnrecordedPayment & { deposit: SettledCharge }
+): Promise<string | undefined> {
+  return reportUnrecordedPayment(resend, "deposit", deposit, details);
+}
+
+async function reportUnrecordedPayment(
+  resend: Resend,
+  kind: keyof typeof CHARGE_LABELS,
+  settled: SettledCharge,
+  { project, sessionId, amountPaid, paymentIntentId }: UnrecordedPayment
+): Promise<string | undefined> {
+  const what = kind === "final" ? "Final payment" : "Deposit";
+  Sentry.captureMessage(`${what} paid twice: second payment not recorded`, {
     level: "error",
     tags: { feature: "stripe-webhook" },
     extra: {
@@ -221,9 +303,9 @@ export async function reportUnrecordedFinalPayment(
       sessionId,
       paymentIntentId,
       amountPaid,
-      recordedSessionId: final.stripeSessionId,
-      recordedMethod: final.method,
-      recordedStatus: final.status,
+      recordedSessionId: settled.stripeSessionId,
+      recordedMethod: settled.method,
+      recordedStatus: settled.status,
     },
   });
 
@@ -233,8 +315,8 @@ export async function reportUnrecordedFinalPayment(
     customerName: project.name,
     customerEmail: project.email,
     planName: project.planName,
-    chargeLabel: CHARGE_LABELS.final,
-    chargeTotal: chargeTotal(final),
+    chargeLabel: CHARGE_LABELS[kind],
+    chargeTotal: chargeTotal(settled),
     amount: amountPaid,
     adminProjectUrl: `${SITE_BASE_URL}${ADMIN_ROUTES.projects}/${project.id}`,
     stripeUrl: paymentIntentId ? paymentUrl(paymentIntentId) : "https://dashboard.stripe.com/payments",
@@ -265,16 +347,12 @@ export async function handleChargeRefunded(
   if (lookup.kind !== "found") return notFound(lookup, "Refund");
   const { payment } = lookup;
 
-  const patch = applyRefund(
-    payment,
-    { amountRefunded: charge.amount_refunded, refunded: charge.refunded },
-    now
+  const patch = await applyToPayment(payment, (current) =>
+    applyRefund(current, { amountRefunded: charge.amount_refunded, refunded: charge.refunded }, now)
   );
   if (!patch) {
     return { received: true, updated: false };
   }
-
-  await prisma.payment.update({ where: { id: payment.id }, data: patch });
 
   const emailError = await notify(resend, payment, "refund", {
     amount: patch.refundedAmount,
@@ -303,19 +381,16 @@ export async function handleDisputeCreated(
   const { payment } = lookup;
 
   const status = toDisputeStatus(dispute.status);
-  if (payment.disputeId === dispute.id) {
-    // Stripe does not order events: this one can arrive after the dispute was
-    // closed, and its snapshot (still open) must not undo the outcome
-    const alreadyClosed = payment.disputeStatus === "won" || payment.disputeStatus === "lost";
-    if (alreadyClosed || payment.disputeStatus === status) {
-      return { received: true, updated: false };
+  const patch = await applyToPayment(payment, (current) => {
+    if (current.disputeId === dispute.id) {
+      // Stripe does not order events: this one can arrive after the dispute was
+      // closed, and its snapshot (still open) must not undo the outcome
+      const alreadyClosed = current.disputeStatus === "won" || current.disputeStatus === "lost";
+      if (alreadyClosed || current.disputeStatus === status) return null;
     }
-  }
-
-  await prisma.payment.update({
-    where: { id: payment.id },
-    data: { disputeId: dispute.id, disputeStatus: status },
+    return { disputeId: dispute.id, disputeStatus: status };
   });
+  if (!patch) return { received: true, updated: false };
 
   const dueBy = dispute.evidence_details?.due_by;
   const emailError = await notify(resend, payment, "dispute_opened", {
@@ -359,15 +434,12 @@ export async function handleDisputeClosed(
     });
     return { received: true, warning: `Dispute closed with status ${dispute.status}` };
   }
-  if (payment.disputeId === dispute.id && payment.disputeStatus === status) {
-    return { received: true, updated: false };
-  }
-
-  const refund = status === "lost" ? applyLostDispute(payment, dispute.amount, now) : null;
-  await prisma.payment.update({
-    where: { id: payment.id },
-    data: { disputeId: dispute.id, disputeStatus: status, ...refund },
+  const patch = await applyToPayment(payment, (current) => {
+    if (current.disputeId === dispute.id && current.disputeStatus === status) return null;
+    const refund = status === "lost" ? applyLostDispute(current, dispute.amount, now) : null;
+    return { disputeId: dispute.id, disputeStatus: status, ...refund };
   });
+  if (!patch) return { received: true, updated: false };
 
   const emailError = await notify(resend, payment, status === "won" ? "dispute_won" : "dispute_lost", {
     amount: dispute.amount,

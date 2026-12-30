@@ -60,3 +60,31 @@ export async function recordOffStripeTax({
   );
   return transaction.id;
 }
+
+/**
+ * Records in Stripe Tax that money of a sale went back, following
+ * https://docs.stripe.com/tax/off-stripe ("Record refunds"). `amount` is this
+ * refund alone, tax included; Stripe splits it. A full reversal ignores earlier
+ * partial ones, so `full` is only for a single refund of everything.
+ */
+export async function reverseOffStripeTax({
+  transactionId,
+  reference,
+  amount,
+  full,
+}: {
+  transactionId: string;
+  reference: string;
+  amount: number;
+  full: boolean;
+}): Promise<string> {
+  const reversal = await stripe.tax.transactions.createReversal(
+    {
+      original_transaction: transactionId,
+      reference,
+      ...(full ? { mode: "full" } : { mode: "partial", flat_amount: -amount }),
+    },
+    { idempotencyKey: `tax-reversal-${reference}` }
+  );
+  return reversal.id;
+}

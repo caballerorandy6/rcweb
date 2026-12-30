@@ -9,8 +9,8 @@ import { auth } from "@/lib/auth";
 import { z } from "zod";
 import { buildFormSchema, type FormData } from "@/lib/zod";
 import { Resend } from "resend";
+import { sendCountedEmail } from "@/lib/sendEmailWithQuota";
 import * as Sentry from "@sentry/nextjs";
-import { checkAndReserveEmailQuota, releaseEmailQuota } from "@/lib/emailQuota";
 import { escapeHtml, sanitizeEmail, sanitizePhone } from "@/lib/sanitize";
 import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
 import { visitorReplyTo } from "@/lib/email/replyTo";
@@ -267,26 +267,9 @@ export const createContactAction = async (
       };
     }
 
-    // 5. Verificar y reservar cuota para el email al admin
-    const quotaCheck = await checkAndReserveEmailQuota(1);
-
-    if (!quotaCheck.canSend) {
-      // The lead is saved and shows in the admin, but nobody is told: make
-      // the missing notice visible
-      Sentry.captureMessage(`Contact form notice not sent: ${quotaCheck.message}`, {
-        level: "error",
-        tags: { feature: "contact-form" },
-      });
-      return {
-        success: true,
-        message: "Message received successfully!",
-        errors: {},
-      };
-    }
-
-    // 6. Enviar email al admin
+    // 5. Enviar email al admin
     try {
-      const { error: sendError } = await resend.emails.send({
+      const { error: sendError } = await sendCountedEmail(resend, {
           from: "RC Web Solutions <no-reply@rcweb.dev>",
           to: [ADMIN_EMAIL],
           // "Reply" goes to the visitor, not to the no-reply sender
@@ -377,11 +360,10 @@ export const createContactAction = async (
       // The contact is saved: the visitor must not read "failed" and send it
       // again. The admin learns of the missing notice through Sentry.
       console.error("❌ Failed to send email:", emailError);
-      await releaseEmailQuota(1);
       Sentry.captureException(emailError, { tags: { feature: "contact-form" } });
     }
 
-    // 7. Confirmación al visitante. El contacto ya está guardado, así que un
+    // 6. Confirmación al visitante. El contacto ya está guardado, así que un
     // fallo aquí no debe convertir el envío del formulario en un error.
     if (email) {
       const confirmation = await sendContactConfirmationEmail({

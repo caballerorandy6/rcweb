@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 
-const { findEmails, findPhones, updatePhones, findTexts, update, create, createMessage, quota, send, auth, checkActionRateLimit, verifyRecaptcha } = vi.hoisted(() => ({
+const { findEmails, findPhones, updatePhones, findTexts, update, create, createMessage, send, auth, checkActionRateLimit, verifyRecaptcha } = vi.hoisted(() => ({
   // Lookups by email (ContactEmail rows) and by phone (ContactPhone rows)
   findEmails: vi.fn(),
   findPhones: vi.fn(),
@@ -11,8 +11,7 @@ const { findEmails, findPhones, updatePhones, findTexts, update, create, createM
   create: vi.fn(),
   // A message saved by itself, under the contact another submission created
   createMessage: vi.fn(),
-  // The daily email quota and the notice to the admin
-  quota: vi.fn(),
+  // The notice to the admin
   send: vi.fn(),
   auth: vi.fn(),
   checkActionRateLimit: vi.fn(),
@@ -37,10 +36,9 @@ vi.mock("@/lib/auth", () => ({ auth }));
 vi.mock("@/lib/reportError", () => ({ reportError: vi.fn() }));
 vi.mock("@/lib/rateLimit", () => ({ checkActionRateLimit, rateLimiters: { contact: {} } }));
 vi.mock("@/lib/recaptchaServer", () => ({ verifyRecaptcha }));
-// Out of quota unless a test says otherwise (arrange): the action stops after
-// saving the contact, before any email
+// The daily counter is out of reach: it never decides whether an email goes out
 vi.mock("@/lib/emailQuota", () => ({
-  checkAndReserveEmailQuota: quota,
+  countEmails: vi.fn().mockRejectedValue(new Error("counter down")),
   releaseEmailQuota: vi.fn(),
 }));
 vi.mock("@/lib/email/senders/sendContactConfirmationEmail", () => ({ sendContactConfirmationEmail: vi.fn() }));
@@ -82,8 +80,7 @@ const savedPhone = (row = {}) => ({
   ...row,
 });
 
-function arrange({ admin = false, limited = false, canSend = false } = {}) {
-  quota.mockResolvedValue({ canSend, message: "test" });
+function arrange({ admin = false, limited = false } = {}) {
   send.mockResolvedValue({ error: null });
   vi.mocked(sendContactConfirmationEmail).mockResolvedValue({ success: true });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -262,18 +259,19 @@ describe("createContactAction, the visitor's message", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("is saved when the daily email quota is used up, and no email goes out", async () => {
-    arrange({ canSend: false });
+  it("tells the admin and the visitor even when the daily counter fails", async () => {
+    arrange();
 
     const result = await createContactAction(written, "token", started());
 
     expect(result.success).toBe(true);
     expect(create.mock.calls[0][0].data.messages).toEqual({ create: row });
-    expect(send).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledOnce();
+    expect(sendContactConfirmationEmail).toHaveBeenCalledOnce();
   });
 
   it("is saved before the notice to the admin, so a Resend failure does not lose it", async () => {
-    arrange({ canSend: true });
+    arrange();
     send.mockImplementation(async () => {
       // The contact and its message are already written when the email is tried
       expect(create).toHaveBeenCalledOnce();
@@ -288,7 +286,7 @@ describe("createContactAction, the visitor's message", () => {
   });
 
   it("lets the admin reply to the visitor from the notice", async () => {
-    arrange({ canSend: true });
+    arrange();
 
     await createContactAction(written, "token", started());
 
@@ -432,7 +430,7 @@ describe("createContactAction, admin", () => {
   });
 
   it("saves no message and sends no email for a contact added by hand", async () => {
-    arrange({ admin: true, canSend: true });
+    arrange({ admin: true });
     const typed = { ...form, message: "Met at the chamber breakfast" };
 
     await createContactAction(typed, undefined, undefined, "manual");
