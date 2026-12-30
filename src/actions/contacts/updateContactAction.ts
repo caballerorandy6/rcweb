@@ -8,6 +8,9 @@ import { requireAdmin } from "@/lib/authGuard";
 import { LeadStatus } from "@/generated/prisma/enums";
 import { toE164 } from "@/lib/phone";
 import { grantSms, isSmsStopped, withdrawSms } from "@/lib/sms/consent";
+import { normalizeEmail } from "@/lib/contactEmail";
+import { suppressedAddresses } from "@/lib/emailCampaign/suppression";
+import { SUPPRESSION_VERBS } from "@/lib/emailCampaign/deliveryRules";
 
 const UpdateContactSchema = z
   .object({
@@ -43,11 +46,44 @@ async function readSmsChanges(contactId: string, sms: NonNullable<UpdateContactI
   return changes;
 }
 
+/**
+ * What switching marketing emails on means for a contact whose addresses
+ * campaigns skip. A spam complaint counts as an unsubscribe by the person:
+ * the switch is refused. A bounced or blocked address stays skipped, and the
+ * admin is told so instead of believing it was reactivated.
+ */
+async function readEmailConsentChange(contactId: string): Promise<{ error: string } | { notice?: string }> {
+  const contact = await prisma.contact.findUnique({
+    where: { id: contactId },
+    select: { marketingConsent: true, emails: { select: { email: true } } },
+  });
+  if (!contact || contact.marketingConsent) return {};
+  const suppressed = await suppressedAddresses();
+  const skipped = contact.emails.flatMap(({ email }) => {
+    const reason = suppressed.get(normalizeEmail(email));
+    return reason ? [{ email, reason }] : [];
+  });
+  const complaint = skipped.find(({ reason }) => reason === "complaint");
+  if (complaint) {
+    return {
+      error: `${complaint.email} ${SUPPRESSION_VERBS.complaint}, which counts as unsubscribing: marketing emails stay off for this contact`,
+    };
+  }
+  if (skipped.length === 0) return {};
+  const list = skipped.map(({ email, reason }) => `${email} ${SUPPRESSION_VERBS[reason]}`).join("; ");
+  return {
+    notice:
+      skipped.length === contact.emails.length
+        ? `Saved, but campaigns will still skip this contact: ${list}. Add an address that works.`
+        : `Saved. Campaigns will still skip ${list}.`,
+  };
+}
+
 /** Edit a contact's name, email consent, SMS permissions or pipeline status from the admin list */
 export async function updateContactAction(
   id: string,
   input: UpdateContactInput
-): Promise<ActionResultSimple> {
+): Promise<ActionResultSimple & { notice?: string }> {
   try {
     const authCheck = await requireAdmin();
     if (!authCheck.authorized) {
@@ -68,13 +104,18 @@ export async function updateContactAction(
       return { success: false, error: changes };
     }
 
+    const emailChange = data.marketingConsent === true ? await readEmailConsentChange(id) : {};
+    if ("error" in emailChange) {
+      return { success: false, error: emailChange.error };
+    }
+
     await prisma.contact.update({ where: { id }, data });
     for (const { number, granted } of changes) {
       if (!granted) await withdrawSms(number);
       else if ((await grantSms(number, "admin")) === "stopped") return { success: false, error: stoppedError(number) };
     }
 
-    return { success: true };
+    return emailChange.notice ? { success: true, notice: emailChange.notice } : { success: true };
   } catch (error) {
     reportError("Error updating contact", error, { tags: { feature: "contacts" } });
     return { success: false, error: "Failed to update contact" };

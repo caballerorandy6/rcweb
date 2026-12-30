@@ -282,6 +282,8 @@ Google Analytics is not loaded on the pages We send You a private link to: quote
 
 We send marketing emails to people who asked to receive them and to Our existing contacts. Every marketing email includes an unsubscribe link, and You can unsubscribe at any time. Unsubscribing stops marketing emails only: it does not affect text messages, which you stop by texting STOP.
 
+To avoid writing to addresses that no longer work, We ask Our email provider, Resend, what happened to each marketing email: whether it was delivered, bounced or was marked as spam. We save that result together with the email address. An address that bounces permanently, or from which Our email is marked as spam, receives no more marketing emails, and We treat a spam report as a request to unsubscribe. We keep that address on a list of addresses not to write to, so that it is not added back by mistake. This does not affect the emails You need for Your project, such as quotes, invoices and notices.
+
 #### Resend
 
 Their Privacy Policy can be viewed at: [https://resend.com/legal/privacy-policy](https://resend.com/legal/privacy-policy)

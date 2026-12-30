@@ -3,6 +3,7 @@
 import { reportError } from "@/lib/reportError";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/authGuard";
+import { campaignRecipients } from "@/lib/emailCampaign/recipients";
 
 const NO_CONTACTS = { eligible: 0, total: 0, percentage: 0 };
 const NO_EMAILS = { eligibleEmails: 0, totalEmails: 0, consentPercentage: 0 };
@@ -14,15 +15,9 @@ export const getNumberOfEligibleContactsAction = async () => {
   if (!authCheck.authorized) return NO_CONTACTS;
 
   try {
-    // Total de contactos con consentimiento Y que tienen email
-    const eligible = await prisma.contact.count({
-      where: {
-        marketingConsent: true,
-        emails: {
-          some: {}, // Al menos un email
-        },
-      },
-    });
+    // Contacts a campaign can reach: marketing emails on and at least one
+    // address that has not bounced or reported spam
+    const { contacts: eligible } = await campaignRecipients();
 
     // Total de contactos
     const total = await prisma.contact.count();
@@ -46,14 +41,8 @@ export const getNumberOfEligibleEmailsAction = async () => {
   if (!authCheck.authorized) return NO_EMAILS;
 
   try {
-    // Emails de contactos con consentimiento
-    const eligibleEmails = await prisma.contactEmail.count({
-      where: {
-        contact: {
-          marketingConsent: true,
-        },
-      },
-    });
+    // The addresses the next campaign would write to (bounced and reported ones are out)
+    const eligibleEmails = (await campaignRecipients()).recipients.length;
 
     // Total de emails en el sistema
     const totalEmails = await prisma.contactEmail.count();

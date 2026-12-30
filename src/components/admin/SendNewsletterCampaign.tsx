@@ -17,7 +17,16 @@ import {
   createAndSendBatchCampaign,
   continueBatchCampaign,
   getAllCampaigns,
+  refreshCampaignDeliveryAction,
 } from "@/actions/campaigns/sendBatchNewsletterAction";
+import {
+  BOUNCE_RATE_LIMIT,
+  bounceRate,
+  deliveryTotal,
+  formatRate,
+  isOverBounceLimit,
+  type DeliveryCounts,
+} from "@/lib/emailCampaign/deliveryRules";
 
 interface Stats {
   contacts: {
@@ -41,6 +50,49 @@ interface Campaign {
   totalEmails: number;
   status: string;
   lastBatchSentAt: Date | null;
+  /** How the campaign's emails ended, as of the last check with Resend */
+  delivery?: DeliveryCounts;
+  /** The same for its last batch only */
+  lastBatch?: DeliveryCounts;
+  deliveryCheckedAt?: Date | null;
+}
+
+type CampaignNotice = { campaignId: string; success: boolean; message: string; needsBounceConfirmation?: boolean };
+
+/** Delivered, bounced and spam complaints of a campaign, as Resend reported them */
+export function CampaignDeliveryResults({ campaign }: { campaign: Campaign }) {
+  const delivery = campaign.delivery;
+  if (!delivery || deliveryTotal(delivery) === 0) return null;
+  const figures = [
+    { label: "Delivered", value: delivery.delivered, className: "text-green-400" },
+    { label: "Bounced", value: delivery.bounced, className: delivery.bounced > 0 ? "text-red-400" : "text-gray-300" },
+    {
+      label: "Spam complaints",
+      value: delivery.complained,
+      className: delivery.complained > 0 ? "text-red-400" : "text-gray-300",
+    },
+    { label: "Awaiting result", value: delivery.awaiting, className: "text-gray-300" },
+    ...(delivery.suppressed > 0
+      ? [{ label: "Held back by Resend", value: delivery.suppressed, className: "text-gray-300" }]
+      : []),
+  ];
+  return (
+    <div className="mb-3">
+      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {figures.map((figure) => (
+          <div key={figure.label} className="rounded-lg bg-gray-900/60 px-3 py-2">
+            <dt className="text-xs text-gray-400">{figure.label}</dt>
+            <dd className={`text-lg font-semibold tabular-nums ${figure.className}`}>{figure.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 text-xs text-gray-400">
+        {campaign.deliveryCheckedAt
+          ? `Results checked in Resend on ${formatDateTime(campaign.deliveryCheckedAt)}`
+          : "Results not checked in Resend yet"}
+      </p>
+    </div>
+  );
 }
 
 interface SendNewsletterCampaignProps {
@@ -61,6 +113,9 @@ export default function SendNewsletterCampaign({
   const [stats] = useState<Stats>(initialStats);
   const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
   const [showCampaigns, setShowCampaigns] = useState(false);
+  // What the last action on a campaign of the history answered, shown in its card
+  const [campaignNotice, setCampaignNotice] = useState<CampaignNotice | null>(null);
+  const [deliveryNotice, setDeliveryNotice] = useState<{ success: boolean; message: string } | null>(null);
   const [result, setResult] = useState<{
     success: boolean;
     message: string;
@@ -124,11 +179,7 @@ export default function SendNewsletterCampaign({
     setLoading(false);
 
     if (response.success && !testMode) {
-      // Refresh campaigns list
-      const campaignsData = await getAllCampaigns();
-      if (campaignsData.success) {
-        setCampaigns(campaignsData.campaigns as Campaign[]);
-      }
+      await refreshCampaigns();
 
       setSubject("");
       setContent("");
@@ -137,20 +188,40 @@ export default function SendNewsletterCampaign({
   };
 
   // Continuar una campaña existente
-  const handleContinueCampaign = async (campaignId: string) => {
-    setLoading(true);
-    setResult(null);
-
-    const response = await continueBatchCampaign(campaignId);
-
-    setResult(response);
-    setLoading(false);
-
-    // Refresh campaigns list
+  const refreshCampaigns = async () => {
     const campaignsData = await getAllCampaigns();
     if (campaignsData.success) {
       setCampaigns(campaignsData.campaigns as Campaign[]);
     }
+  };
+
+  // The server checks bounces in Resend first. If the last batch bounced over
+  // the limit it sends nothing and asks: the admin confirms in the card
+  const handleContinueCampaign = async (campaignId: string, confirmHighBounceRate = false) => {
+    setLoading(true);
+    setResult(null);
+    setCampaignNotice(null);
+
+    const response = await continueBatchCampaign(campaignId, { confirmHighBounceRate });
+
+    setCampaignNotice({
+      campaignId,
+      success: response.success,
+      message: response.message,
+      needsBounceConfirmation: response.needsBounceConfirmation,
+    });
+    setLoading(false);
+    await refreshCampaigns();
+  };
+
+  // Asks Resend how the sent emails ended, without sending anything
+  const handleCheckDelivery = async () => {
+    setLoading(true);
+    setDeliveryNotice(null);
+    const response = await refreshCampaignDeliveryAction();
+    setDeliveryNotice(response);
+    setLoading(false);
+    await refreshCampaigns();
   };
 
   const useTemplate = () => {
@@ -1059,6 +1130,30 @@ export default function SendNewsletterCampaign({
 
           {showCampaigns && campaigns.length > 0 && (
             <div className="mt-4 space-y-4 font-inter">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-gray-400 min-w-0 flex-1 basis-64">
+                  Delivered, bounced and spam complaints come from Resend. They are checked before every batch.
+                </p>
+                <button
+                  onClick={handleCheckDelivery}
+                  disabled={loading}
+                  className="px-4 py-2 border border-gold/50 text-gold rounded-lg text-sm font-semibold hover:bg-gold/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? "Checking…" : "Check delivery results"}
+                </button>
+              </div>
+              {deliveryNotice ? (
+                <p
+                  role={deliveryNotice.success ? "status" : "alert"}
+                  className={`p-3 rounded-lg text-sm ${
+                    deliveryNotice.success
+                      ? "bg-green-900/20 border border-green-500/30 text-green-300"
+                      : "bg-red-900/20 border border-red-500/30 text-red-300"
+                  }`}
+                >
+                  {deliveryNotice.message}
+                </p>
+              ) : null}
               {campaigns.map((campaign) => {
                 const progress = Math.round(
                   (campaign.emailsSent / campaign.totalEmails) * 100
@@ -1074,6 +1169,10 @@ export default function SendNewsletterCampaign({
                 const minutesRemaining = lastBatch
                   ? Math.max(0, Math.ceil((nextQuotaReset(lastBatch).getTime() - now.getTime()) / 60000))
                   : 0;
+
+                const notice = campaignNotice?.campaignId === campaign.id ? campaignNotice : null;
+                const askingToConfirm = notice?.needsBounceConfirmation === true;
+                const lastBatchOverLimit = isInProgress && !!campaign.lastBatch && isOverBounceLimit(campaign.lastBatch);
 
                 return (
                   <div
@@ -1122,8 +1221,47 @@ export default function SendNewsletterCampaign({
                       </div>
                     </div>
 
+                    <CampaignDeliveryResults campaign={campaign} />
+
+                    {lastBatchOverLimit && campaign.lastBatch && !askingToConfirm ? (
+                      <p className="mb-3 p-3 rounded-lg text-sm bg-red-900/20 border border-red-500/30 text-red-300">
+                        {`High bounce rate: ${campaign.lastBatch.bounced} of the ${deliveryTotal(campaign.lastBatch)} emails in the last batch bounced (${formatRate(bounceRate(campaign.lastBatch))}; the limit is ${formatRate(BOUNCE_RATE_LIMIT)}). The next batch will ask you to confirm.`}
+                      </p>
+                    ) : null}
+
+                    {notice ? (
+                      <div
+                        role={notice.success ? "status" : "alert"}
+                        className={`mb-3 p-3 rounded-lg text-sm ${
+                          notice.success
+                            ? "bg-green-900/20 border border-green-500/30 text-green-300"
+                            : "bg-red-900/20 border border-red-500/30 text-red-300"
+                        }`}
+                      >
+                        <p>{notice.message}</p>
+                        {askingToConfirm ? (
+                          <div className="mt-3 flex flex-wrap gap-3">
+                            <button
+                              onClick={() => handleContinueCampaign(campaign.id, true)}
+                              disabled={loading}
+                              className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {loading ? "Sending…" : "Send the next batch anyway"}
+                            </button>
+                            <button
+                              onClick={() => setCampaignNotice(null)}
+                              disabled={loading}
+                              className="px-4 py-2 border border-gray-500 text-gray-200 rounded-lg hover:bg-gray-700/50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
+                            >
+                              Do not send
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+
                     {/* Continue Button */}
-                    {isInProgress && (
+                    {isInProgress && !askingToConfirm && (
                       <div className="mt-3">
                         {canSendNext ? (
                           <button
@@ -1173,6 +1311,10 @@ export default function SendNewsletterCampaign({
               {`• Campaigns pause when the day's ${CAMPAIGN_DAILY_LIMIT} campaign emails are used (${TRANSACTIONAL_RESERVE} of Resend's ${DAILY_LIMIT} stay free for quotes, invoices and notices)`}
             </li>
             <li>• Continue the next day: the limit resets at midnight UTC</li>
+            <li>
+              • Before every batch the site asks Resend what happened to earlier emails: addresses that bounced for
+              good or reported spam get no more campaigns
+            </li>
             <li>{`• Replies to a campaign arrive at ${COMPANY.contactEmail}`}</li>
             <li>• Always test before sending to all contacts</li>
             <li>• Keep subject lines under 50 characters</li>
