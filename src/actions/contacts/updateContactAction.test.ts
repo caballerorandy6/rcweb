@@ -72,8 +72,17 @@ describe("updateContactAction", () => {
     expect(contact.update).toHaveBeenCalled();
   });
 
-  it("says so when every address of the contact bounced", async () => {
+  it("refuses to switch marketing emails on when every address bounced: the next check would switch them off", async () => {
     emailSuppression.findMany.mockResolvedValue([{ email: "ana@example.com", reason: "bounce" }]);
+
+    const result = await updateContactAction(CONTACT, { marketingConsent: true });
+
+    expect(result).toMatchObject({ success: false, error: expect.stringContaining("marketing emails stay off for this contact") });
+    expect(contact.update).not.toHaveBeenCalled();
+  });
+
+  it("saves it with a notice when the only address is blocked in Resend", async () => {
+    emailSuppression.findMany.mockResolvedValue([{ email: "ana@example.com", reason: "manual" }]);
 
     const result = await updateContactAction(CONTACT, { marketingConsent: true });
 

@@ -24,6 +24,8 @@ export interface Campaign {
   pausedAt?: Date | null;
   /** Its last batch bounced over the limit and nobody has accepted it yet */
   bouncesOverLimit?: boolean;
+  /** It goes on to its end however many emails bounce; off, it pauses over the limit */
+  sendDespiteBounces?: boolean;
   /** Last time the daily run could not send its batch, and why */
   skippedAt?: Date | null;
   skipReason?: string | null;
@@ -84,7 +86,7 @@ export function CampaignDeliveryResults({ campaign }: { campaign: Campaign }) {
 function pauseText(campaign: Campaign): string {
   const { lastBatch } = campaign;
   if (campaign.bouncesOverLimit && lastBatch) {
-    return `Paused because of bounces: ${lastBatch.bounced} of the ${deliveryTotal(lastBatch)} emails in the last batch bounced (${formatRate(bounceRate(lastBatch))}; the limit is ${formatRate(BOUNCE_RATE_LIMIT)}). Those addresses are already excluded. Nothing goes out until you resume it.`;
+    return `Paused because of bounces: ${lastBatch.bounced} of the ${deliveryTotal(lastBatch)} emails in the last batch bounced (${formatRate(bounceRate(lastBatch))}; the limit is ${formatRate(BOUNCE_RATE_LIMIT)}). Those addresses are already excluded. Nothing goes out until you resume it, and then it keeps sending even if more bounce.`;
   }
   const since = campaign.pausedAt ? ` on ${formatDateTime(campaign.pausedAt)}` : "";
   if (campaign.pauseReason === "manual") return `You paused this campaign${since}. Nothing goes out until you resume it.`;
@@ -104,6 +106,7 @@ interface CampaignCardProps {
   onSendNow: () => void;
   onPause: () => void;
   onResume: (confirmHighBounceRate: boolean) => void;
+  onSendDespiteBounces: (on: boolean) => void;
   onDismissNotice: () => void;
 }
 
@@ -116,6 +119,7 @@ export default function CampaignCard({
   onSendNow,
   onPause,
   onResume,
+  onSendDespiteBounces,
   onDismissNotice,
 }: CampaignCardProps) {
   const isCompleted = campaign.status === "completed";
@@ -127,6 +131,8 @@ export default function CampaignCard({
   const now = new Date();
   const lastBatchSentAt = campaign.lastBatchSentAt ? new Date(campaign.lastBatchSentAt) : null;
   const skippedAt = campaign.skippedAt ? new Date(campaign.skippedAt) : null;
+  const keepsSending = campaign.sendDespiteBounces === true;
+  const limit = formatRate(BOUNCE_RATE_LIMIT);
   const askingToConfirm = isPaused && notice?.needsBounceConfirmation === true;
 
   const [label, badge] = isCompleted
@@ -199,6 +205,32 @@ export default function CampaignCard({
         </p>
       ) : null}
 
+      {/* Paused by bounces, resuming it is the decision: no second control */}
+      {isOpen(campaign) && !(isPaused && campaign.bouncesOverLimit) ? (
+        <div className="mb-3 p-3 rounded-lg text-sm bg-gray-700/30 text-gray-300">
+          <p>
+            {"If many emails bounce: "}
+            <span className="text-white font-semibold">
+              {keepsSending ? "keeps sending until it ends" : `pauses above ${limit}`}
+            </span>
+          </p>
+          <label className="mt-2 flex items-start gap-3 cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-50">
+            <input
+              type="checkbox"
+              checked={keepsSending}
+              disabled={loading}
+              onChange={(e) => onSendDespiteBounces(e.target.checked)}
+              aria-describedby={`bounces-${campaign.id}`}
+              className="mt-0.5 size-4 shrink-0 accent-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            />
+            {`Keep sending even if more than ${limit} of a batch bounces`}
+          </label>
+          <p id={`bounces-${campaign.id}`} className="mt-1 text-xs text-gray-400">
+            Bounced addresses never get another campaign, with this on or off.
+          </p>
+        </div>
+      ) : null}
+
       {notice ? (
         <div
           role={notice.success ? "status" : "alert"}
@@ -216,7 +248,7 @@ export default function CampaignCard({
                 disabled={loading}
                 className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? "Resuming…" : "Resume anyway"}
+                {loading ? "Resuming…" : "Resume and keep sending"}
               </button>
               <button onClick={onDismissNotice} disabled={loading} className={SECONDARY_BUTTON}>
                 Keep it paused

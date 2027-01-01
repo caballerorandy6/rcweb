@@ -128,6 +128,7 @@ export function fakeDatabase() {
       totalEmails: 0,
       lastBatchSentAt: null,
       autoSend: false,
+      sendDespiteBounces: false,
       pauseReason: null,
       pausedAt: null,
       bouncesAcceptedFor: null,

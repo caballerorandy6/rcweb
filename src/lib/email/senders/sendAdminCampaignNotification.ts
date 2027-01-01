@@ -28,7 +28,7 @@ export async function sendCampaignPausedNotification(campaign: Notice & { remain
       ${row("Last batch", `${lastBatch.bounced} of ${deliveryTotal(lastBatch)} emails bounced (${formatRate(bounceRate(lastBatch))}; the limit is ${formatRate(BOUNCE_RATE_LIMIT)})`)}
       ${row("Sent so far", campaign.sent)}
       ${row("Still to send", campaign.remaining)}
-      <p>No more batches go out until you resume the campaign. The addresses that bounced are already excluded.</p>
+      <p>No more batches go out until you resume the campaign. The addresses that bounced are already excluded. If you resume it, it keeps sending until it ends, even if more emails bounce.</p>
       ${panelLink}
     `,
   });

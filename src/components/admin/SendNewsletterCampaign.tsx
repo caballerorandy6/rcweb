@@ -21,6 +21,7 @@ import {
   pauseCampaignAction,
   refreshCampaignDeliveryAction,
   resumeCampaignAction,
+  setSendDespiteBouncesAction,
   type CampaignActionResponse,
 } from "@/actions/campaigns/sendBatchNewsletterAction";
 
@@ -1162,6 +1163,9 @@ export default function SendNewsletterCampaign({
                   onResume={(confirmHighBounceRate) =>
                     runCampaignAction(campaign.id, () => resumeCampaignAction(campaign.id, { confirmHighBounceRate }))
                   }
+                  onSendDespiteBounces={(on) =>
+                    runCampaignAction(campaign.id, () => setSendDespiteBouncesAction(campaign.id, on))
+                  }
                   onDismissNotice={() => setCampaignNotice(null)}
                 />
               ))}
@@ -1186,11 +1190,15 @@ export default function SendNewsletterCampaign({
             </li>
             <li>• The next batches go out on their own every day until nobody is left. You get an email when a campaign ends</li>
             <li>
-              {`• If more than ${formatRate(BOUNCE_RATE_LIMIT)} of a batch bounces, the campaign pauses and you get an email: it goes on only if you resume it`}
+              {`• If more than ${formatRate(BOUNCE_RATE_LIMIT)} of a batch bounces, the campaign pauses and you get an email. Resume it, or tick “Keep sending” in its card, and it goes on until it ends even if more bounce`}
             </li>
             <li>
               • Before every batch the site asks Resend what happened to earlier emails: addresses that bounced for
               good or reported spam get no more campaigns
+            </li>
+            <li>
+              • A contact whose addresses all bounced for good switches to Email No in Contacts. With another address
+              that works, only the bounced one is skipped
             </li>
             <li>{`• Replies to a campaign arrive at ${COMPANY.contactEmail}`}</li>
             <li>• Always test before sending to all contacts</li>

@@ -1,12 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail } from "@/lib/contactEmail";
 import { optOutEmail } from "@/lib/emailOptOut";
+import { hasOnlyDeadAddresses } from "@/lib/emailCampaign/deliveryRules";
 import type { EmailSuppressionReason } from "@/generated/prisma/enums";
 
 // The addresses campaigns no longer write to: a hard bounce, a spam complaint
 // or a block set by hand in Resend. The row belongs to the address, not to a
 // contact, and nothing in the panel lifts it. This is the only module that
-// writes the table. Transactional emails do not read it.
+// writes the table, and the one that turns marketing emails off for a contact
+// left with no address that works. Transactional emails do not read it.
 
 export type SuppressionEntry = {
   email: string;
@@ -67,4 +69,29 @@ export async function recordSuppressions(entries: SuppressionEntry[]): Promise<n
     if (entry.reason === "complaint") await optOutEmail(entry.email);
   }
   return fresh.length;
+}
+
+/**
+ * Turns marketing emails off for the contacts whose addresses are all dead,
+ * at least one of them because it bounced for good. A contact with another
+ * address that works keeps them on: campaigns only skip the dead one. It looks
+ * at every saved bounce, not only the new ones. Returns how many it changed.
+ */
+export async function optOutBouncedContacts(): Promise<number> {
+  const [contacts, suppressed] = await Promise.all([
+    prisma.contact.findMany({
+      where: { marketingConsent: true, emails: { some: {} } },
+      select: { id: true, emails: { select: { email: true } } },
+    }),
+    suppressedAddresses(),
+  ]);
+  const ids = contacts
+    .filter(({ emails }) => hasOnlyDeadAddresses(emails.map(({ email }) => suppressed.get(normalizeEmail(email)))))
+    .map(({ id }) => id);
+  if (ids.length === 0) return 0;
+  const { count } = await prisma.contact.updateMany({
+    where: { id: { in: ids }, marketingConsent: true },
+    data: { marketingConsent: false },
+  });
+  return count;
 }

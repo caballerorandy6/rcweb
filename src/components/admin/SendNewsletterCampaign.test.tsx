@@ -8,6 +8,7 @@ vi.mock("@/actions/campaigns/sendBatchNewsletterAction", () => ({
   pauseCampaignAction: vi.fn(),
   resumeCampaignAction: vi.fn(),
   refreshCampaignDeliveryAction: vi.fn(),
+  setSendDespiteBouncesAction: vi.fn(),
 }));
 
 import SendNewsletterCampaign from "./SendNewsletterCampaign";
@@ -134,6 +135,7 @@ describe("CampaignCard", () => {
         onSendNow={vi.fn()}
         onPause={vi.fn()}
         onResume={vi.fn()}
+        onSendDespiteBounces={vi.fn()}
         onDismissNotice={vi.fn()}
       />
     );
@@ -174,14 +176,26 @@ describe("CampaignCard", () => {
       { autoSend: false, bouncesOverLimit: true, lastBatch },
       { success: false, message: "8 of the 80 bounced.", needsBounceConfirmation: true }
     );
-    expect(html).toContain("Resume anyway");
+    expect(html).toContain("Resume and keep sending");
     expect(html).toContain("Keep it paused");
     expect(html).not.toContain("Resume campaign");
+  });
+
+  it("says what an active campaign does when many emails bounce, and lets it be changed", () => {
+    const off = card({});
+    expect(off).toContain("pauses above 5%");
+    expect(off).toContain('type="checkbox"');
+    expect(off).not.toContain('checked=""');
+    const on = card({ sendDespiteBounces: true });
+    expect(on).toContain("keeps sending until it ends");
+    expect(on).toContain('checked=""');
+    expect(on).not.toContain("pauses above 5%");
   });
 
   it("offers nothing on a campaign that ended", () => {
     const html = card({ status: "completed", autoSend: false, emailsSent: 427 });
     expect(html).toContain("Campaign completed successfully");
     expect(html).not.toContain("<button");
+    expect(html).not.toContain("<input");
   });
 });

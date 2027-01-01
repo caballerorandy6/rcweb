@@ -136,6 +136,9 @@ model EmailCampaign {
   pausedAt        DateTime?
   // The batch (its lastBatchSentAt) whose high bounce rate the admin accepted
   bouncesAcceptedFor DateTime?
+  // The admin decided that this campaign goes on to its end however many
+  // emails bounce. Off: over 5% of bounces in the last batch pauses it
+  sendDespiteBounces Boolean @default(false)
   // An email the admin is still owed about this campaign: set with the change
   // it tells about, cleared by whoever sends it, so it goes out once
   pendingNotice   CampaignNotice?
