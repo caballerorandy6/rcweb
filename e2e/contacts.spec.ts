@@ -16,6 +16,24 @@ async function signIn(page: Page) {
   await expect(page).toHaveURL(/\/admin-dashboard$/, { timeout: 15_000 });
 }
 
+/**
+ * Waits until React runs on /contacts. After a full page load the server has
+ * already sent everything, the open form included: typing before React starts is
+ * lost, and "Save contact" submits the form natively without saving anything.
+ * The button that opens and closes the form only answers once React runs, so it
+ * is pressed until it does, and then once more to leave the form as it was.
+ */
+async function contactsReady(page: Page) {
+  const toggle = page.getByRole("button", { name: /^(Close form|\+ Add Contact)$/ });
+  const initial = (await toggle.getAttribute("aria-expanded"))!;
+  await expect(async () => {
+    if ((await toggle.getAttribute("aria-expanded")) === initial) await toggle.click();
+    await expect(toggle).not.toHaveAttribute("aria-expanded", initial, { timeout: 500 });
+  }).toPass({ timeout: 15_000 });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", initial);
+}
+
 test.describe("admin contacts", () => {
   test.skip(!email || !password, "TEST_ADMIN_EMAIL / TEST_ADMIN_PASSWORD not set");
 
@@ -32,6 +50,9 @@ test.describe("admin contacts", () => {
       await page.getByRole("link", { name: /Add contact/i }).click();
       await expect(page).toHaveURL(/\/contacts\?action=new$/);
       await expect(page.getByRole("heading", { level: 1, name: "Contacts" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: "New contact" })).toBeVisible();
+      // The click may beat React on the dashboard too, and then it is a full load
+      await contactsReady(page);
       await expect(page.getByRole("heading", { level: 2, name: "New contact" })).toBeVisible();
     });
 
@@ -71,6 +92,7 @@ test.describe("admin contacts", () => {
       await expect(page.getByText(`${name}: Contacted`)).toBeVisible({ timeout: 15_000 });
       await page.reload();
       await expect(row.getByLabel(`Lead status for ${name}`)).toHaveValue("CONTACTED");
+      await contactsReady(page);
     });
 
     await test.step("the search narrows the list", async () => {
@@ -125,6 +147,7 @@ test.describe("admin contact pages", () => {
   test("shows 50 at a time and keeps the search in the address", async ({ page }) => {
     await signIn(page);
     await page.goto("/contacts");
+    await contactsReady(page);
     const search = page.getByLabel("Search contacts");
     const rows = page.getByRole("row");
 
@@ -141,6 +164,7 @@ test.describe("admin contact pages", () => {
     await page.reload();
     await expect(search).toHaveValue(tag);
     await expect(rows).toHaveCount(4);
+    await contactsReady(page);
 
     await page.goBack();
     await expect(rows).toHaveCount(51);
@@ -199,6 +223,7 @@ test.describe("admin contact messages", () => {
   test("shows what a contact wrote on the form, newest first", async ({ page }, testInfo) => {
     await signIn(page);
     await page.goto("/contacts");
+    await contactsReady(page);
     await page.getByLabel("Search contacts").fill(`e2e-${stamp}@rcweb.test`);
 
     const row = page.getByRole("row", { name: new RegExp(writer.email) });
@@ -235,6 +260,7 @@ test.describe("admin contact messages", () => {
       await page.setViewportSize({ width: 390, height: 844 });
       // Loaded again at that width, as a phone would
       await page.reload();
+      await contactsReady(page);
       await page.getByLabel("Search contacts").fill(`e2e-${stamp}@rcweb.test`);
       await toggle.click();
       await expect(items).toHaveCount(2, { timeout: 15_000 });

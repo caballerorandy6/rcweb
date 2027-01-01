@@ -435,7 +435,7 @@ export default function SendNewsletterCampaign({
             <!-- Reason 4 -->
             <div class="reason-card">
                 <div class="reason-icon">📱</div>
-                <div class="reason-title">4. Te Encuentran en Google</div>
+                <div class="reason-title">4. Preparado para Google</div>
                 <div class="reason-text">
                     Sin sitio web, no apareces en búsquedas de Google. Tus clientes potenciales te están buscando
                     ahora mismo, pero están encontrando a tu competencia en su lugar.
@@ -678,7 +678,7 @@ export default function SendNewsletterCampaign({
             <!-- Reason 4 -->
             <div class="reason-card">
                 <div class="reason-icon">📱</div>
-                <div class="reason-title">4. They Find You on Google</div>
+                <div class="reason-title">4. Ready for Google</div>
                 <div class="reason-text">
                     Without a website, you don't appear in Google searches. Your potential customers are searching for you
                     right now, but they're finding your competition instead.
