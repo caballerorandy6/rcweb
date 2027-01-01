@@ -113,7 +113,7 @@ Rediseñar un sitio web no es solo hacer que se vea más bonito. Esto es lo que 
 5. **Análisis de la competencia** — ¿Qué están haciendo mejor tus competidores en Houston?
 6. **Nuevo diseño y desarrollo** — Construido desde cero con tecnología moderna
 7. **Migración de contenido** — Tu contenido actual pasa al nuevo sitio
-8. **Preservación del SEO** — Redirecciones y optimización para que no pierdas el posicionamiento que ya tienes
+8. **Preservación del SEO** — Redirecciones y optimización para cuidar el posicionamiento que ya tienes
 
 ---
 

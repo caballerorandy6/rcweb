@@ -115,7 +115,7 @@ A website redesign isn't just making things look prettier. Here's what a proper 
 5. **Competitive analysis** — What are your Houston competitors doing better?
 6. **New design and development** — Built from scratch with modern technology
 7. **Content migration** — Your existing content moves to the new site
-8. **SEO preservation** — Redirects and optimization so you don't lose existing rankings
+8. **SEO preservation** — Redirects and optimization to look after the rankings you already have
 
 ---
 
