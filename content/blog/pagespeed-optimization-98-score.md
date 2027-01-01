@@ -349,7 +349,7 @@ The key takeaways:
 4. **Test after every change** - Scores can vary; run multiple tests
 5. **Don't over-optimize** - 98 is excellent; chasing 100 may require sacrificing UX
 
-**Every second counts.** A faster website means more conversions, better SEO rankings, and happier users.
+**Every second counts.** A faster website means more conversions, a better foundation for SEO, and happier users.
 
 ---
 

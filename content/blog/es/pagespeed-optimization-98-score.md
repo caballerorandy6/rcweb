@@ -346,7 +346,7 @@ Las lecciones clave:
 4. **Prueba después de cada cambio** - Las puntuaciones varían; haz varias pruebas
 5. **No optimices de más** - 98 es excelente; perseguir el 100 puede exigir sacrificar la experiencia de usuario
 
-**Cada segundo cuenta.** Un sitio web más rápido significa más conversiones, mejor posicionamiento en buscadores y usuarios más contentos.
+**Cada segundo cuenta.** Un sitio web más rápido significa más conversiones, una base mejor para el SEO y usuarios más contentos.
 
 ---
 
