@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updateMaintenanceReportAction } from "@/actions/subscriptions/updateMaintenanceReportAction";
 import SendMaintenanceReportButton from "@/components/admin/SendMaintenanceReportButton";
+import NotSentNotice from "@/components/forms/NotSentNotice";
+import { notSentFormProps } from "@/lib/forms/notSent";
 
 export interface ReportFigures {
   errorsResolved: number | null;
@@ -81,9 +83,12 @@ export default function MaintenanceReportForm({
   const [isPending, startTransition] = useTransition();
   // Preview and send read the saved figures, so both wait for a save
   const [dirty, setDirty] = useState(false);
+  // A subscription can have several drafts on the same page
+  const noticeId = `report-${reportId}`;
 
   return (
     <form
+      {...notSentFormProps(noticeId)}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -111,6 +116,10 @@ export default function MaintenanceReportForm({
       onChange={() => setDirty(true)}
       className="space-y-4"
     >
+      <NotSentNotice form={noticeId}>
+        Nothing was saved: the page was still loading. Please fill this in again. If it keeps
+        happening, check that JavaScript is on in your browser.
+      </NotSentNotice>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <NumberField id={reportId} name="errorsResolved" label="Errors resolved" hint="Sentry" defaultValue={figures.errorsResolved} />
         <NumberField id={reportId} name="updatesApplied" label="Updates applied" hint="Dependabot, security" defaultValue={figures.updatesApplied} />

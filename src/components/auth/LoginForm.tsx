@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "@/components/ui/Button";
+import NotSentNotice from "@/components/forms/NotSentNotice";
 import { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,6 +9,7 @@ import { ErrorMessage } from "@hookform/error-message";
 import { toast } from "sonner";
 import { signIn } from "next-auth/react";
 import { LoginSchema, LoginData } from "@/lib/zod";
+import { notSentFormProps } from "@/lib/forms/notSent";
 import type { Route } from "next";
 import type { ReactNode } from "react";
 
@@ -100,7 +102,11 @@ export default function LoginForm({
               </p>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <form {...notSentFormProps("login")} onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <NotSentNotice form="login">
+                You are not signed in: the page was still loading. Please enter your email and password
+                again. If this keeps happening, check that JavaScript is on in your browser.
+              </NotSentNotice>
               {/* Email Field */}
               <div className="group">
                 <div className="relative">

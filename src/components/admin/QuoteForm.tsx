@@ -9,6 +9,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import Button from "@/components/ui/Button";
+import NotSentNotice from "@/components/forms/NotSentNotice";
+import { notSentFormProps } from "@/lib/forms/notSent";
 import { QuoteInputSchema, type QuoteInput, type QuoteData } from "@/lib/zod";
 import { createQuoteAction } from "@/actions/quotes/createQuoteAction";
 import { updateQuoteAction } from "@/actions/quotes/updateQuoteAction";
@@ -147,6 +149,7 @@ export default function QuoteForm(props: QuoteFormProps) {
       </div>
 
       <form
+        {...notSentFormProps("quote")}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -154,6 +157,11 @@ export default function QuoteForm(props: QuoteFormProps) {
         }}
         className="space-y-6 bg-linear-to-br from-gray-800/80 to-gray-900/80 border border-gray-700/50 rounded-xl p-5 sm:p-6"
       >
+        <NotSentNotice form="quote">
+          Nothing was saved: the page was still loading. Please fill this in again. If it keeps
+          happening, check that JavaScript is on in your browser.
+        </NotSentNotice>
+
         <input type="hidden" {...register("contactId")} />
 
         <fieldset className="grid sm:grid-cols-2 gap-4">
