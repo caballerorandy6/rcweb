@@ -11,6 +11,9 @@ import { startContactFormAction } from "@/actions/contacts/startContactFormActio
 import { trackFBLead } from "@/components/tracking/FacebookPixel";
 import { trackLinkedInConversion } from "@/lib/linkedin";
 import { trackSubmitLeadForm } from "@/lib/analytics";
+import { COMPANY } from "@/lib/company";
+import NotSentNotice from "@/components/forms/NotSentNotice";
+import { notSentFormProps } from "@/lib/forms/notSent";
 
 // One field does not justify the 41 KB of React Hook Form and Zod on every blog
 // page. This only catches typos; the server validates with BlogSubscriptionSchema.
@@ -23,6 +26,7 @@ interface BlogSubscriptionFormProps {
 
 const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormProps) => {
   const t = useTranslations("BlogSubscribe");
+  const tForms = useTranslations("Forms");
   // The form appears twice in a post: ids must not repeat
   const emailId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,7 +47,9 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
-    const address = email.trim();
+    // From the field: typed before React started, it is not in the state
+    const address = (inputRef.current?.value ?? email).trim();
+    setEmail(address);
     if (!LOOKS_LIKE_EMAIL.test(address)) {
       setInvalid(true);
       inputRef.current?.focus();
@@ -98,10 +104,13 @@ const BlogSubscriptionForm = ({ titleAs: Title = "h2" }: BlogSubscriptionFormPro
         <p className="text-gray-400 text-sm font-inter mb-6">{t("text")}</p>
 
         <form
+          {...notSentFormProps(emailId)}
           onSubmit={handleSubmit}
           onFocus={() => void requestFormStart()}
           className="relative space-y-4"
         >
+          <NotSentNotice form={emailId}>{tForms("notSent", { email: COMPANY.contactEmail })}</NotSentNotice>
+
           {/* Honeypot field - hidden from users, visible to bots */}
           <input
             type="text"

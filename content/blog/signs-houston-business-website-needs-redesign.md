@@ -50,7 +50,7 @@ Pull out your phone right now and look at your website. Is the text readable wit
 
 Search for your main service + "Houston" on Google. For example: "HVAC repair Houston" or "medical clinic Houston TX" or "home remodeling Houston."
 
-If you're not on the first page, your website isn't doing its job.
+If your website doesn't show up at all, it may have a technical or content problem worth checking. Nobody can guarantee a position, and results change with who is searching and where they are.
 
 **Why it happens:** Older websites often have:
 - No meta titles or descriptions

@@ -399,6 +399,7 @@
     "limit": "I've reached my message limit for now. Try again later, or contact Randy at +1 (346) 375-7534 or contactus@rcweb.dev."
   },
   "Forms": {
+    "notSent": "I did not get this: the page was still loading when you sent it. Please fill in the form again. If it keeps happening, turn on JavaScript in your browser or write to me at {email}.",
     "contact": {
       "title": "Let's Connect",
       "name": "Full name",

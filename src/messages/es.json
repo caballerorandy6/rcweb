@@ -399,6 +399,7 @@
     "limit": "Llegué a mi límite de mensajes por ahora. Inténtalo más tarde o contacta a Randy en el +1 (346) 375-7534 o en contactus@rcweb.dev."
   },
   "Forms": {
+    "notSent": "No me llegó: la página todavía se estaba cargando cuando lo enviaste. Vuelve a llenar el formulario. Si sigue pasando, activa JavaScript en tu navegador o escríbeme a {email}.",
     "contact": {
       "title": "Hablemos",
       "name": "Nombre completo",

@@ -9,6 +9,7 @@ test.describe("admin login", () => {
 
   test("rejects a wrong password", async ({ page }) => {
     await page.goto("/admin/login");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Admin Login");
 
     await page.getByPlaceholder("Email").fill(email!);
     await page.getByPlaceholder("Password").fill("definitely-wrong");

@@ -18,6 +18,8 @@ import { LEAD_STATUSES, LEAD_STATUS_CLASSES, LEAD_STATUS_LABELS } from "@/lib/le
 import { leadSourceLabel } from "@/lib/leadSources";
 import { SUPPRESSION_LABELS } from "@/lib/emailCampaign/deliveryRules";
 import ContactMessages from "@/components/admin/ContactMessages";
+import NotSentNotice from "@/components/forms/NotSentNotice";
+import { notSentFormProps } from "@/lib/forms/notSent";
 
 type ContactManagementProps = ContactsPage & {
   /** The search the list was read with (`?q=`) */
@@ -183,6 +185,24 @@ export default function ContactManagement({
   }
   useEffect(() => () => clearTimeout(searchTimer.current), []);
 
+  // ?action=new arrives with the form open: what was typed or ticked before
+  // React started is in the page but not in the state, and would be lost
+  const newContactForm = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const fields = newContactForm.current?.elements;
+    if (!fields) return;
+    const field = (name: string) => fields.namedItem(`new-contact-${name}`) as HTMLInputElement;
+    setFormData({
+      name: field("name").value,
+      email: field("email").value,
+      phone: field("phone").value,
+      marketingConsent: field("marketing").checked,
+      smsConsent: field("sms").checked,
+      service: field("service").value as NewContactForm["service"],
+      preferredChannel: field("channel").value as NewContactForm["preferredChannel"],
+    });
+  }, []);
+
   const handleSearch = (typed: string) => {
     setSearchTerm(typed);
     clearTimeout(searchTimer.current);
@@ -297,7 +317,16 @@ export default function ContactManagement({
           <h2 id="new-contact-title" className="text-xl text-gold font-iceland mb-4">
             New contact
           </h2>
-          <form onSubmit={handleCreateContact} className="grid gap-4 sm:grid-cols-2">
+          <form
+            ref={newContactForm}
+            {...notSentFormProps("new-contact")}
+            onSubmit={handleCreateContact}
+            className="grid gap-4 sm:grid-cols-2"
+          >
+            <NotSentNotice form="new-contact">
+              Nothing was saved: the page was still loading. Please fill this in again. If it keeps
+              happening, check that JavaScript is on in your browser.
+            </NotSentNotice>
             <div>
               <label htmlFor="new-contact-name" className="block text-sm text-gray-300 mb-1">
                 Name
@@ -386,6 +415,7 @@ export default function ContactManagement({
               <legend className="mb-1">Permissions the customer gave</legend>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
+                  id="new-contact-marketing"
                   type="checkbox"
                   checked={formData.marketingConsent}
                   onChange={(e) => setFormData({ ...formData, marketingConsent: e.target.checked })}
@@ -395,6 +425,7 @@ export default function ContactManagement({
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
+                  id="new-contact-sms"
                   type="checkbox"
                   checked={formData.smsConsent}
                   onChange={(e) => setFormData({ ...formData, smsConsent: e.target.checked })}

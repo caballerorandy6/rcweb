@@ -20,6 +20,9 @@ import { useRouter } from "@/i18n/navigation";
 import { ChevronDownIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import { isOfferId, type OfferId } from "@/lib/offerIds";
 import { CONTACT_CHANNELS } from "@/lib/contactChannel";
+import { COMPANY } from "@/lib/company";
+import NotSentNotice from "@/components/forms/NotSentNotice";
+import { notSentFormProps } from "@/lib/forms/notSent";
 
 export type ServiceOption = { id: OfferId; title: string };
 
@@ -54,6 +57,7 @@ const DialogForm = ({
   const router = useRouter();
   const t = useTranslations("Forms.contact");
   const v = useTranslations("Forms.validation");
+  const tForms = useTranslations("Forms");
   const locale = useLocale();
   // Validation messages in the visitor's language
   const schema = useMemo(
@@ -197,6 +201,7 @@ const DialogForm = ({
     <>
       <div className="relative">
         <form
+          {...notSentFormProps("contact-form")}
           onSubmit={(event) => handleSubmit(onSubmit)(event)}
           onFocus={handleFormInteraction}
           className="relative space-y-6 bg-linear-to-br from-gray-900/95 to-gray-800/95 p-8 rounded-2xl shadow-2xl border border-gray-700/50 hover:border-gold/30 transition duration-500"
@@ -210,6 +215,8 @@ const DialogForm = ({
             </h2>
             <div className="w-24 h-1 bg-linear-to-r from-transparent via-gold to-transparent mx-auto mt-4 rounded-full"></div>
           </div>
+
+          <NotSentNotice form={"contact-form"}>{tForms("notSent", { email: COMPANY.contactEmail })}</NotSentNotice>
 
           {/* Honeypot field - hidden from users, visible to bots */}
           <input

@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { sendPortalLinkAction } from "@/actions/subscriptions/sendPortalLinkAction";
 import { buildEmailSchema, type ManageSubscriptionData } from "@/lib/zod";
 import { CheckCircleIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import NotSentNotice from "@/components/forms/NotSentNotice";
+import { notSentFormProps } from "@/lib/forms/notSent";
 
 const LINK_ERRORS = ["expired-link", "portal-unavailable"] as const;
 type LinkError = (typeof LINK_ERRORS)[number];
@@ -22,6 +24,7 @@ interface ManageSubscriptionProps {
 
 export default function ManageSubscription({ error }: ManageSubscriptionProps) {
   const t = useTranslations("ManageSubscription");
+  const tForms = useTranslations("Forms");
   const [isSuccess, setIsSuccess] = useState(false);
   const linkError =
     error && (LINK_ERRORS as readonly string[]).includes(error)
@@ -105,7 +108,12 @@ export default function ManageSubscription({ error }: ManageSubscriptionProps) {
               </div>
             ) : (
               /* Form */
-              <form onSubmit={handleSubmit(onSubmit)} className="relative space-y-6">
+              <form
+                {...notSentFormProps("manage-subscription")}
+                onSubmit={handleSubmit(onSubmit)}
+                className="relative space-y-6"
+              >
+                <NotSentNotice form={"manage-subscription"}>{tForms("notSent", { email: COMPANY.contactEmail })}</NotSentNotice>
                 {/* Email Field */}
                 <div className="group">
                   <div className="relative">
