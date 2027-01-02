@@ -428,7 +428,8 @@ export default function SendNewsletterCampaign({
                 <div class="reason-title">3. Marketing Más Económico</div>
                 <div class="reason-text">
                     Comparado con publicidad tradicional (radio, TV, volantes), un sitio web es la forma más
-                    económica de promocionar tu negocio. Una inversión única que genera resultados por años.
+                    económica de promocionar tu negocio. Un anuncio desaparece cuando
+                    dejas de pagarlo; tu sitio web sigue publicado mientras lo mantengas.
                 </div>
             </div>
 
@@ -437,8 +438,8 @@ export default function SendNewsletterCampaign({
                 <div class="reason-icon">📱</div>
                 <div class="reason-title">4. Preparado para Google</div>
                 <div class="reason-text">
-                    Sin sitio web, no apareces en búsquedas de Google. Tus clientes potenciales te están buscando
-                    ahora mismo, pero están encontrando a tu competencia en su lugar.
+                    Con un sitio web, Google tiene páginas de tu negocio que puede mostrar en sus resultados.
+                    Nadie puede garantizar una posición, pero ayuda a que te encuentre quien busca lo que ofreces.
                 </div>
             </div>
 
@@ -671,7 +672,8 @@ export default function SendNewsletterCampaign({
                 <div class="reason-title">3. Most Cost-Effective Marketing</div>
                 <div class="reason-text">
                     Compared to traditional advertising (radio, TV, flyers), a website is the most
-                    economical way to promote your business. A one-time investment that generates results for years.
+                    economical way to promote your business. An ad disappears when you stop
+                    paying for it; your website stays online for as long as you keep it running.
                 </div>
             </div>
 
@@ -680,8 +682,8 @@ export default function SendNewsletterCampaign({
                 <div class="reason-icon">📱</div>
                 <div class="reason-title">4. Ready for Google</div>
                 <div class="reason-text">
-                    Without a website, you don't appear in Google searches. Your potential customers are searching for you
-                    right now, but they're finding your competition instead.
+                    With a website, Google has pages about your business that it can show in its results.
+                    Nobody can guarantee a position, but it helps people who need what you offer find you.
                 </div>
             </div>
 

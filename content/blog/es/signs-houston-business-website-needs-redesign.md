@@ -48,7 +48,7 @@ Saca tu teléfono ahora mismo y abre tu sitio web. ¿Se lee el texto sin hacer z
 
 Busca en Google tu servicio principal + "Houston". Por ejemplo: "HVAC repair Houston", "medical clinic Houston TX" o "home remodeling Houston".
 
-Si no apareces en la primera página, tu sitio web no está haciendo su trabajo.
+Si tu sitio web no aparece por ningún lado, puede tener un problema técnico o de contenido que conviene revisar. Nadie puede garantizar una posición, y los resultados cambian según quién busca y desde dónde.
 
 **Por qué ocurre:** en los sitios web antiguos es común que:
 - No haya meta títulos ni descripciones
