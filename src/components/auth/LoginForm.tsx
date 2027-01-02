@@ -93,9 +93,9 @@ export default function LoginForm({
             <div className="absolute bottom-0 right-0 w-16 h-16 bg-purple-500/10 rounded-full blur-2xl"></div>
 
             <div className="relative">
-              <h2 className="text-4xl md:text-5xl text-gold text-center font-iceland tracking-wide">
+              <h1 className="text-4xl md:text-5xl text-gold text-center font-iceland tracking-wide">
                 {title}
-              </h2>
+              </h1>
               <div className="w-24 h-1 bg-linear-to-r from-transparent via-gold to-transparent mx-auto mt-4 rounded-full"></div>
               <p className="text-center text-gray-400 text-sm mt-4 font-inter">
                 {subtitle}

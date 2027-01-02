@@ -427,8 +427,8 @@ export default function SendNewsletterCampaign({
                 <div class="reason-icon">💰</div>
                 <div class="reason-title">3. Marketing Económico</div>
                 <div class="reason-text">
-                    Comparado con publicidad tradicional (radio, TV, volantes), un sitio web puede ser una forma
-                    más económica de promocionar tu negocio. Un anuncio desaparece cuando
+                    Comparado con publicidad tradicional (radio, TV, volantes), un sitio web es una forma
+                    económica de promocionar tu negocio. Un anuncio desaparece cuando
                     dejas de pagarlo; tu sitio web sigue publicado mientras lo mantengas.
                 </div>
             </div>
@@ -671,8 +671,8 @@ export default function SendNewsletterCampaign({
                 <div class="reason-icon">💰</div>
                 <div class="reason-title">3. Cost-Effective Marketing</div>
                 <div class="reason-text">
-                    Compared to traditional advertising (radio, TV, flyers), a website can be a more
-                    economical way to promote your business. An ad disappears when you stop
+                    Compared to traditional advertising (radio, TV, flyers), a website is an
+                    affordable way to promote your business. An ad disappears when you stop
                     paying for it; your website stays online for as long as you keep it running.
                 </div>
             </div>
