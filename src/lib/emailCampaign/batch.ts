@@ -271,11 +271,15 @@ export async function sendClaimedBatch(
   return result;
 }
 
-/** True while the last batch bounced over the limit and the admin has not accepted that batch */
+/**
+ * True while the last batch bounced over the limit and the admin has accepted
+ * neither that batch nor sending the whole campaign whatever bounces
+ */
 export function awaitsBounceDecision(
-  campaign: { lastBatchSentAt: Date | null; bouncesAcceptedFor: Date | null },
+  campaign: { lastBatchSentAt: Date | null; bouncesAcceptedFor: Date | null; sendDespiteBounces: boolean },
   lastBatch: DeliveryCounts
 ): boolean {
+  if (campaign.sendDespiteBounces) return false;
   return isOverBounceLimit(lastBatch) && campaign.bouncesAcceptedFor?.getTime() !== campaign.lastBatchSentAt?.getTime();
 }
 
@@ -317,13 +321,14 @@ export async function sendNextCampaignBatch(
   if (!check.ok) return { kind: "resend_unavailable", message: check.message };
 
   // A batch that bounced too much is a warning about the whole list: the
-  // campaign stops until the admin resumes it. With nobody left there is
-  // nothing to stop, and it simply ends below
+  // campaign stops until the admin resumes it, unless they decided that this
+  // one goes on anyway. With nobody left there is nothing to stop, and it
+  // simply ends below
   const lastBatch = (await campaignDelivery([campaign])).get(campaign.id)?.lastBatch ?? NO_DELIVERY;
   if (awaitsBounceDecision(campaign, lastBatch) && (await campaignAudience(campaign.id)).remaining.length > 0) {
     await prisma.emailCampaign.updateMany({
       // Only the first of two runs pauses it, so the notice is owed once
-      where: { id: campaign.id, autoSend: true, lastBatchSentAt: campaign.lastBatchSentAt },
+      where: { id: campaign.id, autoSend: true, sendDespiteBounces: false, lastBatchSentAt: campaign.lastBatchSentAt },
       data: {
         status: "in_progress",
         autoSend: false,

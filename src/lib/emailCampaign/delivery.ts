@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizeEmail } from "@/lib/contactEmail";
 import { startOfUtcDay } from "@/lib/emailQuotaLimits";
 import { countDelivery, deliveryStatusFor, type DeliveryCounts, type DeliveryStatus } from "@/lib/emailCampaign/deliveryRules";
-import { recordSuppressions, type SuppressionEntry } from "@/lib/emailCampaign/suppression";
+import { optOutBouncedContacts, recordSuppressions, type SuppressionEntry } from "@/lib/emailCampaign/suppression";
 
 // What happened to the campaign emails after Resend accepted them. The site
 // asks Resend with the key it already sends with (no webhook, no public
@@ -23,7 +23,7 @@ const MAX_SUPPRESSION_PAGES = 100;
 const CHUNK = 500;
 
 export type DeliveryCheck =
-  | { ok: true; /** Campaign emails that got their result in this check */ updated: number; /** Addresses newly excluded */ suppressed: number }
+  | { ok: true; /** Campaign emails that got their result in this check */ updated: number; /** Addresses newly excluded */ suppressed: number; /** Contacts left with no address that works, now without marketing emails */ optedOut: number }
   | { ok: false; code: "restricted_key" | "unavailable"; message: string };
 
 class ResendReadError extends Error {
@@ -176,13 +176,14 @@ export async function checkCampaignDelivery(now: Date = new Date()): Promise<Del
   }
 
   const suppressed = await recordSuppressions([...suppressions, ...complaints]);
+  const optedOut = await optOutBouncedContacts();
 
   await prisma.emailCampaign.updateMany({
     where: { emailLogs: { some: { sentAt: { gte: since } } } },
     data: { deliveryCheckedAt: now },
   });
 
-  return { ok: true, updated, suppressed };
+  return { ok: true, updated, suppressed, optedOut };
 }
 
 export type CampaignDelivery = { total: DeliveryCounts; lastBatch: DeliveryCounts };

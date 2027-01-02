@@ -8,7 +8,7 @@ import { sendEmailWithQuota } from "@/lib/sendEmailWithQuota";
 import { ADMIN_EMAIL } from "@/lib/email/adminEmail";
 import { OPEN_STATUSES, claimNewCampaign } from "@/lib/emailCampaign/lock";
 import { campaignDelivery, checkCampaignDelivery } from "@/lib/emailCampaign/delivery";
-import { NO_DELIVERY } from "@/lib/emailCampaign/deliveryRules";
+import { BOUNCE_RATE_LIMIT, NO_DELIVERY, formatRate } from "@/lib/emailCampaign/deliveryRules";
 import { campaignRecipients } from "@/lib/emailCampaign/recipients";
 import { campaignAudiences } from "@/lib/emailCampaign/audience";
 import {
@@ -189,7 +189,8 @@ export const pauseCampaignAction = async (campaignId: string): Promise<CampaignA
 
 /**
  * Turns the daily batches of a paused campaign on. It sends nothing now. If
- * its last batch bounced over the limit, it needs an explicit yes.
+ * its last batch bounced over the limit, it needs an explicit yes, which also
+ * keeps the campaign going to its end whatever bounces from then on.
  */
 export const resumeCampaignAction = async (
   campaignId: string,
@@ -212,7 +213,7 @@ export const resumeCampaignAction = async (
 
     const campaign = await prisma.emailCampaign.findUnique({
       where: { id: campaignId },
-      select: { id: true, lastBatchSentAt: true, bouncesAcceptedFor: true },
+      select: { id: true, lastBatchSentAt: true, bouncesAcceptedFor: true, sendDespiteBounces: true },
     });
     if (!campaign) {
       return { success: false, message: "Campaign not found." };
@@ -224,7 +225,7 @@ export const resumeCampaignAction = async (
       return {
         success: false,
         needsBounceConfirmation: true,
-        message: `${bounceFigures(lastBatch)}. The campaign is still paused. Bounced addresses are already excluded; confirm to send the remaining batches.`,
+        message: `${bounceFigures(lastBatch)}. The campaign is still paused. Bounced addresses are already excluded. If you resume it, it keeps sending one batch a day until it ends, even if more emails bounce. You can turn that off in this card at any time.`,
       };
     }
 
@@ -243,14 +244,58 @@ export const resumeCampaignAction = async (
         pendingNotice: null,
         skippedAt: null,
         skipReason: null,
-        ...(overLimit ? { bouncesAcceptedFor: campaign.lastBatchSentAt } : {}),
+        ...(overLimit ? { bouncesAcceptedFor: campaign.lastBatchSentAt, sendDespiteBounces: true } : {}),
       },
     });
     return count === 1
-      ? { success: true, message: "Campaign resumed. Its batches go out on their own again, one a day." }
+      ? {
+          success: true,
+          message:
+            overLimit || campaign.sendDespiteBounces
+              ? "Campaign resumed. Its batches go out on their own, one a day, until it ends, even if emails bounce."
+              : "Campaign resumed. Its batches go out on their own again, one a day.",
+        }
       : { success: false, message: "This campaign is already active or has ended." };
   } catch (error) {
     reportError("Error resuming a campaign", error, TAGS);
+    return failure(error);
+  }
+};
+
+/**
+ * Whether a campaign that has not ended goes on however many emails bounce
+ * (true) or pauses over the limit (false, how every campaign starts). It
+ * sends nothing and does not resume a paused campaign.
+ */
+export const setSendDespiteBouncesAction = async (
+  campaignId: string,
+  sendDespiteBounces: boolean
+): Promise<CampaignActionResponse> => {
+  const authCheck = await requireAdmin();
+  if (!authCheck.authorized) {
+    return { success: false, message: authCheck.error };
+  }
+  if (!z.uuid().safeParse(campaignId).success) {
+    return { success: false, message: "Campaign not found." };
+  }
+  if (!z.boolean().safeParse(sendDespiteBounces).success) {
+    return { success: false, message: "Invalid option." };
+  }
+
+  try {
+    const { count } = await prisma.emailCampaign.updateMany({
+      where: { id: campaignId, status: { in: OPEN_STATUSES } },
+      data: { sendDespiteBounces },
+    });
+    if (count === 0) return { success: false, message: "This campaign has ended." };
+    return {
+      success: true,
+      message: sendDespiteBounces
+        ? "Saved. This campaign keeps sending until it ends, even if many emails bounce."
+        : `Saved. This campaign pauses before its next batch if more than ${formatRate(BOUNCE_RATE_LIMIT)} of the last one bounced.`,
+    };
+  } catch (error) {
+    reportError("Error changing what a campaign does with bounces", error, TAGS);
     return failure(error);
   }
 };
@@ -314,9 +359,9 @@ export const refreshCampaignDeliveryAction = async (): Promise<{ success: boolea
     return {
       success: true,
       message:
-        check.updated === 0 && check.suppressed === 0
+        check.updated === 0 && check.suppressed === 0 && check.optedOut === 0
           ? "Delivery results are up to date."
-          : `Delivery results updated: ${check.updated} emails, ${check.suppressed} addresses newly excluded.`,
+          : `Delivery results updated: ${check.updated} emails, ${check.suppressed} addresses newly excluded, ${check.optedOut} ${check.optedOut === 1 ? "contact" : "contacts"} switched to Email No.`,
     };
   } catch (error) {
     reportError("Error checking campaign delivery", error, TAGS);

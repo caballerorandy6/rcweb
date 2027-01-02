@@ -70,6 +70,14 @@ export function formatRate(rate: number): string {
 
 export type SuppressionReason = "bounce" | "complaint" | "manual";
 
+/**
+ * True when a contact has no address left that works and at least one of them
+ * bounced for good: marketing emails are turned off. One entry per address,
+ * null for the ones that work.
+ */
+export const hasOnlyDeadAddresses = (reasons: (SuppressionReason | null | undefined)[]): boolean =>
+  reasons.every((reason) => !!reason) && reasons.includes("bounce");
+
 /** How the panel names why campaigns skip an address */
 export const SUPPRESSION_LABELS: Record<SuppressionReason, string> = {
   bounce: "Bounced",

@@ -10,7 +10,7 @@ import { toE164 } from "@/lib/phone";
 import { grantSms, isSmsStopped, withdrawSms } from "@/lib/sms/consent";
 import { normalizeEmail } from "@/lib/contactEmail";
 import { suppressedAddresses } from "@/lib/emailCampaign/suppression";
-import { SUPPRESSION_VERBS } from "@/lib/emailCampaign/deliveryRules";
+import { SUPPRESSION_VERBS, hasOnlyDeadAddresses } from "@/lib/emailCampaign/deliveryRules";
 
 const UpdateContactSchema = z
   .object({
@@ -49,8 +49,10 @@ async function readSmsChanges(contactId: string, sms: NonNullable<UpdateContactI
 /**
  * What switching marketing emails on means for a contact whose addresses
  * campaigns skip. A spam complaint counts as an unsubscribe by the person:
- * the switch is refused. A bounced or blocked address stays skipped, and the
- * admin is told so instead of believing it was reactivated.
+ * the switch is refused. So it is when no address works because of a bounce:
+ * the next check with Resend would switch it off again. With another address
+ * that works, or only blocked ones, it is saved and the admin is told which
+ * addresses stay skipped.
  */
 async function readEmailConsentChange(contactId: string): Promise<{ error: string } | { notice?: string }> {
   const contact = await prisma.contact.findUnique({
@@ -71,6 +73,9 @@ async function readEmailConsentChange(contactId: string): Promise<{ error: strin
   }
   if (skipped.length === 0) return {};
   const list = skipped.map(({ email, reason }) => `${email} ${SUPPRESSION_VERBS[reason]}`).join("; ");
+  if (hasOnlyDeadAddresses(contact.emails.map(({ email }) => suppressed.get(normalizeEmail(email))))) {
+    return { error: `${list}: marketing emails stay off for this contact. Add an address that works first` };
+  }
   return {
     notice:
       skipped.length === contact.emails.length

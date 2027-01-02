@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { campaignEmailLog, emailCampaign, emailsList, suppressionsList, recordSuppressions } = vi.hoisted(() => ({
+const { campaignEmailLog, emailCampaign, emailsList, suppressionsList, recordSuppressions, optOutBouncedContacts } = vi.hoisted(() => ({
   campaignEmailLog: { findMany: vi.fn(), updateMany: vi.fn(), groupBy: vi.fn() },
   emailCampaign: { updateMany: vi.fn() },
   emailsList: vi.fn(),
   suppressionsList: vi.fn(),
   recordSuppressions: vi.fn(),
+  optOutBouncedContacts: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { campaignEmailLog, emailCampaign } }));
 vi.mock("resend", () => ({
@@ -14,7 +15,7 @@ vi.mock("resend", () => ({
     suppressions = { list: suppressionsList };
   },
 }));
-vi.mock("@/lib/emailCampaign/suppression", () => ({ recordSuppressions }));
+vi.mock("@/lib/emailCampaign/suppression", () => ({ recordSuppressions, optOutBouncedContacts }));
 
 import { campaignDelivery, checkCampaignDelivery, parseResendDate } from "./delivery";
 
@@ -30,6 +31,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   campaignEmailLog.updateMany.mockResolvedValue({ count: 1 });
   recordSuppressions.mockResolvedValue(0);
+  optOutBouncedContacts.mockResolvedValue(0);
   suppressionsList.mockResolvedValue(page([]));
   emailsList.mockResolvedValue(page([]));
 });

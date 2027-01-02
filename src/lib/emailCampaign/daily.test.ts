@@ -34,7 +34,9 @@ import {
   createAndSendBatchCampaign,
   getAllCampaigns,
   pauseCampaignAction,
+  refreshCampaignDeliveryAction,
   resumeCampaignAction,
+  setSendDespiteBouncesAction,
 } from "@/actions/campaigns/sendBatchNewsletterAction";
 import { fakeDatabase as makeDatabase, fakeResend as makeResend } from "./testing/fakeServices";
 
@@ -123,10 +125,11 @@ describe("who can start a batch", () => {
       await continueBatchCampaign(ID),
       await pauseCampaignAction(ID),
       await resumeCampaignAction(ID, { confirmHighBounceRate: true }),
+      await setSendDespiteBouncesAction(ID, true),
     ];
-    expect(answers.map(({ message }) => message)).toEqual(Array(4).fill("Unauthorized"));
+    expect(answers.map(({ message }) => message)).toEqual(Array(5).fill("Unauthorized"));
     expect(sentTo()).toEqual([]);
-    expect(campaign().autoSend).toBe(true);
+    expect(campaign()).toMatchObject({ autoSend: true, sendDespiteBounces: false });
   });
 });
 
@@ -393,28 +396,69 @@ describe("too many bounces", () => {
     expect(sentTo()).toHaveLength(20);
   });
 
-  it("needs an explicit yes to resume, and the yes covers only that batch", async () => {
+  it("needs an explicit yes to resume, and the yes keeps it going until it ends", async () => {
     addContacts(400);
     addCampaign(80, {}, 8);
     await cron();
     const asked = await resumeCampaignAction(ID);
     expect(asked).toMatchObject({ success: false, needsBounceConfirmation: true });
     expect(asked.message).toContain("8 of the 80 emails in the last batch bounced (10%; the limit is 5%)");
-    expect(campaign().autoSend).toBe(false);
+    expect(campaign()).toMatchObject({ autoSend: false, sendDespiteBounces: false });
 
     expect((await resumeCampaignAction(ID, { confirmHighBounceRate: true })).success).toBe(true);
+    expect(campaign()).toMatchObject({ autoSend: true, sendDespiteBounces: true });
+
+    // Every batch bounces over the limit: 80 a day, to the last contact
+    for (const [n, total] of [[3, 80], [4, 160], [5, 240], [6, 320]]) {
+      day(n);
+      await cron();
+      expect(sentTo()).toHaveLength(total);
+      for (const to of sentTo().slice(-20)) services.resend.state.end(to, "bounced");
+    }
+    noRepeats(sentTo());
+    expect(campaign()).toMatchObject({ status: "completed", emailsSent: 400 });
+    expect(services.resend.state.single.map(({ subject }) => subject)).toEqual([
+      `Campaign paused, too many bounces - ${SUBJECT}`,
+      `Campaign completed - ${SUBJECT}`,
+    ]);
+  });
+
+  it("does not pause a campaign told to keep sending, and pauses it again once that is turned off", async () => {
+    addContacts(400);
+    addCampaign(80, {}, 8);
+    expect((await setSendDespiteBouncesAction(ID, true)).success).toBe(true);
+    expect(await card()).toMatchObject({ sendDespiteBounces: true, bouncesOverLimit: false });
+    await cron();
+    expect(sentTo()).toHaveLength(80);
+
+    for (const to of sentTo().slice(0, 8)) services.resend.state.end(to, "bounced");
+    expect((await setSendDespiteBouncesAction(ID, false)).success).toBe(true);
     day(3);
     await cron();
     expect(sentTo()).toHaveLength(80);
-    expect(campaign().autoSend).toBe(true);
-
-    // The new batch bounces too: it stops again, with its own notice
-    for (const to of sentTo().slice(0, 8)) services.resend.state.end(to, "bounced");
-    day(4);
-    await cron();
-    expect(sentTo()).toHaveLength(80);
     expect(campaign()).toMatchObject({ autoSend: false, pauseReason: "bounces" });
-    expect(services.resend.state.single).toHaveLength(2);
+  });
+
+  it("still obeys the admin's pause and Resend's answer when told to keep sending", async () => {
+    addContacts(400);
+    addCampaign(80, { sendDespiteBounces: true }, 8);
+    await pauseCampaignAction(ID);
+    await cron();
+    expect(sentTo()).toEqual([]);
+
+    // Already decided: no question this time
+    expect((await resumeCampaignAction(ID)).success).toBe(true);
+    services.resend.state.down = true;
+    expect((await cron()).status).toBe(502);
+    expect(sentTo()).toEqual([]);
+  });
+
+  it("does not change a campaign that ended, nor take anything but yes or no", async () => {
+    addCampaign(80, { status: "completed", autoSend: false });
+    expect((await setSendDespiteBouncesAction(ID, true)).success).toBe(false);
+    expect((await setSendDespiteBouncesAction("nope", true)).success).toBe(false);
+    expect((await setSendDespiteBouncesAction(ID, "yes" as unknown as boolean)).success).toBe(false);
+    expect(campaign().sendDespiteBounces).toBe(false);
   });
 
   it("stays paused when Resend cannot say how the last batch ended", async () => {
@@ -423,6 +467,54 @@ describe("too many bounces", () => {
     services.resend.state.down = true;
     expect((await resumeCampaignAction(ID, { confirmHighBounceRate: true })).message).toContain("The campaign is still paused.");
     expect(campaign().autoSend).toBe(false);
+  });
+});
+
+describe("contacts whose address bounced", () => {
+  const consent = (name: string) => services.db.contact.rows.find((row) => row.name === name)!.marketingConsent;
+  const addAddress = (name: string, email: string) =>
+    (services.db.contact.rows.find((row) => row.name === name)!.emails as unknown[]).push({ id: `e-${email}`, email });
+
+  it("turns marketing emails off when the only address bounced, and keeps them when another one works", async () => {
+    addContacts(200);
+    addAddress("c2", "C2-work@example.com");
+    addCampaign(0, { sendDespiteBounces: true });
+    await cron();
+    services.resend.state.end("c1@example.com", "bounced");
+    services.resend.state.end("c2@example.com", "bounced");
+    day(3);
+    await cron();
+    expect(consent("c1")).toBe(false);
+    expect(consent("c2")).toBe(true);
+    expect(consent("c3")).toBe(true);
+    expect((await card()).emailsSent).toBe(160);
+
+    // The second address dies too
+    services.resend.state.end("C2-work@example.com", "bounced");
+    expect((await refreshCampaignDeliveryAction()).message).toContain("1 contact switched to Email No");
+    expect(consent("c2")).toBe(false);
+  });
+
+  it("also covers the bounces saved before, whatever capitals the contact has", async () => {
+    services.db.contact.add({ name: "old", emails: [{ id: "e1", email: "Old@Example.com" }] });
+    services.db.contact.add({ name: "blocked", emails: [{ id: "e2", email: "blocked@example.com" }] });
+    services.db.emailSuppression.add({ email: "old@example.com", reason: "bounce" });
+    services.db.emailSuppression.add({ email: "blocked@example.com", reason: "manual" });
+    await refreshCampaignDeliveryAction();
+    expect(consent("old")).toBe(false);
+    expect(consent("blocked")).toBe(true);
+    expect((await refreshCampaignDeliveryAction()).message).toBe("Delivery results are up to date.");
+  });
+
+  it("leaves the contact alone after a temporary bounce", async () => {
+    addContacts(100);
+    addCampaign(80);
+    await cron();
+    // Resend does not put the address on its suppression list
+    services.resend.state.accepted[0].last_event = "bounced";
+    services.resend.state.accepted[1].last_event = "delivery_delayed";
+    await refreshCampaignDeliveryAction();
+    expect(services.db.contact.rows.every(({ marketingConsent }) => marketingConsent === true)).toBe(true);
   });
 });
 
